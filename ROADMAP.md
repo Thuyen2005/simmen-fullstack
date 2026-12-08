@@ -49,7 +49,7 @@
   - Brand Story & Trust Strip (Freeship 500k, Đổi trả 30 ngày, May đo chuẩn form Việt).
   - *Nghiệm thu*: Frontend build + E2E `:8081/:3001` Desktop/Mobile, Light/Dark đạt chuẩn `DESIGN.md`.
 
-- [ ] **F2-2 [P0] — Catalog & Bộ lọc Đa Chiều (`/products`)**
+- [x] **F2-2 [P0] — Catalog & Bộ lọc Đa Chiều (`/products`)** *(Done: `catalog-query.ts`, `CatalogFilters` Desktop Sidebar + Mobile `Sheet`, `ActiveFilterChips`, `CatalogPagination`, `CatalogSkeleton`, `EmptyState`, `ProductQuickViewDialog`, fix `StaggerGrid immediate` & `Sheet`/`Dialog` `opacity: 1`; `lint+tsc+build` 0 err, E2E `:8081/:3001` Desktop/Mobile Light/Dark PASS)*
   - Bộ lọc đồng bộ URL (`category`, `q`, `minPrice`, `maxPrice`, `size`, `sort`, `page`).
   - Sidebar bộ lọc trên Desktop + `Sheet` Drawer bộ lọc trên Mobile, Active Filter Chips (`layoutId` transition mượt) xóa từng điều kiện 1 click, Skeleton loading, Empty State SVG editorial.
   - Tích hợp `QuickViewDialog` gọi `/api/products/{id}/quick-view` cho phép chọn size/màu và thêm ngay vào giỏ.

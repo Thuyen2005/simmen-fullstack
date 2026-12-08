@@ -8,12 +8,14 @@ interface StaggerGridProps {
   children: ReactNode;
   className?: string;
   staggerDelay?: number;
+  immediate?: boolean;
 }
 
 export function StaggerGrid({
   children,
   className,
   staggerDelay = 0.05,
+  immediate = false,
 }: StaggerGridProps) {
   const prefersReduced = useReducedMotion();
 
@@ -21,19 +23,34 @@ export function StaggerGrid({
     return <div className={className}>{children}</div>;
   }
 
+  const variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: staggerDelay,
+      },
+    },
+  };
+
+  if (immediate) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={variants}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: staggerDelay,
-          },
-        },
-      }}
+      viewport={{ once: true, amount: 0.05 }}
+      variants={variants}
       className={className}
     >
       {children}
