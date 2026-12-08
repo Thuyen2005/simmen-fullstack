@@ -120,7 +120,7 @@
   - Trang công khai `/track-order` cho phép khách tra cứu nhanh tiến độ đơn hàng bằng mã đơn + SĐT/email.
   - *Nghiệm thu*: E2E xem đơn, hủy đơn hoàn kho, mua lại, tra cứu đơn; reset DB sau test.
 
-- [ ] **F4-2 [P1] — Hồ Sơ, Sổ Địa Chỉ & Điểm Thưởng Loyalty (`/account/profile`, `/account/addresses`, `/account/loyalty`)**
+- [x] **F4-2 [P1] — Hồ Sơ, Sổ Địa Chỉ & Điểm Thưởng Loyalty (`/account/profile`, `/account/addresses`, `/account/loyalty`)** (`mvnw test` **136/136 PASS**, `next typegen + lint + tsc + build` **0 error**, E2E chỉnh sửa profile/địa chỉ/đổi 500 điểm Loyalty + fix Mobile 390px overflow **0 console error**, đã reset DB sạch)
   - Cập nhật thông tin cá nhân & đổi mật khẩu (kèm kiểm tra độ mạnh mật khẩu).
   - CRUD sổ địa chỉ giao hàng, đặt địa chỉ mặc định dùng cho Checkout.
   - Trang Loyalty hiển thị điểm hiện tại, hạng thành viên (`Standard / Silver / Gold / VIP`), lịch sử tích/tiêu điểm và đổi điểm lấy voucher.

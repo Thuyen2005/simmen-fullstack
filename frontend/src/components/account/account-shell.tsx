@@ -202,7 +202,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </Suspense>
         </aside>
 
-        <div className="space-y-6 lg:col-span-9">
+        <div className="min-w-0 space-y-6 lg:col-span-9">
           <Suspense fallback={null}>
             <AccountMobileTabs />
           </Suspense>
