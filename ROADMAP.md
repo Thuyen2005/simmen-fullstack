@@ -75,7 +75,7 @@
   - Trang `/wishlist`: lưới sản phẩm đã thích, bỏ thích hoặc Quick Add nhanh vào giỏ hàng.
   - *Nghiệm thu*: Backend test + Frontend build + E2E `/vouchers` và `/wishlist`.
 
-- [ ] **F2-6 [P1] — Hệ Thống Showroom (`mapcn`) & Bộ Trang Tin Cậy Thương Hiệu**
+- [x] **F2-6 [P1] — Hệ Thống Showroom (`mapcn`) & Bộ Trang Tin Cậy Thương Hiệu** *(Done: cài `mapcn` + tinh chỉnh `ui/map.tsx` React 19 clean, `/showrooms` 4 chi nhánh tương tác Light/Dark, `/about`, `/policies`, `/faq` filter + `<Accordion>`; `lint+tsc+build` 0 err/0 warn, E2E `:8081/:3001` cả 4 trang Desktop/Mobile Light/Dark 0 console/dead-link PASS)*
   - Trang `/showrooms`: tích hợp **`mapcn` (MapLibre + `shadcn/ui`)** hiển thị bản đồ tương tác hệ thống boutique SIMMEN (đồng bộ Light/Dark style, click pin xem địa chỉ, giờ mở cửa, hotline, nút chỉ đường).
   - Bộ trang chuẩn thương mại điện tử thật (loại bỏ 100% dead link Header/Footer): `/about` (Câu chuyện thương hiệu & Quy trình may đo), `/policies` (Chính sách đổi trả 30 ngày, Vận chuyển, Bảo mật, Điều khoản), `/faq` (Accordion câu hỏi thường gặp).
   - *Nghiệm thu*: Frontend build + E2E mở `/showrooms`, `/about`, `/policies`, `/faq` trên Desktop & Mobile, Light & Dark, 0 dead link.
