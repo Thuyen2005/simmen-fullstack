@@ -1,0 +1,201 @@
+# ROADMAP — SIMMEN Fullstack (`Spring Boot 4.2 + Next.js 16.5 + SQL Server`)
+
+> Quy tắc: Làm tuần tự từng chặng `[ ]`. Chỉ đánh dấu `[x]` sau khi qua đủ các cổng kiểm chứng bắt buộc trong `AGENTS.md` (Backend `.\mvnw.cmd test`, Frontend `lint + tsc + build`, Browser E2E 2 lớp Kỹ thuật + Visual Craft theo `DESIGN.md` tại `:8081/:3001`, reset DB nếu cần, commit sạch).
+
+---
+
+## Round 1 — Monorepo Foundation, REST API v1 & Luxury Design System
+
+- [x] **F1-1 [P0] — Chuẩn hóa Monorepo, Next.js Proxy & Dual-Lane Scripts** *(Done: dọn `frontend/.git`, cấu hình `next.config.ts` rewrites + images, tạo `scripts/dev-preview.ps1` & `scripts/e2e-servers.ps1`; `mvnw test` 119/119 PASS, `lint+tsc+build` 0 err, E2E `:8081/:3001` PASS)*
+  - Dọn nested `frontend/.git`, gộp toàn bộ file frontend sạch vào root git monorepo, rà soát `.gitignore`.
+  - Cấu hình `frontend/next.config.ts`: `rewrites()` proxy `/api/**`, `/images_simmen/**`, `/uploads/**`, `/captcha/**` sang `process.env.BACKEND_INTERNAL_URL || "http://localhost:8080"`, cấu hình `images.remotePatterns` (VietQR, Pexels, Unsplash, localhost).
+  - Tạo `scripts/dev-preview.ps1` (khởi chạy/restart làn preview `:8080` + `:3000` cho người dùng xem) và `scripts/e2e-servers.ps1` (bật/dừng sạch làn E2E `:8081` + `:3001` cho AI).
+  - *Nghiệm thu*: `git status` sạch nested gitlink; `frontend` lint/tsc/build pass; `backend .\mvnw.cmd test` 100% PASS.
+
+- [ ] **F1-2 [P0] — Backend REST API v1 Core, CORS, CSRF & Auth JSON**
+  - Tạo chuẩn response dùng chung: `ApiResponse<T>`, `PageResponse<T>`, chuẩn hóa `ApiExceptionHandler` theo RFC 7807 `ProblemDetail` (mapping rõ 400/401/403/404/409/429/500).
+  - Mở khóa & chuẩn hóa Auth REST API dưới `/api/v1/auth/**`: `GET /csrf`, `POST /login` (hỗ trợ JSON + tích hợp `LoginAttemptTracker` & captcha check), `POST /register`, `POST /logout`, `GET /me`, `POST /forgot-password`, `POST /reset-password`.
+  - Cấu hình CORS có kiểm soát theo env (`ALLOWED_ORIGINS`, `allowCredentials=true`) cho Next.js dev/prod, không phá các route Thymeleaf & API cũ.
+  - *Nghiệm thu*: Giữ nguyên 119 test cũ PASS + bổ sung integration test cho `/api/v1/auth/**` & `ProblemDetail`.
+
+- [ ] **F1-3 [P0] — Backend Catalog & Product REST API v1**
+  - Tạo `CatalogApiController` (`/api/v1/home`, `/api/v1/categories`, `/api/v1/products`, `/api/v1/products/{id}`):
+    - `/api/v1/home`: hero/featured/new-arrivals/bestsellers + categories kèm số lượng sản phẩm.
+    - `/api/v1/products`: lọc theo `categoryId`, `q`, `minPrice`, `maxPrice`, `size`, `sort`, phân trang `page/size` trả về `PageResponse<ProductSummaryDto>`.
+    - `/api/v1/products/{id}`: chi tiết sản phẩm + danh sách `variants` (SKU, size, colorName, colorHex, stock, effectivePrice), `galleryImages`, `reviews`, `ratingStats`, `relatedProducts`.
+  - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS với integration test lọc/phân trang/404.
+
+- [ ] **F1-4 [P0] — SIMMEN Luxury Design System v3, Motion Primitives & Global Shell (`Next.js 16`)**
+  - Đọc `frontend/node_modules/next/dist/docs/` và `DESIGN.md` trước khi triển khai `layout.tsx`, `ThemeProvider`, fonts.
+  - Chuẩn hóa `frontend/src/app/globals.css` theo `DESIGN.md` cho **Light & Dark mode** (tokens `--sm-*`, `Playfair Display` + `Be Vietnam Pro`, `@media print` sạch cho hóa đơn).
+  - Tạo bộ Motion Primitives tái sử dụng tại `frontend/src/components/motion/` (`Reveal`, `StaggerGrid`, `SheenButton`, `NumberTicker`, `PageTransition`) trên `motion` + `lenis` (tôn trọng `prefers-reduced-motion`).
+  - Tạo `frontend/src/lib/api-client.ts` (typed fetch wrapper, tự đọc & đính kèm `X-XSRF-TOKEN`, parse `ApiResponse` / `ProblemDetail`), `BrandLoader` & `EmptyState` SVG tối giản, `Navbar` (glassmorphic + theme toggle + cart/wishlist badge), `CommandPaletteSearch` (`⌘K` dùng `cmdk` có lịch sử tìm gần đây + gợi ý ảnh sản phẩm), `MobileBottomNav`, `Footer` (0 link chết).
+  - *Nghiệm thu*: `lint + tsc + build` PASS; E2E `:8081/:3001` Desktop & Mobile, Light & Dark 0 console/hydration error & đạt Visual Craft theo `DESIGN.md`.
+
+- [ ] **F1-5 [P1] — Backend Hardening (Cleanup, SQL Indexes, Security)**
+  - Dọn file upload mồ côi qua `TransactionSynchronizationManager` khi rollback `@Transactional` trong `ProductService`.
+  - Tạo Flyway migration `V12__performance_and_covering_indexes.sql` bổ sung composite & covering index cho `Orders`, `Notifications`, và truy vấn của `StatsService`.
+  - Chuyển sinh mã thưởng trong `LoyaltyService` sang `SecureRandom`/`UUID` và tối ưu `LoginAttemptTracker.evictIfNeeded`.
+  - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS (kèm unit test rollback cleanup & loyalty random).
+
+---
+
+## Round 2 — Editorial Storefront, High-Conversion Shopping & Brand Trust
+
+- [ ] **F2-1 [P0] — Trang chủ Editorial Luxury (`/`)**
+  - Hero Lookbook Carousel 3 slide với split-line text reveal & subtle parallax (`motion`), CTA rõ ràng, ảnh thật từ `images_simmen`.
+  - **Editorial Marquee** giới thiệu chất liệu & cam kết thương hiệu; **Visual Category Bento Grid** dùng ảnh thật từng dòng sản phẩm.
+  - Các dải `Featured`, `New Arrivals`, `Bestsellers` dùng `ProductCard` cao cấp theo `DESIGN.md`: tỉ lệ `4/5`, hover zoom/đổi ảnh phụ, thanh **Quick Add Size** (chọn nhanh `M/L/XL/XXL` thêm giỏ ngay trên card) + **Quick View**, nút Wishlist tim có spring pop, tiêu đề `line-clamp-2`.
+  - Brand Story & Trust Strip (Freeship 500k, Đổi trả 30 ngày, May đo chuẩn form Việt).
+  - *Nghiệm thu*: Frontend build + E2E `:8081/:3001` Desktop/Mobile, Light/Dark đạt chuẩn `DESIGN.md`.
+
+- [ ] **F2-2 [P0] — Catalog & Bộ lọc Đa Chiều (`/products`)**
+  - Bộ lọc đồng bộ URL (`category`, `q`, `minPrice`, `maxPrice`, `size`, `sort`, `page`).
+  - Sidebar bộ lọc trên Desktop + `Sheet` Drawer bộ lọc trên Mobile, Active Filter Chips (`layoutId` transition mượt) xóa từng điều kiện 1 click, Skeleton loading, Empty State SVG editorial.
+  - Tích hợp `QuickViewDialog` gọi `/api/products/{id}/quick-view` cho phép chọn size/màu và thêm ngay vào giỏ.
+  - *Nghiệm thu*: Frontend build + E2E lọc/phân trang/Quick View Desktop & Mobile, Light & Dark.
+
+- [ ] **F2-3 [P0] — Trang Chi Tiết Sản Phẩm & Smart Size Recommender (`/products/[id]`)**
+  - Gallery ảnh nhiều góc nhìn, zoom mượt theo chuột + Lightbox phóng to toàn màn hình.
+  - Variant Selector trực quan (color swatches + size pills có `layoutId` + tồn kho live từng biến thể + cập nhật giá hiệu lực).
+  - **Size Guide Modal + Smart Size Recommender**: nhập chiều cao (cm) & cân nặng (kg) → gợi ý size `M / L / XL / XXL` chuẩn vóc dáng nam Việt.
+  - Tabs Mô tả / Chất liệu & Bảo quản / Đánh giá khách hàng (lọc theo số sao, huy hiệu *Đã mua hàng* Verified Buyer, form gửi review `POST /api/v1/products/{id}/reviews`).
+  - Sticky Buy Bar khi cuộn xuống + dải Sản phẩm liên quan.
+  - *Nghiệm thu*: Backend/Frontend pass + E2E chọn biến thể, thử Smart Size Recommender, thêm vào giỏ.
+
+- [ ] **F2-4 [P0] — Slide-over Mini Cart Drawer & Trang Giỏ Hàng (`/cart`)**
+  - Kết nối `/api/cart`, `/api/cart/add`, `/api/cart/update`, `/api/cart/remove` với `CartProvider` toàn cục.
+  - Thanh tiến độ **Freeship 500.000đ** dùng `NumberTicker`, hiển thị `syncNotices` khi tồn kho thay đổi, Optimistic UI + rollback khi lỗi.
+  - Trang `/cart` đầy đủ với tóm tắt đơn, ước tính phí ship, gợi ý mua thêm đạt Freeship và nút đi tiếp `/checkout`.
+  - *Nghiệm thu*: E2E thêm/tăng/giảm/xóa giỏ hàng giữ đúng phiên cookie trên cả Desktop & Mobile.
+
+- [ ] **F2-5 [P1] — Kho Voucher (`/vouchers`) & Wishlist (`/wishlist`)**
+  - Bổ sung REST endpoint `/api/v1/vouchers` (danh sách voucher đang hiệu lực) và `/api/v1/wishlist` (danh sách sản phẩm đã lưu + toggle).
+  - Trang `/vouchers`: thẻ voucher editorial với hạn dùng, điều kiện đơn tối thiểu, nút sao chép mã 1 click.
+  - Trang `/wishlist`: lưới sản phẩm đã thích, bỏ thích hoặc Quick Add nhanh vào giỏ hàng.
+  - *Nghiệm thu*: Backend test + Frontend build + E2E `/vouchers` và `/wishlist`.
+
+- [ ] **F2-6 [P1] — Hệ Thống Showroom (`mapcn`) & Bộ Trang Tin Cậy Thương Hiệu**
+  - Trang `/showrooms`: tích hợp **`mapcn` (MapLibre + `shadcn/ui`)** hiển thị bản đồ tương tác hệ thống boutique SIMMEN (đồng bộ Light/Dark style, click pin xem địa chỉ, giờ mở cửa, hotline, nút chỉ đường).
+  - Bộ trang chuẩn thương mại điện tử thật (loại bỏ 100% dead link Header/Footer): `/about` (Câu chuyện thương hiệu & Quy trình may đo), `/policies` (Chính sách đổi trả 30 ngày, Vận chuyển, Bảo mật, Điều khoản), `/faq` (Accordion câu hỏi thường gặp).
+  - *Nghiệm thu*: Frontend build + E2E mở `/showrooms`, `/about`, `/policies`, `/faq` trên Desktop & Mobile, Light & Dark, 0 dead link.
+
+---
+
+## Round 3 — Auth, Checkout 3 Bước & Thanh Toán VietQR / VNPay
+
+- [ ] **F3-1 [P0] — Backend Checkout, Orders, Payments & Account REST API v1**
+  - Tạo REST API v1 đầy đủ cho luồng mua hàng & tài khoản:
+    - `POST /api/v1/orders` (bọc `@Transactional`, re-validate tồn kho realtime, tính lại giá/ship/voucher server-side, trừ kho & tạo payment transaction), `GET /api/v1/orders`, `GET /api/v1/orders/{id}` (kèm status timeline), `POST /api/v1/orders/{id}/cancel` (hoàn kho `@Transactional`), `POST /api/v1/orders/{id}/reorder`.
+    - `GET /api/v1/orders/track` (tra cứu nhanh trạng thái đơn công khai bằng mã đơn + SĐT/email khớp).
+    - `GET /api/v1/payments/{orderId}` (VietQR URL, VNPay URL, trạng thái, cấu hình sandbox), `POST /api/v1/payments/{orderId}/sandbox-confirm` (dev/sandbox).
+    - `/api/v1/account/**` (profile, đổi mật khẩu, sổ địa chỉ CRUD, loyalty history & đổi điểm, notifications).
+  - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS với integration test đặt hàng/hủy đơn/thanh toán/phân quyền/tra cứu.
+
+- [ ] **F3-2 [P0] — Auth UI Editorial (`/login`, `/register`, `/forgot-password`, `/reset-password`)**
+  - Tạo `AuthProvider` toàn cục đồng bộ `/api/v1/auth/me`, tự merge mượt giỏ hàng Guest → phiên User sau khi đăng nhập, bảo vệ route cần đăng nhập với redirect thông minh `?next=...`.
+  - Form đăng nhập/đăng ký chuẩn validation, tự hiện ô **CAPTCHA** (`/captcha/image`) khi server báo vượt ngưỡng đăng nhập sai, luồng quên/đặt lại mật khẩu rõ ràng.
+  - *Nghiệm thu*: Frontend build + E2E đăng ký/đăng nhập/đăng xuất + giữ giỏ hàng sau login + reset DB sạch sau test.
+
+- [ ] **F3-3 [P0] — Checkout 3 Bước (`/checkout`)**
+  - Stepper 3 bước trực quan (`Giỏ hàng` → `Thông tin & Thanh toán` → `Hoàn tất`), chọn nhanh từ Sổ địa chỉ đã lưu.
+  - Ô áp dụng **Voucher** gọi `/api/vouchers/validate` trực tiếp, tính động phí ship (`< 500.000đ`: `30.000đ`, `>= 500.000đ`: `0đ`), cảnh báo ngay nếu tồn kho vừa thay đổi.
+  - Chọn phương thức thanh toán (`COD`, `VietQR`, `VNPay`), chống double-submit, điều hướng sang `/payment/[orderId]` hoặc `/account/orders/[id]`.
+  - *Nghiệm thu*: E2E đặt đơn COD & VietQR trên `:8081/:3001`, xác nhận trừ kho & xóa giỏ hàng; reset DB sau test.
+
+- [ ] **F3-4 [P0] — Trang Thanh Toán, VNPay Return & In Biên Lai (`/payment/[orderId]`, `/payment/vnpay-return`)**
+  - Hiển thị mã **VietQR** động, nút sao chép số tài khoản/số tiền/nội dung CK 1 click, đồng hồ đếm ngược.
+  - Auto-polling `/api/payments/{orderId}/status` thông minh (dừng khi đã thanh toán hoặc hủy), hỗ trợ nút Sandbox Confirm ở môi trường dev, xử lý trang kết quả trả về VNPay.
+  - Nút **In biên lai / Hóa đơn (`window.print()` chuẩn `@media print`)** sau khi thanh toán/đặt hàng thành công.
+  - *Nghiệm thu*: Frontend build + E2E flow VietQR + sandbox confirm → trạng thái đơn đổi sang Đã thanh toán; reset DB sau test.
+
+---
+
+## Round 4 — Customer Account Hub, Loyalty & Order Tracking
+
+- [ ] **F4-1 [P0] — Account Shell, Quản Lý Đơn Hàng, In Hóa Đơn & Tra Cứu Đơn (`/account/orders`, `/track-order`)**
+  - Layout tài khoản riêng (Sidebar Desktop + Tab ngang Mobile) cho các trang `/account/**`.
+  - Trang danh sách đơn hàng lọc theo trạng thái (`Chờ xác nhận`, `Đang giao`, `Hoàn tất`, `Đã hủy`), phân trang.
+  - Trang chi tiết đơn `/account/orders/[id]` với **Order Status Timeline** trực quan, nút hủy đơn (Confirm Dialog), nút **Mua lại (Reorder)** và nút **In hóa đơn (`@media print` sạch)**.
+  - Trang công khai `/track-order` cho phép khách tra cứu nhanh tiến độ đơn hàng bằng mã đơn + SĐT/email.
+  - *Nghiệm thu*: E2E xem đơn, hủy đơn hoàn kho, mua lại, tra cứu đơn; reset DB sau test.
+
+- [ ] **F4-2 [P1] — Hồ Sơ, Sổ Địa Chỉ & Điểm Thưởng Loyalty (`/account/profile`, `/account/addresses`, `/account/loyalty`)**
+  - Cập nhật thông tin cá nhân & đổi mật khẩu (kèm kiểm tra độ mạnh mật khẩu).
+  - CRUD sổ địa chỉ giao hàng, đặt địa chỉ mặc định dùng cho Checkout.
+  - Trang Loyalty hiển thị điểm hiện tại, hạng thành viên (`Standard / Silver / Gold / VIP`), lịch sử tích/tiêu điểm và đổi điểm lấy voucher.
+  - *Nghiệm thu*: Frontend build + E2E chỉnh sửa profile/địa chỉ/đổi điểm; reset DB sau test.
+
+- [ ] **F4-3 [P1] — Trung Tâm Thông Báo (`/account/notifications`) & Verified Reviews**
+  - Bell dropdown trên Header hiển thị số thông báo chưa đọc, xem nhanh & chuyển trang `/account/notifications`.
+  - Đánh dấu đọc từng thông báo hoặc đọc tất cả (`/api/notifications/read-all`), quản lý đánh giá sau khi đơn hàng hoàn tất.
+  - *Nghiệm thu*: Frontend build + E2E notification bell & mark-read.
+
+---
+
+## Round 5 — Admin Studio & Business Analytics Thực Chiến
+
+- [ ] **F5-1 [P0] — Backend Admin REST API v1 (`/api/v1/admin/**`)**
+  - Bảo vệ chặt bằng `ROLE_ADMIN` (trả `401`/`403` JSON chuẩn `ProblemDetail` cho caller không đủ quyền).
+  - Endpoints:
+    - `GET /dashboard?range=7d|30d|12m` (KPIs, chuỗi doanh thu, phân bổ trạng thái đơn, top sản phẩm, danh sách **Low-stock Alerts** tồn kho thấp) & `GET /orders/export.csv` (UTF-8 BOM + chống CSV formula injection).
+    - CRUD `/products` (kèm upload ảnh & quản lý biến thể Size/Màu/SKU/Tồn kho) & CRUD `/categories`.
+    - `/orders` (lọc/tìm kiếm/đổi trạng thái/hoàn kho), `/users` (khóa/mở khóa + invalidate session active), CRUD `/vouchers`, và `/reviews` (duyệt/ẩn đánh giá vi phạm).
+  - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS gồm security test phân quyền USER vs ADMIN.
+
+- [ ] **F5-2 [P0] — Admin Shell & Dashboard (`/admin`)**
+  - Admin layout tách biệt (Sidebar thu gọn được, Breadcrumb, Role Guard chuyển hướng an toàn nếu không phải `ADMIN`).
+  - Bộ lọc khung thời gian (`7 ngày / 30 ngày / 12 tháng`), KPI Cards (`NumberTicker`), biểu đồ Doanh thu & Doughnut trạng thái đơn bằng `Recharts v3`, widget **Cảnh báo tồn kho thấp (Low-stock Alerts)** bấm mở thẳng sản phẩm, bảng đơn hàng cần xử lý gấp, nút Xuất CSV.
+  - *Nghiệm thu*: Frontend build + E2E Admin Dashboard Desktop/Mobile, Light/Dark.
+
+- [ ] **F5-3 [P0] — Admin Quản Lý Sản Phẩm, Biến Thể & Danh Mục (`/admin/products`, `/admin/categories`)**
+  - Bảng sản phẩm có tìm kiếm, lọc danh mục, lọc tồn kho thấp, phân trang, bật/tắt trạng thái kinh doanh.
+  - Modal/Drawer tạo & sửa sản phẩm kèm drag-drop upload ảnh preview và bảng chỉnh sửa nhanh biến thể (Size/Màu/SKU/Tồn kho/Giá).
+  - CRUD danh mục với kiểm tra ràng buộc sản phẩm đang dùng.
+  - *Nghiệm thu*: E2E tạo/sửa sản phẩm & danh mục trên `:8081/:3001`; reset DB sau test.
+
+- [ ] **F5-4 [P1] — Admin Đơn Hàng, Khách Hàng, Voucher & Đánh Giá (`/admin/orders`, `/admin/users`, `/admin/vouchers`, `/admin/reviews`)**
+  - Quản lý đơn hàng: lọc trạng thái, mở Drawer xem chi tiết, cập nhật trạng thái (`Xác nhận` → `Đang giao` → `Hoàn tất` / `Hủy hoàn kho`), nút **In phiếu giao hàng (`@media print`)**.
+  - Quản lý khách hàng: tìm kiếm, khóa/mở khóa tài khoản (Confirm Dialog).
+  - Quản lý Voucher: tạo/sửa/vô hiệu hóa mã giảm giá.
+  - Quản lý Đánh giá (Review Moderation): xem, duyệt hoặc ẩn đánh giá spam/không phù hợp.
+  - *Nghiệm thu*: E2E cập nhật trạng thái đơn, voucher & review; reset DB sau test.
+
+---
+
+## Round 6 — Production Hardening, SEO, Perf & Deploy
+
+- [ ] **F6-1 [P0] — SEO Động, JSON-LD & Bộ Trang Lỗi Thương Hiệu**
+  - Triển khai `generateMetadata`, OpenGraph, Twitter Card và JSON-LD (`Organization`, `Product`, `BreadcrumbList`) cho `/`, `/products`, `/products/[id]`.
+  - Tạo `sitemap.ts` (lấy sản phẩm động từ backend), `robots.ts` (chặn `/admin/**`, `/account/**`, `/checkout`, `/payment/**`).
+  - Hoàn thiện bộ trang lỗi thương hiệu `not-found.tsx`, `error.tsx`, `global-error.tsx`, `forbidden.tsx` đồng bộ `DESIGN.md` với SVG editorial + CTA quay về an toàn.
+  - *Nghiệm thu*: Frontend build + E2E kiểm tra `<title>`, meta OG, JSON-LD, `/sitemap.xml`, `/robots.txt`, `/404`.
+
+- [ ] **F6-2 [P1] — Frontend Test Suite, Dead-Link Sweep & Accessibility Audit**
+  - Thiết lập Vitest (hoặc Playwright smoke suite) cho `api-client`, format tiền tệ/ship, Smart Size Recommender, Cart state, và luồng smoke chính.
+  - Quét tự động đảm bảo **0 dead link (`href="#"` / 404)** và **0 broken image (`naturalWidth === 0`)** trên toàn bộ route công khai.
+  - Audit Accessibility (keyboard navigation `Tab`/`Esc`, focus ring, `aria-label`, `prefers-reduced-motion`, độ tương phản WCAG AA Light & Dark, 0 hydration warning).
+  - *Nghiệm thu*: Chạy toàn bộ test Backend + Frontend pass 100%.
+
+- [ ] **F6-3 [P1] — Tối Ưu Hiệu Năng, Caching & Security Headers**
+  - Áp dụng đúng chuẩn Next.js 16 `use cache` / `cacheLife` / `revalidateTag` (tra cứu `frontend/node_modules/next/dist/docs/`) cho catalog & trang chủ.
+  - Tối ưu ảnh (`next/image` sizes/priority), dynamic import cho module nặng (`Recharts`, `mapcn`, modals ít dùng), kiểm tra không có waterfall fetch.
+  - Thêm endpoint `GET /api/health` phía Next.js + cấu hình Security Headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP tương thích) trong `next.config.ts`.
+  - *Nghiệm thu*: `npm run build` báo bundle sạch, `/api/health` trả 200, E2E điều hướng nhanh mượt.
+
+- [ ] **F6-4 [P1] — Docker Compose Fullstack & Tài Liệu Triển Khai**
+  - Tạo `frontend/Dockerfile` multi-stage (Next.js standalone output), cập nhật `docker-compose.yml` ở root chạy đồng bộ `sqlserver + backend + frontend` kèm healthcheck.
+  - Chuẩn hóa `.env.example` ở root & viết `docs/DEPLOY_FULLSTACK.md` hướng dẫn chạy local, preview, backup DB và deploy production.
+  - *Nghiệm thu*: `docker compose config` hợp lệ; Backend & Frontend build PASS 100%.
+
+---
+
+## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
+Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
+1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.
+2. **API Contract & Type Safety**: Độ khớp DTO Java ↔ TypeScript, loại bỏ endpoint dư thừa hoặc kiểu `any`, chuẩn lỗi `ProblemDetail`.
+3. **Performance & Core Web Vitals**: Chiến lược cache Next.js 16, tối ưu ảnh, tránh N+1 query JPA, index SQL Server.
+4. **Security & Data Integrity**: Bảo vệ CSRF/Session/Role, rate limit, transaction rollback, kiểm soát file upload, security headers.
+5. **Resilience & Edge Cases**: Trải nghiệm khi hết hàng, merge giỏ Guest → User, voucher hết hạn/lượt, mất mạng/timeout, thông báo lỗi thân thiện.
+6. **E-commerce Conversion & Admin DX**: Độ mượt của tìm kiếm `⌘K`, Quick Add size trên card, Smart Size Recommender, Mini Cart Drawer, Checkout 3 bước, Admin lọc thời gian & low-stock alerts.
+7. **Production Launch Readiness**: Đủ trang tin cậy thương hiệu (`/showrooms`, `/about`, `/policies`, `/faq`, `/track-order`), 0 dead link/broken image, in hóa đơn (`@media print`), duyệt đánh giá, `/api/health` & SEO JSON-LD.
