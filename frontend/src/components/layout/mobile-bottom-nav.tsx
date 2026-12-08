@@ -77,16 +77,16 @@ export function MobileBottomNav() {
       </Link>
 
       <Link
-        href={isAuthenticated ? "/account" : "/login"}
+        href="/login"
         className={cn(
           "flex flex-col items-center justify-center gap-1 text-[11px] font-medium",
-          isActive("/account") || isActive("/login")
+          isActive("/login")
             ? "text-[var(--sm-gold)]"
             : "text-[var(--sm-muted)]"
         )}
       >
         <User className="size-4" strokeWidth={1.7} />
-        <span>{isAuthenticated ? "Hồ sơ" : "Tài khoản"}</span>
+        <span>{isAuthenticated ? "Tài khoản" : "Đăng nhập"}</span>
       </Link>
     </nav>
   );

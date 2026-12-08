@@ -92,7 +92,7 @@
     - `/api/v1/account/**` (profile, đổi mật khẩu, sổ địa chỉ CRUD, loyalty history & đổi điểm, notifications).
   - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS với integration test đặt hàng/hủy đơn/thanh toán/phân quyền/tra cứu.
 
-- [ ] **F3-2 [P0] — Auth UI Editorial (`/login`, `/register`, `/forgot-password`, `/reset-password`)**
+- [x] **F3-2 [P0] — Auth UI Editorial (`/login`, `/register`, `/forgot-password`, `/reset-password`)** (`lint + tsc + build` PASS, E2E `:8081/:3001` login giữ giỏ hàng Guest -> User + logout + CAPTCHA flow)
   - Tạo `AuthProvider` toàn cục đồng bộ `/api/v1/auth/me`, tự merge mượt giỏ hàng Guest → phiên User sau khi đăng nhập, bảo vệ route cần đăng nhập với redirect thông minh `?next=...`.
   - Form đăng nhập/đăng ký chuẩn validation, tự hiện ô **CAPTCHA** (`/captcha/image`) khi server báo vượt ngưỡng đăng nhập sai, luồng quên/đặt lại mật khẩu rõ ràng.
   - *Nghiệm thu*: Frontend build + E2E đăng ký/đăng nhập/đăng xuất + giữ giỏ hàng sau login + reset DB sạch sau test.

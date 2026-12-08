@@ -208,3 +208,204 @@ export interface WishlistToggleDto {
   totalCount?: number;
   message: string;
 }
+
+export interface VoucherCheckDto {
+  valid: boolean;
+  code: string;
+  discountAmount: number;
+  shippingFee: number;
+  finalTotal: number;
+  message: string;
+}
+
+export interface OrderItemDto {
+  detailId: number;
+  productId: number;
+  productName: string;
+  image: string;
+  variantId: number | null;
+  colorName: string | null;
+  size: string | null;
+  sku: string | null;
+  quantity: number;
+  unitPrice: number;
+  subTotal: number;
+}
+
+export interface OrderTimelineStepDto {
+  key: string;
+  label: string;
+  done: boolean;
+  current: boolean;
+  description: string;
+}
+
+export interface OrderSummaryDto {
+  orderId: number;
+  orderDate: string;
+  receiverName: string;
+  receiverPhone: string;
+  shippingAddress: string;
+  paymentMethod: "COD" | "VIETQR" | "VNPAY" | string;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  status: number;
+  statusLabel: string;
+  shippingFee: number;
+  discountAmount: number;
+  voucherCode: string | null;
+  totalAmount: number;
+  totalQuantity: number;
+  cancellable: boolean;
+  onlinePending: boolean;
+}
+
+export interface OrderDetailDto {
+  orderId: number;
+  orderDate: string;
+  receiverName: string;
+  receiverPhone: string;
+  shippingAddress: string;
+  note: string | null;
+  paymentMethod: "COD" | "VIETQR" | "VNPAY" | string;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  status: number;
+  statusLabel: string;
+  subtotalAmount: number;
+  shippingFee: number;
+  discountAmount: number;
+  voucherCode: string | null;
+  totalAmount: number;
+  cancellable: boolean;
+  onlinePending: boolean;
+  paymentPagePath: string | null;
+  items: OrderItemDto[];
+  timeline: OrderTimelineStepDto[];
+}
+
+export interface OrderHistoryPageResponse {
+  page: PageResponse<OrderSummaryDto>;
+  statusCounts: {
+    pending: number;
+    shipping: number;
+    completed: number;
+    cancelled: number;
+    [key: string]: number;
+  };
+}
+
+export interface ReorderResultDto {
+  addedItems: number;
+  skippedItems: number;
+  cartCount: number;
+  message: string;
+  warnings: string[];
+}
+
+export interface OrderTrackDto {
+  orderId: number;
+  orderDate: string;
+  maskedReceiverName: string;
+  maskedReceiverPhone: string;
+  maskedShippingAddress: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  status: number;
+  statusLabel: string;
+  shippingFee: number;
+  discountAmount: number;
+  totalAmount: number;
+  totalItemsCount: number;
+  timeline: OrderTimelineStepDto[];
+  items: OrderItemDto[];
+}
+
+export interface PaymentInfoDto {
+  orderId: number;
+  txnRef: string;
+  provider: string;
+  amount: number;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  txStatus: string;
+  orderStatus: number;
+  orderStatusLabel: string;
+  expiresAt: string;
+  expiresAtEpochMs: number;
+  paidAt: string | null;
+  gatewayTransNo: string | null;
+  vietqrImageUrl: string;
+  vietqrBankId: string;
+  vietqrAccountNo: string;
+  vietqrAccountName: string;
+  vnpayUrl: string;
+  sandboxConfirmEnabled: boolean;
+}
+
+export interface PaymentStatusPollDto {
+  orderId: number;
+  orderStatus: number;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+}
+
+export interface VnpayVerifyDto {
+  orderId: number | null;
+  paid: boolean;
+  rspCode: string;
+  message: string;
+  paymentStatus: string | null;
+  orderStatus: number | null;
+}
+
+export interface AddressDto {
+  addressId: number;
+  label: string;
+  receiverName: string;
+  receiverPhone: string;
+  addressLine: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface LoyaltyTransactionDto {
+  txId: number;
+  orderId: number | null;
+  pointsDelta: number;
+  reason: string;
+  createdAt: string;
+}
+
+export interface LoyaltySummaryDto {
+  loyaltyPoints: number;
+  loyaltyTier: "Standard" | "Silver" | "Gold" | "VIP";
+  pointsToRedeemVoucher: number;
+  redeemVoucherAmount: number;
+  redeemVoucherMinOrder: number;
+  canRedeem: boolean;
+  transactions: LoyaltyTransactionDto[];
+}
+
+export interface LoyaltyRedeemResponse {
+  voucher: PublicVoucherDto;
+  remainingPoints: number;
+  loyaltyTier: "Standard" | "Silver" | "Gold" | "VIP";
+  message: string;
+}
+
+export interface NotificationDto {
+  notificationId: number;
+  title: string;
+  message: string;
+  type: string;
+  linkUrl: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  page: PageResponse<NotificationDto>;
+  unreadCount: number;
+}

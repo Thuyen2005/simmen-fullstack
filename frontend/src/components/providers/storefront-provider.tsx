@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { ApiClientError, apiFetch, clearCsrfCache } from "@/lib/api-client";
 import { FREESHIP_THRESHOLD } from "@/lib/format";
 import type {
   ApiResponse,
@@ -40,6 +40,8 @@ interface StorefrontContextValue {
   mutatingCartKeys: string[];
   refreshSession: () => Promise<void>;
   refreshCart: () => Promise<void>;
+  onAuthSuccess: (me: AuthMeResponse) => Promise<void>;
+  logout: () => Promise<void>;
   quickAddToCart: (
     productId: number,
     size?: string,
@@ -362,6 +364,40 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     [auth?.authenticated, router, wishlistIds]
   );
 
+  const onAuthSuccess = useCallback(
+    async (me: AuthMeResponse) => {
+      clearCsrfCache();
+      setAuth(me);
+      setWishlistIds(me.wishlistProductIds || []);
+      setLoadingSession(false);
+      await refreshCart();
+    },
+    [refreshCart]
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      await apiFetch<ApiResponse<null>>("/api/v1/auth/logout", {
+        method: "POST",
+      });
+    } catch {
+      // Clear local session state regardless of network hiccup
+    } finally {
+      clearCsrfCache();
+      setAuth({
+        authenticated: false,
+        user: null,
+        cartItemCount: 0,
+        unreadNotificationCount: 0,
+        wishlistProductIds: [],
+        captchaRequired: false,
+      });
+      setWishlistIds([]);
+      await refreshCart();
+      toast.success("Đã đăng xuất khỏi tài khoản SIMMEN.");
+    }
+  }, [refreshCart]);
+
   const cartCount = cart?.totalItems ?? auth?.cartItemCount ?? 0;
   const unreadCount = auth?.unreadNotificationCount ?? 0;
 
@@ -383,6 +419,8 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         mutatingCartKeys,
         refreshSession,
         refreshCart,
+        onAuthSuccess,
+        logout,
         quickAddToCart,
         updateCartItem,
         removeCartItem,

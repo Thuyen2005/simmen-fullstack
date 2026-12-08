@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  ChevronDown,
   Heart,
+  LogOut,
   Menu,
   Moon,
   Search,
   ShoppingBag,
+  Sparkles,
   Sun,
+  TicketPercent,
   User,
 } from "lucide-react";
 import {
@@ -40,9 +44,34 @@ export function Navbar() {
   const { resolvedTheme, setTheme } = useTheme();
   const prefersReduced = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
-  const { auth, cartCount, wishlistIds, setSearchOpen, setCartDrawerOpen } =
+  const { auth, cartCount, wishlistIds, logout, setSearchOpen, setCartDrawerOpen } =
     useStorefront();
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setAccountMenuOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [accountMenuOpen]);
 
   const isActiveLink = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -229,20 +258,110 @@ export function Navbar() {
             ) : null}
           </button>
 
-          <Link
-            href={isAuthenticated ? "/account" : "/login"}
-            aria-label={
-              isAuthenticated ? "Tài khoản của tôi" : "Đăng nhập"
-            }
-            className="hidden h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] px-3 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)] sm:inline-flex"
-          >
-            <User className="size-4" strokeWidth={1.6} />
-            <span className="max-w-24 truncate">
-              {isAuthenticated && auth?.user
-                ? auth.user.fullName
-                : "Đăng nhập"}
-            </span>
-          </Link>
+          {isAuthenticated && auth?.user ? (
+            <div ref={accountMenuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                data-testid="navbar-account-menu"
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] bg-background/70 px-3 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
+              >
+                <User className="size-4" strokeWidth={1.6} />
+                <span className="max-w-28 truncate">{auth.user.fullName}</span>
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 text-[var(--sm-muted)] transition-transform",
+                    accountMenuOpen && "rotate-180"
+                  )}
+                />
+              </button>
+
+              {accountMenuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-2 shadow-xl"
+                >
+                  <div className="border-b border-[var(--sm-border)] px-3 py-2.5">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {auth.user.fullName}
+                    </p>
+                    <div className="mt-1 flex items-center justify-between text-xs text-[var(--sm-muted)]">
+                      <span>@{auth.user.username}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sm-gold-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--sm-gold)]">
+                        <Sparkles className="size-3" />
+                        {auth.user.loyaltyTier}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="py-1.5">
+                    <Link
+                      href="/wishlist"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Heart className="size-3.5 text-[var(--sm-gold)]" />
+                        Sản phẩm yêu thích
+                      </span>
+                      <span className="sm-tabular text-[var(--sm-muted)]">
+                        {wishlistIds.length}
+                      </span>
+                    </Link>
+                    <Link
+                      href="/vouchers"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <TicketPercent className="size-3.5 text-[var(--sm-gold)]" />
+                      Kho ưu đãi SIMMEN
+                    </Link>
+                    <Link
+                      href="/cart"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ShoppingBag className="size-3.5 text-[var(--sm-gold)]" />
+                        Giỏ hàng của bạn
+                      </span>
+                      <span className="sm-tabular text-[var(--sm-muted)]">
+                        {cartCount}
+                      </span>
+                    </Link>
+                  </div>
+                  <div className="border-t border-[var(--sm-border)] pt-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="navbar-logout"
+                      onClick={async () => {
+                        setAccountMenuOpen(false);
+                        await logout();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
+                    >
+                      <LogOut className="size-3.5" />
+                      Đăng xuất
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              aria-label="Đăng nhập"
+              className="hidden h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] px-3 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)] sm:inline-flex"
+            >
+              <User className="size-4" strokeWidth={1.6} />
+              <span>Đăng nhập</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>
