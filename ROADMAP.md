@@ -32,7 +32,7 @@
   - Tạo `frontend/src/lib/api-client.ts` (typed fetch wrapper, tự đọc & đính kèm `X-XSRF-TOKEN`, parse `ApiResponse` / `ProblemDetail`), `BrandLoader` & `EmptyState` SVG tối giản, `Navbar` (glassmorphic + theme toggle + cart/wishlist badge), `CommandPaletteSearch` (`⌘K` dùng `cmdk` có lịch sử tìm gần đây + gợi ý ảnh sản phẩm), `MobileBottomNav`, `Footer` (0 link chết).
   - *Nghiệm thu*: `lint + tsc + build` PASS; E2E `:8081/:3001` Desktop & Mobile, Light & Dark 0 console/hydration error & đạt Visual Craft theo `DESIGN.md`.
 
-- [ ] **F1-5 [P1] — Backend Hardening (Cleanup, SQL Indexes, Security)**
+- [x] **F1-5 [P1] — Backend Hardening (Cleanup, SQL Indexes, Security)** *(Done: `ProductService.scheduleRollbackImageCleanup`, `V12__performance_and_covering_indexes.sql` 4 indexes, `LoyaltyService` UUID fallback, `LoginAttemptTracker.evictIfNeeded` synchronized; `mvnw test` 129/129 PASS)*
   - Dọn file upload mồ côi qua `TransactionSynchronizationManager` khi rollback `@Transactional` trong `ProductService`.
   - Tạo Flyway migration `V12__performance_and_covering_indexes.sql` bổ sung composite & covering index cho `Orders`, `Notifications`, và truy vấn của `StatsService`.
   - Chuyển sinh mã thưởng trong `LoyaltyService` sang `SecureRandom`/`UUID` và tối ưu `LoginAttemptTracker.evictIfNeeded`.

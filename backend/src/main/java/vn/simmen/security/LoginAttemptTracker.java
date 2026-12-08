@@ -99,19 +99,21 @@ public class LoginAttemptTracker {
         return normUser + "|" + normIp;
     }
 
-    private void evictIfNeeded(long now) {
+    private synchronized void evictIfNeeded(long now) {
         if (attempts.size() < maxEntries) {
             return;
         }
         attempts.entrySet().removeIf(e -> now - e.getValue().windowStartMillis >= WINDOW_MILLIS);
         if (attempts.size() >= maxEntries) {
-            int toEvict = Math.max(1, attempts.size() / 10);
+            int toEvict = Math.max(1, (attempts.size() - maxEntries) + Math.max(1, maxEntries / 10));
             attempts.entrySet().stream()
                     .sorted(Comparator
                             .comparingLong((Map.Entry<String, AttemptBucket> e) -> e.getValue().windowStartMillis)
                             .thenComparingLong(e -> e.getValue().createdOrder))
                     .limit(toEvict)
-                    .forEach(e -> attempts.remove(e.getKey(), e.getValue()));
+                    .map(Map.Entry::getKey)
+                    .toList()
+                    .forEach(attempts::remove);
         }
     }
 }

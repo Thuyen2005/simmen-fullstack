@@ -3,6 +3,8 @@ package vn.simmen.service;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -142,6 +144,6 @@ public class LoyaltyService {
                 return candidate;
             }
         }
-        return "SMPT-" + (System.currentTimeMillis() % 1_000_000L);
+        return "SMPT-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
     }
 }

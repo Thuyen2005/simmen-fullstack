@@ -226,6 +226,7 @@ public class ProductService {
         String replacedImagePath = null;
         if (imageFile != null && !imageFile.isEmpty()) {
             String storedPath = fileStorageService.storeProductImage(imageFile);
+            scheduleRollbackImageCleanup(storedPath);
             product.setImage(storedPath);
             if (previousImage != null && !previousImage.equals(storedPath)) {
                 replacedImagePath = previousImage;
@@ -367,6 +368,7 @@ public class ProductService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm."));
         String storedPath = fileStorageService.storeProductImage(imageFile);
+        scheduleRollbackImageCleanup(storedPath);
 
         List<ProductImage> existing = imageRepository.findByProduct_ProductIdOrderByIsPrimaryDescSortOrderAscImageIdAsc(productId);
         if (setPrimary || existing.isEmpty()) {
@@ -460,6 +462,22 @@ public class ProductService {
             });
         } else {
             fileStorageService.deleteIfManaged(candidatePath);
+        }
+    }
+
+    private void scheduleRollbackImageCleanup(String storedPath) {
+        if (storedPath == null || storedPath.isBlank()) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                        fileStorageService.deleteIfManaged(storedPath);
+                    }
+                }
+            });
         }
     }
 
