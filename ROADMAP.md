@@ -63,7 +63,7 @@
   - Sticky Buy Bar khi cuộn xuống + dải Sản phẩm liên quan.
   - *Nghiệm thu*: Backend/Frontend pass + E2E chọn biến thể, thử Smart Size Recommender, thêm vào giỏ.
 
-- [ ] **F2-4 [P0] — Slide-over Mini Cart Drawer & Trang Giỏ Hàng (`/cart`)**
+- [x] **F2-4 [P0] — Slide-over Mini Cart Drawer & Trang Giỏ Hàng (`/cart`)** *(Done: `NumberTicker` delta, `StorefrontProvider` Optimistic UI + rollback + `syncNotices`, `FreeshipProgressBar`, `MiniCartDrawer`, `CartPageView` + gợi ý đạt Freeship, route shell `/checkout`; Frontend `lint+tsc+build` 0 err/0 warn, E2E `:8081/:3001` Desktop/Mobile Light/Dark + giữ phiên cookie `JSESSIONID` PASS)*
   - Kết nối `/api/cart`, `/api/cart/add`, `/api/cart/update`, `/api/cart/remove` với `CartProvider` toàn cục.
   - Thanh tiến độ **Freeship 500.000đ** dùng `NumberTicker`, hiển thị `syncNotices` khi tồn kho thay đổi, Optimistic UI + rollback khi lỗi.
   - Trang `/cart` đầy đủ với tóm tắt đơn, ước tính phí ship, gợi ý mua thêm đạt Freeship và nút đi tiếp `/checkout`.

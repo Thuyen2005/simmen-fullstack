@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -20,14 +20,17 @@ export function NumberTicker({
   className,
 }: NumberTickerProps) {
   const prefersReduced = useReducedMotion();
+  const prevValueRef = useRef<number>(value);
   const [display, setDisplay] = useState<number>(value);
 
   useEffect(() => {
-    if (prefersReduced) {
+    const startVal = prevValueRef.current;
+    prevValueRef.current = value;
+    if (prefersReduced || startVal === value) {
       return;
     }
-    const controls = animate(0, value, {
-      duration: 0.9,
+    const controls = animate(startVal, value, {
+      duration: 0.55,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => setDisplay(Math.round(latest)),
     });

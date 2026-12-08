@@ -41,7 +41,8 @@ export function Navbar() {
   const prefersReduced = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const { auth, cartCount, wishlistIds, setSearchOpen } = useStorefront();
+  const { auth, cartCount, wishlistIds, setSearchOpen, setCartDrawerOpen } =
+    useStorefront();
 
   const isActiveLink = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -207,9 +208,11 @@ export function Navbar() {
             ) : null}
           </Link>
 
-          <Link
-            href="/cart"
-            aria-label="Giỏ hàng"
+          <button
+            type="button"
+            onClick={() => setCartDrawerOpen(true)}
+            aria-label="Mở giỏ hàng"
+            data-testid="navbar-cart-trigger"
             className="relative inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)]"
           >
             <ShoppingBag className="size-[18px]" strokeWidth={1.6} />
@@ -221,7 +224,7 @@ export function Navbar() {
                 {cartCount}
               </span>
             ) : null}
-          </Link>
+          </button>
 
           <Link
             href={auth?.authenticated ? "/account" : "/login"}

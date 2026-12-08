@@ -11,12 +11,18 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { FREESHIP_THRESHOLD } from "@/lib/format";
 import type {
   ApiResponse,
   AuthMeResponse,
+  CartItemDto,
   CartPayload,
   WishlistToggleDto,
 } from "@/types/api";
+
+interface QuickAddOptions {
+  openDrawer?: boolean;
+}
 
 interface StorefrontContextValue {
   auth: AuthMeResponse | null;
@@ -27,15 +33,56 @@ interface StorefrontContextValue {
   loadingSession: boolean;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  cartDrawerOpen: boolean;
+  setCartDrawerOpen: (open: boolean) => void;
+  cartSyncNotices: string[];
+  clearCartSyncNotices: () => void;
+  mutatingCartKeys: string[];
   refreshSession: () => Promise<void>;
   refreshCart: () => Promise<void>;
   quickAddToCart: (
     productId: number,
     size?: string,
     variantId?: number | null,
-    quantity?: number
+    quantity?: number,
+    options?: QuickAddOptions
   ) => Promise<boolean>;
+  updateCartItem: (key: string, quantity: number) => Promise<void>;
+  removeCartItem: (key: string) => Promise<void>;
   toggleWishlist: (productId: number) => Promise<void>;
+}
+
+const DEFAULT_SHIPPING_FEE = 30_000;
+
+function computeOptimisticCart(
+  current: CartPayload,
+  nextItems: CartItemDto[]
+): CartPayload {
+  const threshold = current.freeshipThreshold || FREESHIP_THRESHOLD;
+  const totalItems = nextItems.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmount = nextItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const shippingFee =
+    totalAmount === 0 || totalAmount >= threshold ? 0 : DEFAULT_SHIPPING_FEE;
+  const remainingForFreeship =
+    totalAmount === 0 ? threshold : Math.max(0, threshold - totalAmount);
+  const freeshipPercent =
+    threshold > 0
+      ? Math.min(100, Math.round((totalAmount / threshold) * 100))
+      : 100;
+
+  return {
+    ...current,
+    items: nextItems,
+    totalItems,
+    totalAmount,
+    shippingFee,
+    freeshipThreshold: threshold,
+    remainingForFreeship,
+    freeshipPercent,
+  };
 }
 
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
@@ -47,6 +94,20 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [wishlistIds, setWishlistIds] = useState<number[]>([]);
   const [loadingSession, setLoadingSession] = useState<boolean>(true);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
+  const [cartSyncNotices, setCartSyncNotices] = useState<string[]>([]);
+  const [mutatingCartKeys, setMutatingCartKeys] = useState<string[]>([]);
+
+  const applyCartPayload = useCallback((payload: CartPayload) => {
+    setCart(payload);
+    if (payload.syncNotices && payload.syncNotices.length > 0) {
+      setCartSyncNotices(payload.syncNotices);
+    }
+  }, []);
+
+  const clearCartSyncNotices = useCallback(() => {
+    setCartSyncNotices([]);
+  }, []);
 
   const refreshCart = useCallback(async () => {
     try {
@@ -54,11 +115,11 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         method: "GET",
         cache: "no-store",
       });
-      setCart(payload);
+      applyCartPayload(payload);
     } catch {
       // Keep existing state if backend temporarily unreachable
     }
-  }, []);
+  }, [applyCartPayload]);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -98,7 +159,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
           setWishlistIds(meRes.value.data.wishlistProductIds || []);
         }
         if (cartRes.status === "fulfilled") {
-          setCart(cartRes.value);
+          applyCartPayload(cartRes.value);
         }
       } finally {
         if (active) setLoadingSession(false);
@@ -108,15 +169,17 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [applyCartPayload]);
 
   const quickAddToCart = useCallback(
     async (
       productId: number,
       size?: string,
       variantId?: number | null,
-      quantity = 1
+      quantity = 1,
+      options?: QuickAddOptions
     ): Promise<boolean> => {
+      const shouldOpenDrawer = options?.openDrawer ?? true;
       try {
         const params = new URLSearchParams();
         params.set("productId", String(productId));
@@ -129,7 +192,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: params.toString(),
         });
-        setCart(payload);
+        applyCartPayload(payload);
 
         if (payload.status === "OUT_OF_STOCK") {
           toast.error(payload.message);
@@ -137,9 +200,11 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         }
         if (payload.status === "CAPPED_TO_STOCK") {
           toast.warning(payload.message);
+          if (shouldOpenDrawer) setCartDrawerOpen(true);
           return true;
         }
         toast.success(payload.message || "Đã thêm sản phẩm vào giỏ hàng.");
+        if (shouldOpenDrawer) setCartDrawerOpen(true);
         return true;
       } catch (err) {
         const msg =
@@ -150,7 +215,100 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         return false;
       }
     },
-    []
+    [applyCartPayload]
+  );
+
+  const updateCartItem = useCallback(
+    async (key: string, quantity: number) => {
+      const snapshot = cart;
+      if (snapshot) {
+        const updatedItems =
+          quantity <= 0
+            ? snapshot.items.filter((item) => item.key !== key)
+            : snapshot.items.map((item) =>
+                item.key === key
+                  ? {
+                      ...item,
+                      quantity,
+                      subTotal: item.price * quantity,
+                    }
+                  : item
+              );
+        setCart(computeOptimisticCart(snapshot, updatedItems));
+      }
+
+      setMutatingCartKeys((prev) =>
+        prev.includes(key) ? prev : [...prev, key]
+      );
+
+      try {
+        const params = new URLSearchParams();
+        params.set("key", key);
+        params.set("quantity", String(quantity));
+        const payload = await apiFetch<CartPayload>("/api/cart/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params.toString(),
+        });
+        applyCartPayload(payload);
+
+        if (payload.status === "CAPPED_TO_STOCK") {
+          toast.warning(payload.message);
+        } else if (payload.status === "OUT_OF_STOCK") {
+          toast.error(payload.message);
+        }
+      } catch (err) {
+        if (snapshot) {
+          setCart(snapshot);
+        }
+        const msg =
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể cập nhật số lượng.";
+        toast.error(msg);
+      } finally {
+        setMutatingCartKeys((prev) => prev.filter((k) => k !== key));
+      }
+    },
+    [applyCartPayload, cart]
+  );
+
+  const removeCartItem = useCallback(
+    async (key: string) => {
+      const snapshot = cart;
+      if (snapshot) {
+        const remaining = snapshot.items.filter((item) => item.key !== key);
+        setCart(computeOptimisticCart(snapshot, remaining));
+      }
+
+      setMutatingCartKeys((prev) =>
+        prev.includes(key) ? prev : [...prev, key]
+      );
+
+      try {
+        const params = new URLSearchParams();
+        params.set("key", key);
+        const payload = await apiFetch<CartPayload>("/api/cart/remove", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params.toString(),
+        });
+        applyCartPayload(payload);
+        toast.success(payload.message || "Đã xóa sản phẩm khỏi giỏ hàng.");
+      } catch (err) {
+        if (snapshot) {
+          setCart(snapshot);
+        }
+        const msg =
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể xóa sản phẩm khỏi giỏ hàng.";
+        toast.error(msg);
+      } finally {
+        setMutatingCartKeys((prev) => prev.filter((k) => k !== key));
+      }
+    },
+    [applyCartPayload, cart]
   );
 
   const toggleWishlist = useCallback(
@@ -217,9 +375,16 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         loadingSession,
         searchOpen,
         setSearchOpen,
+        cartDrawerOpen,
+        setCartDrawerOpen,
+        cartSyncNotices,
+        clearCartSyncNotices,
+        mutatingCartKeys,
         refreshSession,
         refreshCart,
         quickAddToCart,
+        updateCartItem,
+        removeCartItem,
         toggleWishlist,
       }}
     >

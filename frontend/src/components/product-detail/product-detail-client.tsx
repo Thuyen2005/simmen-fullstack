@@ -160,7 +160,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         product.productId,
         selectedSize,
         activeVariant?.variantId ?? null,
-        quantity
+        quantity,
+        { openDrawer: false }
       );
       if (ok) {
         router.push("/cart");

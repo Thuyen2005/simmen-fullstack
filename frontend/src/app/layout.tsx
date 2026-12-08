@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { CommandSearch } from "@/components/layout/command-search";
+import { MiniCartDrawer } from "@/components/cart/mini-cart-drawer";
 
 const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <MobileBottomNav />
           </Suspense>
           <CommandSearch />
+          <MiniCartDrawer />
         </AppProviders>
       </body>
     </html>
