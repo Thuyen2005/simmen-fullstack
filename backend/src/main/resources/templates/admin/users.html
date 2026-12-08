@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1 simmen-heading">Quản lý tài khoản</h1>
+                    <p class="text-muted small mb-0">Phân quyền Admin/Customer và khóa/mở khóa tài khoản (chống tự khóa chính mình).</p>
+                </div>
+                <form th:action="@{/admin/users}" method="get" class="d-flex gap-2 align-items-center">
+                    <div class="input-group input-group-sm sm-admin-search-group">
+                        <label for="adminUsersKeyword" class="visually-hidden">Tìm username, tên hoặc email</label>
+                        <input id="adminUsersKeyword" type="search" name="keyword" class="form-control"
+                               placeholder="Tìm username, tên, email…" th:value="${keyword}" maxlength="100" aria-label="Tìm username, tên hoặc email">
+                        <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon" aria-label="Tìm tài khoản">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </button>
+                    </div>
+                    <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/admin/users}" class="btn btn-ghost btn-sm text-nowrap">Xóa lọc</a>
+                </form>
+            </div>
+
+            <div th:if="${param.msg != null and param.msg[0] == 'toggled'}" class="alert alert-success small">
+                Đã cập nhật trạng thái hoạt động tài khoản.
+            </div>
+            <div th:if="${param.msg != null and param.msg[0] == 'role_updated'}" class="alert alert-success small">
+                Đã cập nhật vai trò người dùng.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'self_lock'}" class="alert alert-warning small">
+                Không thể tự khóa tài khoản Quản trị đang đăng nhập.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'last_admin'}" class="alert alert-warning small"
+                 th:text="${errorMessage != null ? errorMessage : 'Không thể khóa Quản trị viên hoạt động cuối cùng.'}">
+                Không thể khóa Quản trị viên hoạt động cuối cùng.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'invalid_role'}" class="alert alert-warning small"
+                 th:text="${errorMessage != null ? errorMessage : 'Không thể thay đổi vai trò không hợp lệ hoặc tự hạ quyền chính mình.'}">
+                Không thể thay đổi vai trò không hợp lệ hoặc tự hạ quyền chính mình.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'not_found'}" class="alert alert-warning small"
+                 th:text="${errorMessage != null ? errorMessage : 'Không tìm thấy tài khoản người dùng.'}">
+                Không tìm thấy tài khoản người dùng.
+            </div>
+
+            <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light text-uppercase">
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Họ tên &amp; Email</th>
+                                <th>Điện thoại</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${users}">
+                                <td class="fw-bold" th:text="'#' + ${u.userId}">#1</td>
+                                <td class="fw-semibold">
+                                    <span th:text="${u.username}">admin</span>
+                                    <span th:if="${u.userId == currentAdminId}" class="badge sm-badge-gold ms-1">Bạn</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${u.fullName}">Admin</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;" th:text="${u.email}">admin@simmen.vn</div>
+                                </td>
+                                <td th:text="${u.phone}">0901000001</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${u.role == 1} ? 'sm-badge-dark' : 'bg-light text-body border'"
+                                          th:text="${u.role == 1 ? 'ADMIN' : 'CUSTOMER'}">CUSTOMER</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${u.active} ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'"
+                                          th:text="${u.active ? 'Hoạt động' : 'Đã khóa'}">Hoạt động</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1" th:if="${u.userId != currentAdminId}">
+                                        <form th:action="@{/admin/users/{id}/role(id=${u.userId})}" method="post" class="m-0"
+                                              data-confirm="Xác nhận thay đổi vai trò của tài khoản này?">
+                                            <input type="hidden" name="role" th:value="${u.role == 1 ? 0 : 1}">
+                                            <button type="submit" class="btn btn-secondary btn-sm"
+                                                    th:text="${u.role == 1 ? 'Hạ Customer' : 'Nâng Admin'}">Đổi quyền</button>
+                                        </form>
+                                        <form th:action="@{/admin/users/{id}/toggle-active(id=${u.userId})}" method="post" class="m-0"
+                                              data-confirm="Xác nhận thay đổi trạng thái hoạt động của tài khoản này?">
+                                            <button type="submit" class="btn btn-sm"
+                                                    th:classappend="${u.active} ? 'btn-danger' : 'btn-secondary'"
+                                                    th:text="${u.active ? 'Khóa' : 'Mở khóa'}">Khóa</button>
+                                        </form>
+                                    </div>
+                                    <span th:if="${u.userId == currentAdminId}" class="text-muted fst-italic">Đang đăng nhập</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(users)}">
+                                <td colspan="7" class="text-center py-4 text-muted">Không tìm thấy tài khoản phù hợp.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+                 th:if="${userPage != null and userPage.totalElements > 0}">
+                <div class="small text-muted"
+                     th:text="'Hiển thị ' + ${users.size()} + ' / ' + ${userPage.totalElements} + ' tài khoản'">
+                    Hiển thị 5 / 5 tài khoản
+                </div>
+                <nav th:if="${totalPages > 1}" aria-label="Phân trang tài khoản"
+                     th:with="pageNums=${pager.window(currentPage, totalPages)}">
+                    <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                            <a class="page-link" aria-label="Trang trước"
+                               th:href="@{/admin/users(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage - 1})}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            </a>
+                        </li>
+                        <li class="page-item" th:if="${pageNums[0] > 1}">
+                            <a class="page-link" th:href="@{/admin/users(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=1)}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                        </li>
+                        <li class="page-item" th:each="p : ${pageNums}"
+                            th:classappend="${p == currentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/admin/users(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${p})}"
+                               th:text="${p}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < totalPages - 1}">
+                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                        </li>
+                        <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < totalPages}">
+                            <a class="page-link"
+                               th:href="@{/admin/users(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${totalPages})}"
+                               th:text="${totalPages}">9</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                            <a class="page-link" aria-label="Trang sau"
+                               th:href="@{/admin/users(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage + 1})}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+</body>
+</html>

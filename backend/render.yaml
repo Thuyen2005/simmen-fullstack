@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: simmen-spring
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: framework
+      - key: MAIL_ENABLED
+        value: "false"
+      - key: PAYMENT_SANDBOX_CONFIRM
+        value: "false"
+      - key: RATE_LIMIT_TRUST_FORWARDED_FOR
+        value: "true"
+      - key: APP_BASE_URL
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

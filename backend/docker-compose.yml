@@ -1,0 +1,91 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: simmen-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in environment}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - simmen_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  simmen-app:
+    build: .
+    container_name: simmen-spring-app
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=SIMMEN;encrypt=true;trustServerCertificate=true;"
+      DB_USERNAME: "${DB_USERNAME:-sa}"
+      DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in environment}"
+      VIETQR_BANK_ID: "${VIETQR_BANK_ID:-MB}"
+      VIETQR_ACCOUNT_NO: "${VIETQR_ACCOUNT_NO:-0349901691}"
+      VIETQR_ACCOUNT_NAME: "${VIETQR_ACCOUNT_NAME:-SIMMEN MENSWEAR}"
+      VNPAY_TMN_CODE: "${VNPAY_TMN_CODE:-SIMMEN_SANDBOX}"
+      VNPAY_HASH_SECRET: "${VNPAY_HASH_SECRET:-SIMMEN_DEV_SANDBOX_SECRET_KEY_2026}"
+      VNPAY_PAY_URL: "${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}"
+      PAYMENT_SANDBOX_CONFIRM: "${PAYMENT_SANDBOX_CONFIRM:-false}"
+      MAIL_HOST: "${MAIL_HOST:-mailhog}"
+      MAIL_PORT: "${MAIL_PORT:-1025}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+      MAIL_SMTP_AUTH: "${MAIL_SMTP_AUTH:-false}"
+      MAIL_SMTP_STARTTLS: "${MAIL_SMTP_STARTTLS:-false}"
+      MAIL_FROM: "${MAIL_FROM:-no-reply@simmen.vn}"
+      MAIL_ENABLED: "${MAIL_ENABLED:-true}"
+      STORAGE_PROVIDER: "${STORAGE_PROVIDER:-local}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-}"
+      S3_REGION: "${S3_REGION:-auto}"
+      S3_BUCKET: "${S3_BUCKET:-simmen-media}"
+      S3_ACCESS_KEY: "${S3_ACCESS_KEY:-}"
+      S3_SECRET_KEY: "${S3_SECRET_KEY:-}"
+      S3_PUBLIC_BASE_URL: "${S3_PUBLIC_BASE_URL:-}"
+      RATE_LIMIT_TRUST_FORWARDED_FOR: "${RATE_LIMIT_TRUST_FORWARDED_FOR:-true}"
+      APP_BASE_URL: "${APP_BASE_URL:-http://localhost:8080}"
+    volumes:
+      - ./uploads:/app/uploads
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: simmen-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: simmen-caddy
+    profiles: ["prod-tls"]
+    restart: unless-stopped
+    depends_on:
+      - simmen-app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SIMMEN_DOMAIN: "${SIMMEN_DOMAIN:-localhost}"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  simmen_sql_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4">
+    <div class="container">
+        <div th:if="${param.error != null and param.error[0] == 'access_denied'}"
+             class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span>Bạn không có quyền truy cập khu vực Quản trị (Admin).</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+        <div th:if="${param.msg != null and param.msg[0] == 'login_success'}"
+             class="alert alert-success alert-dismissible fade show small d-flex align-items-center gap-2" role="alert">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Đăng nhập thành công! Chào mừng bạn quay lại SIMMEN.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+        <div th:if="${param.msg != null and param.msg[0] == 'logout_success'}"
+             class="alert alert-info alert-dismissible fade show small" role="alert">
+            Bạn đã đăng xuất tài khoản.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+
+        <!-- Editorial 3-Slide Hero Carousel -->
+        <section id="simmenHeroCarousel" class="carousel slide simmen-hero mb-4" data-bs-ride="carousel" data-bs-interval="5500">
+            <div class="carousel-indicators mb-2">
+                <button type="button" data-bs-target="#simmenHeroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Lookbook 1"></button>
+                <button type="button" data-bs-target="#simmenHeroCarousel" data-bs-slide-to="1" aria-label="Lookbook 2"></button>
+                <button type="button" data-bs-target="#simmenHeroCarousel" data-bs-slide-to="2" aria-label="Lookbook 3"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active p-4 p-md-5">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <h1 class="display-5 fw-bold mb-3 simmen-heading">
+                                PHONG CÁCH QUÝ ÔNG — <em class="sm-hero-italic">Chuẩn Mực</em> TỐI GIẢN
+                            </h1>
+                            <p class="lead text-light mb-4 sm-prose">
+                                Khám phá các thiết kế áo Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer tinh giản,
+                                chuẩn phom dáng nam giới Việt.
+                            </p>
+                            <div class="d-flex flex-wrap gap-3 mb-4">
+                                <a th:href="@{/products}" class="btn btn-primary btn-primary-simmen btn-shimmer btn-lg rounded-pill px-4">
+                                    <span>Khám phá ngay</span>
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </a>
+                                <a href="#san-pham-moi" class="btn btn-ghost btn-lg rounded-pill px-4">
+                                    Hàng mới về
+                                </a>
+                            </div>
+                            <div class="row g-2 g-md-3">
+                                <div class="col-4">
+                                    <div class="sm-hero-glass-stat">
+                                        <div class="fw-bold fs-5 simmen-heading text-white sm-tabular">24+</div>
+                                        <div class="small text-light opacity-75">Thiết kế tinh tuyển</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="sm-hero-glass-stat">
+                                        <div class="fw-bold fs-5 simmen-heading text-white sm-tabular">98%</div>
+                                        <div class="small text-light opacity-75">Chuẩn phom nam Việt</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="sm-hero-glass-stat">
+                                        <div class="fw-bold fs-5 simmen-heading text-white sm-tabular">7 Ngày</div>
+                                        <div class="small text-light opacity-75">Đổi size miễn phí</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 text-center">
+                            <img th:src="@{/images_simmen/sp21.jpg}" alt="Blazer Nam Hàn Quốc Đen"
+                                 width="370" height="370"
+                                 fetchpriority="high" decoding="sync"
+                                 class="img-fluid rounded-4 hero-showcase-img" style="max-height: 370px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item p-4 p-md-5">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <h2 class="display-5 fw-bold simmen-heading mb-3">
+                                SƠ MI OXFORD &amp; <em class="sm-hero-italic">Bamboo</em> CHỐNG NHĂN
+                            </h2>
+                            <p class="lead text-light mb-4 sm-prose">
+                                Sợi tre thoáng khí tự nhiên kết hợp đường may tỉ mỉ, giữ vẻ chỉn chu từ văn phòng đến những buổi gặp gỡ đối tác.
+                            </p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a th:href="@{/products(cid=2)}" class="btn btn-primary btn-primary-simmen btn-shimmer btn-lg rounded-pill px-4">
+                                    <span>Xem Áo Sơ Mi</span>
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 text-center">
+                            <img th:src="@{/images_simmen/sp05.jpg}" alt="Áo Sơ Mi Trắng Oxford Slimfit"
+                                 width="370" height="370"
+                                 loading="lazy" fetchpriority="low" decoding="async"
+                                 class="img-fluid rounded-4 hero-showcase-img" style="max-height: 370px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item p-4 p-md-5">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <h2 class="display-5 fw-bold simmen-heading mb-3">
+                                QUẦN TÂY <em class="sm-hero-italic">Sidetab</em> &amp; KAKI SLIMFIT
+                            </h2>
+                            <p class="lead text-light mb-4 sm-prose">
+                                Thiết kế cạp tăng đơ sidetab không cần thắt lưng, giữ nếp ly sắc nét và co giãn thoải mái khi di chuyển.
+                            </p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a th:href="@{/products(cid=4)}" class="btn btn-primary btn-primary-simmen btn-shimmer btn-lg rounded-pill px-4">
+                                    <span>Xem Quần Tây Âu</span>
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 text-center">
+                            <img th:src="@{/images_simmen/sp13.jpg}" alt="Quần Tây Nam Sidetab Đen Tuyền"
+                                 width="370" height="370"
+                                 loading="lazy" fetchpriority="low" decoding="async"
+                                 class="img-fluid rounded-4 hero-showcase-img" style="max-height: 370px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thanh cam kết dịch vụ -->
+        <section class="row g-3 mb-5 reveal-up">
+            <div class="col-6 col-lg-3">
+                <div class="simmen-trust-card p-3 h-100 d-flex align-items-center gap-3">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    <div>
+                        <div class="fw-bold small">Giao hàng nhanh 24–48h</div>
+                        <div class="text-muted small">Freeship đơn từ 500.000đ</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="simmen-trust-card p-3 h-100 d-flex align-items-center gap-3">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                    <div>
+                        <div class="fw-bold small">Đổi size trong 7 ngày</div>
+                        <div class="text-muted small">Hỗ trợ chọn form M – XXL</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="simmen-trust-card p-3 h-100 d-flex align-items-center gap-3">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                    <div>
+                        <div class="fw-bold small">Thanh toán COD</div>
+                        <div class="text-muted small">Kiểm tra hàng trước khi trả</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="simmen-trust-card p-3 h-100 d-flex align-items-center gap-3">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                    <div>
+                        <div class="fw-bold small">Chất liệu tuyển chọn</div>
+                        <div class="text-muted small">Bamboo, Oxford, Cotton 100%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Category Bento Grid -->
+        <section id="danh-muc" class="mb-5 reveal-up">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1 simmen-heading">Danh mục thời trang nam</h2>
+                    <p class="text-muted small mb-0">Chọn nhanh theo nhóm trang phục tinh tuyển của SIMMEN</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-ghost btn-sm">
+                    <span>Xem tất cả</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-2" th:each="cat : ${categories}">
+                    <a th:href="@{/products(cid=${cat.categoryId})}" class="sm-cat-bento">
+                        <div class="sm-cat-media">
+                            <img th:src="@{${cat.categoryId == 1 ? '/images_simmen/sp01.jpg' : (cat.categoryId == 2 ? '/images_simmen/sp05.jpg' : (cat.categoryId == 3 ? '/images_simmen/sp09.jpg' : (cat.categoryId == 4 ? '/images_simmen/sp13.jpg' : (cat.categoryId == 5 ? '/images_simmen/sp17.jpg' : '/images_simmen/sp21.jpg'))))}}"
+                                 th:alt="${cat.categoryName}" width="300" height="360" loading="lazy">
+                        </div>
+                        <div class="sm-cat-body">
+                            <h3 class="h6 fw-semibold mb-0" th:text="${cat.categoryName}">Tên danh mục</h3>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hàng mới về -->
+        <section id="san-pham-moi" class="mb-5 reveal-up">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1 simmen-heading">Hàng mới về</h2>
+                    <p class="text-muted small mb-0">Những mẫu thiết kế mới nhất vừa lên kệ</p>
+                </div>
+                <a th:href="@{/products(sort='newest')}" class="btn btn-ghost btn-sm">
+                    <span>Xem thêm</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="row g-3 g-md-4">
+                <div class="col-6 col-md-4 col-lg-3 reveal-up" th:each="p : ${newestProducts}">
+                    <div class="simmen-card h-100 d-flex flex-column">
+                        <div class="product-img-wrap position-relative">
+                            <a th:href="@{/product-detail/{id}(id=${p.productId})}" class="d-block w-100 h-100">
+                                <img th:src="@{${assets.url(p.image)}}" th:alt="${p.productName}" width="400" height="500" loading="lazy">
+                            </a>
+                            <button type="button" class="sm-wishlist-btn"
+                                    th:classappend="${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'is-active'"
+                                    th:aria-pressed="${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'true' : 'false'"
+                                    th:data-wishlist-toggle="${p.productId}" aria-label="Lưu yêu thích" title="Lưu yêu thích">
+                                <svg data-wishlist-icon viewBox="0 0 24 24" width="16" height="16"
+                                     th:attr="fill=${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'currentColor' : 'none'"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                </svg>
+                            </button>
+                            <span th:if="${p.stock == 0}" class="badge bg-secondary position-absolute top-0 start-0 m-2">Hết hàng</span>
+                            <span th:if="${p.stock > 0 and p.stock <= 10}" class="badge sm-badge-gold position-absolute top-0 start-0 m-2">Sắp hết</span>
+                            <div class="product-quick-bar">
+                                <button type="button" class="btn btn-secondary btn-sm flex-grow-1 shadow-sm"
+                                        th:data-quick-view="${p.productId}">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Xem nhanh</span>
+                                </button>
+                                <form th:if="${p.stock > 0}" th:action="@{/cart/add}" method="post" class="m-0" data-ajax-cart-form>
+                                    <input type="hidden" name="productId" th:value="${p.productId}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon btn-sm shadow-sm" aria-label="Thêm nhanh vào giỏ" title="Thêm nhanh vào giỏ">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="small text-muted mb-1" th:text="${p.category.categoryName}">Danh mục</div>
+                            <h3 class="h6 fw-semibold mb-2 sm-line-clamp-2">
+                                <a th:href="@{/product-detail/{id}(id=${p.productId})}"
+                                   class="text-decoration-none text-dark" th:text="${p.productName}">Tên sản phẩm</a>
+                            </h3>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <span class="fw-bold sm-price fs-6"
+                                      th:text="${#numbers.formatInteger(p.price, 1, 'POINT') + 'đ'}">399.000đ</span>
+                                <span class="small text-muted" th:text="${p.sizeList}">M,L,XL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Editorial Lookbook Split Banner -->
+        <section id="smAtelierSection" class="sm-atelier-card p-4 p-md-5 mb-5 reveal-up">
+            <div class="row align-items-center g-4">
+                <div class="col-md-5">
+                    <div class="sm-atelier-parallax-wrap border mx-auto" style="max-width: 328px; aspect-ratio: 4 / 5; background-color: var(--sm-surface-subtle);">
+                        <img th:src="@{/images_simmen/sp24.jpg}" alt="Lookbook SIMMEN Tailoring"
+                             width="328" height="410"
+                             class="img-fluid w-100 h-100" style="object-fit: cover;" data-gsap-parallax>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <h2 class="h3 fw-bold simmen-heading mb-3">Tối giản trong đường nét — Chuẩn mực trên từng phom dáng</h2>
+                    <p class="text-muted mb-4 sm-prose">
+                        Mỗi sản phẩm SIMMEN được cân chỉnh tỷ lệ vai, ngực và độ đứng cổ áo riêng cho vóc dáng nam giới Việt,
+                        kết hợp chất liệu thoáng khí giúp bạn tự tin suốt 12 giờ làm việc hay dạo phố cuối tuần.
+                    </p>
+                    <div class="row g-3 small">
+                        <div class="col-sm-4">
+                            <div class="fw-bold fs-4 simmen-heading text-dark">24+</div>
+                            <div class="text-muted">Thiết kế tinh tuyển</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="fw-bold fs-4 simmen-heading text-dark">M – XXL</div>
+                            <div class="text-muted">Đủ size 55kg – 92kg</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="fw-bold fs-4 simmen-heading text-dark">7 Ngày</div>
+                            <div class="text-muted">Đổi size tận nơi miễn phí</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sản phẩm nổi bật / bán chạy -->
+        <section class="mb-4 reveal-up">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1 simmen-heading">Sản phẩm nổi bật &amp; bán chạy</h2>
+                    <p class="text-muted small mb-0">Được khách hàng SIMMEN lựa chọn nhiều nhất</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-ghost btn-sm">
+                    <span>Tất cả sản phẩm</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="row g-3 g-md-4">
+                <div class="col-6 col-md-4 col-lg-3 reveal-up" th:each="p : ${bestSellingProducts}">
+                    <div class="simmen-card h-100 d-flex flex-column">
+                        <div class="product-img-wrap position-relative">
+                            <a th:href="@{/product-detail/{id}(id=${p.productId})}" class="d-block w-100 h-100">
+                                <img th:src="@{${assets.url(p.image)}}" th:alt="${p.productName}" width="400" height="500" loading="lazy">
+                            </a>
+                            <button type="button" class="sm-wishlist-btn"
+                                    th:classappend="${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'is-active'"
+                                    th:aria-pressed="${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'true' : 'false'"
+                                    th:data-wishlist-toggle="${p.productId}" aria-label="Lưu yêu thích" title="Lưu yêu thích">
+                                <svg data-wishlist-icon viewBox="0 0 24 24" width="16" height="16"
+                                     th:attr="fill=${wishlistProductIds != null and wishlistProductIds.contains(p.productId)} ? 'currentColor' : 'none'"
+                                     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                </svg>
+                            </button>
+                            <span class="badge sm-badge-dark position-absolute top-0 start-0 m-2 d-inline-flex align-items-center gap-1">
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                                <span>Nổi bật</span>
+                            </span>
+                            <div class="product-quick-bar">
+                                <button type="button" class="btn btn-secondary btn-sm flex-grow-1 shadow-sm"
+                                        th:data-quick-view="${p.productId}">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>Xem nhanh</span>
+                                </button>
+                                <form th:if="${p.stock > 0}" th:action="@{/cart/add}" method="post" class="m-0" data-ajax-cart-form>
+                                    <input type="hidden" name="productId" th:value="${p.productId}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon btn-sm shadow-sm" aria-label="Thêm nhanh vào giỏ" title="Thêm nhanh vào giỏ">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="small text-muted mb-1" th:text="${p.category.categoryName}">Danh mục</div>
+                            <h3 class="h6 fw-semibold mb-2 sm-line-clamp-2">
+                                <a th:href="@{/product-detail/{id}(id=${p.productId})}"
+                                   class="text-decoration-none text-dark" th:text="${p.productName}">Tên sản phẩm</a>
+                            </h3>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <span class="fw-bold sm-price fs-6"
+                                      th:text="${#numbers.formatInteger(p.price, 1, 'POINT') + 'đ'}">399.000đ</span>
+                                <a th:href="@{/product-detail/{id}(id=${p.productId})}" class="btn btn-secondary btn-sm">Chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

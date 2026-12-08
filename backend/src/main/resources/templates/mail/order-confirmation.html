@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Xác nhận đơn hàng SIMMEN</title>
+</head>
+<body style="margin:0;padding:24px;background-color:#F7F5F2;font-family:Arial,Helvetica,sans-serif;color:#111111;">
+<div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:12px;overflow:hidden;">
+    <div style="background:#010002;color:#FEFCFA;padding:24px 28px;">
+        <div style="font-size:22px;font-weight:700;letter-spacing:2px;">SIM<span style="color:#D23800;">MEN</span></div>
+        <div style="font-size:12px;color:#A1A1AA;margin-top:4px;">THỜI TRANG NAM TỐI GIẢN &amp; LỊCH LÃM</div>
+    </div>
+    <div style="padding:28px;">
+        <h1 style="font-size:20px;margin:0 0 12px 0;">Cảm ơn bạn đã đặt hàng!</h1>
+        <p style="font-size:14px;line-height:1.6;margin:0 0 18px 0;">
+            Xin chào <strong th:text="${customerName}">Khách hàng</strong>,<br>
+            SIMMEN đã tiếp nhận đơn hàng <strong th:text="'#' + ${orderId}">#1</strong> của bạn.
+        </p>
+        <div style="background:#FAF8F5;border:1px solid #EAE4DC;border-radius:8px;padding:16px;margin-bottom:20px;font-size:14px;">
+            <div><strong>Mã đơn hàng:</strong> <span th:text="'#' + ${orderId}">#1</span></div>
+            <div style="margin-top:6px;"><strong>Phương thức thanh toán:</strong> <span th:text="${paymentMethod}">COD</span></div>
+            <div style="margin-top:6px;"><strong>Trạng thái thanh toán:</strong> <span th:text="${paymentStatusLabel}">Chưa thanh toán</span></div>
+            <div style="margin-top:6px;"><strong>Người nhận:</strong> <span th:text="${receiverName} + ' - ' + ${receiverPhone}">Nguyễn Văn A</span></div>
+            <div style="margin-top:6px;"><strong>Địa chỉ giao hàng:</strong> <span th:text="${shippingAddress}">TP.HCM</span></div>
+            <div style="margin-top:10px;font-size:16px;"><strong>Tổng thanh toán:</strong>
+                <span style="color:#D23800;font-weight:700;" th:text="${totalFormatted}">798.000đ</span>
+            </div>
+        </div>
+        <a th:href="${orderUrl}"
+           style="display:inline-block;background:#D23800;color:#FEFCFA;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700;font-size:14px;">
+            Xem chi tiết đơn hàng
+        </a>
+    </div>
+    <div style="background:#F3EFEA;padding:16px 28px;font-size:12px;color:#6B7280;">
+        © 2026 SIMMEN Menswear · 120 Nguyễn Huệ, TP. Huế · Hotline: 0901 000 001
+    </div>
+</div>
+</body>
+</html>

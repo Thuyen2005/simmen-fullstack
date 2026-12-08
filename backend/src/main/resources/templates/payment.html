@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="container py-4 py-lg-5 flex-grow-1"
+      data-payment-page="true"
+      th:attr="data-expires-at=${expiresAtEpochMs},
+               data-payment-status=${tx.status},
+               data-payment-poll-url=@{/api/payments/{id}/status(id=${order.orderId})},
+               data-order-detail-url=@{/orders/{id}(id=${order.orderId})}">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-muted">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/orders}" class="text-decoration-none text-muted">Đơn hàng của tôi</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/orders/{id}(id=${order.orderId})}" class="text-decoration-none text-muted" th:text="'Đơn #' + ${order.orderId}">Đơn #1</a></li>
+            <li class="breadcrumb-item active fw-semibold" aria-current="page">Thanh toán trực tuyến</li>
+        </ol>
+    </nav>
+
+    <div th:if="${param.error != null and param.error[0] == 'sandbox_disabled'}" class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <span>Chế độ xác nhận sandbox đang tắt trên máy chủ.</span>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="sm-kicker d-block mb-1">CỔNG THANH TOÁN SIMMEN</span>
+            <h1 class="h3 fw-bold mb-1 simmen-heading" th:text="'Thanh toán đơn hàng #' + ${order.orderId}">Thanh toán đơn hàng #1</h1>
+            <p class="text-muted small mb-0">
+                Mã giao dịch: <strong class="font-monospace" th:text="${tx.txnRef}">SM123456</strong>
+                · Phương thức: <strong th:text="${tx.provider}">VIETQR</strong>
+            </p>
+        </div>
+        <div class="border rounded-3 px-3 py-2 text-end bg-white shadow-sm" th:if="${tx.status == 'PENDING'}">
+            <div class="small text-muted">Thời gian giữ đơn còn lại</div>
+            <div class="fs-4 fw-bold font-monospace text-danger" data-payment-countdown>15:00</div>
+        </div>
+        <div class="border rounded-3 px-3 py-2 text-end bg-white shadow-sm" th:if="${tx.status != 'PENDING'}">
+            <div class="small text-muted">Trạng thái phiên</div>
+            <div class="fs-6 fw-bold"
+                 th:classappend="${tx.status == 'PAID'} ? 'text-success' : 'text-danger'"
+                 th:text="${tx.status == 'PAID'} ? 'Đã hoàn tất' : (${tx.status == 'CANCELLED'} ? 'Đã hủy' : 'Đã hết hạn / Đóng')">Đã hoàn tất</div>
+        </div>
+    </div>
+
+    <div th:if="${tx.status == 'PAID'}" class="alert alert-success d-flex align-items-center justify-content-between gap-3 rounded-4 p-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <div>
+                <h2 class="h6 fw-bold mb-1">Giao dịch đã được thanh toán</h2>
+                <p class="small mb-0">Đơn hàng của bạn đã được xác nhận thanh toán thành công.</p>
+            </div>
+        </div>
+        <a th:href="@{/orders/{id}(id=${order.orderId})}" class="btn btn-primary btn-primary-simmen btn-sm flex-shrink-0">Xem chi tiết đơn</a>
+    </div>
+
+    <div th:if="${tx.status == 'EXPIRED' or tx.status == 'FAILED' or tx.status == 'CANCELLED'}" class="alert alert-danger d-flex align-items-center justify-content-between gap-3 rounded-4 p-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+                <h2 class="h6 fw-bold mb-1"
+                    th:text="${tx.status == 'CANCELLED'} ? 'Đơn hàng và giao dịch đã bị hủy' : 'Giao dịch đã hết hạn hoặc bị hủy'">Giao dịch đã hết hạn hoặc bị hủy</h2>
+                <p class="small mb-0"
+                   th:text="${tx.status == 'CANCELLED'} ? 'Đơn hàng đã được hủy và hoàn lại tồn kho.' : 'Đơn hàng chưa thanh toán sau 15 phút đã tự động hoàn kho.'">Đơn hàng chưa thanh toán sau 15 phút đã tự động hoàn kho.</p>
+            </div>
+        </div>
+        <a th:href="@{/products}" class="btn btn-primary btn-primary-simmen btn-sm flex-shrink-0">Mua sắm lại</a>
+    </div>
+
+    <div class="alert alert-danger d-none align-items-center justify-content-between gap-3 rounded-4 p-4 mb-4"
+         data-payment-expired-banner role="alert">
+        <div class="d-flex align-items-center gap-3">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+                <h2 class="h6 fw-bold mb-1">Phiên thanh toán đã hết hạn</h2>
+                <p class="small mb-0">Thời gian giữ đơn 15 phút đã kết thúc. Vui lòng kiểm tra trạng thái đơn hoặc đặt lại.</p>
+            </div>
+        </div>
+        <a th:href="@{/orders/{id}(id=${order.orderId})}" class="btn btn-primary btn-primary-simmen btn-sm flex-shrink-0">Xem trạng thái đơn</a>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                    <h2 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                        <span>Quét mã VietQR hoặc chọn cổng VNPAY</span>
+                    </h2>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                          th:if="${tx.status == 'PENDING'}">Chờ thanh toán</span>
+                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle"
+                          th:if="${tx.status == 'PAID'}">Đã thanh toán</span>
+                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                          th:if="${tx.status == 'EXPIRED' or tx.status == 'FAILED' or tx.status == 'CANCELLED'}"
+                          th:text="${tx.status == 'CANCELLED'} ? 'Đã hủy' : 'Đã hết hạn'">Đã hết hạn</span>
+                </div>
+
+                <div class="row g-4 align-items-center" data-payment-qr-panel="true" th:if="${tx.status == 'PENDING'}">
+                    <div class="col-md-5 text-center">
+                        <div class="border rounded-4 p-3 bg-light d-inline-block">
+                            <img th:src="${vietqrImageUrl}"
+                                 alt="Mã QR chuyển khoản VietQR cho đơn hàng SIMMEN"
+                                 width="240" height="284"
+                                 class="img-fluid rounded-3"
+                                 style="max-width: 240px; min-height: 200px; object-fit: contain;">
+                        </div>
+                        <div class="small text-muted mt-2">Hỗ trợ mọi app ngân hàng &amp; ví điện tử Napas 24/7</div>
+                    </div>
+                    <div class="col-md-7">
+                        <dl class="row small mb-3 g-2">
+                            <dt class="col-5 text-muted">Ngân hàng</dt>
+                            <dd class="col-7 fw-semibold" th:text="${vietqrBankId}">MB</dd>
+
+                            <dt class="col-5 text-muted">Số tài khoản</dt>
+                            <dd class="col-7 fw-semibold font-monospace d-flex align-items-center gap-2">
+                                <span th:text="${vietqrAccountNo}">0901000001</span>
+                                <button type="button" class="btn btn-secondary btn-xs"
+                                        th:attr="data-copy-code=${vietqrAccountNo}">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                    <span>Sao chép</span>
+                                </button>
+                            </dd>
+
+                            <dt class="col-5 text-muted">Chủ tài khoản</dt>
+                            <dd class="col-7 fw-semibold" th:text="${vietqrAccountName}">SIMMEN MENSWEAR</dd>
+
+                            <dt class="col-5 text-muted">Số tiền</dt>
+                            <dd class="col-7 fw-bold fs-5 sm-price"
+                                th:text="${#numbers.formatInteger(order.totalAmount, 1, 'POINT') + 'đ'}">798.000đ</dd>
+
+                            <dt class="col-5 text-muted">Nội dung CK</dt>
+                            <dd class="col-7 d-flex flex-wrap align-items-center gap-2">
+                                <code class="fw-bold text-body bg-light px-2 py-1 rounded" th:text="${tx.txnRef}">SM123456</code>
+                                <button type="button" class="btn btn-secondary btn-xs"
+                                        th:attr="data-copy-code=${tx.txnRef}">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                    <span>Sao chép</span>
+                                </button>
+                            </dd>
+                        </dl>
+
+                        <div class="d-grid gap-2 mt-3" th:if="${tx.status == 'PENDING'}">
+                            <a th:href="${vnpayUrl}"
+                               data-vnpay-link="true"
+                               class="btn btn-primary btn-primary-simmen btn-lg w-100">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                                <span>Thanh toán qua cổng VNPAY Sandbox</span>
+                            </a>
+                            <form th:if="${sandboxConfirmEnabled}"
+                                  th:action="@{/payment/{id}/sandbox-confirm(id=${order.orderId})}"
+                                  method="post" class="m-0">
+                                <button type="submit" class="btn btn-secondary btn-lg w-100" data-sandbox-confirm-btn>
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                                    <span>Xác nhận đã chuyển khoản (Sandbox Demo)</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${tx.status != 'PENDING'}" class="text-center py-4 text-muted small">
+                    Mã QR và liên kết thanh toán đã được đóng do giao dịch không còn ở trạng thái chờ thanh toán.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h2 class="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom">Tóm tắt đơn hàng</h2>
+                <dl class="row small mb-3 g-2">
+                    <dt class="col-5 text-muted">Mã đơn hàng</dt>
+                    <dd class="col-7 fw-semibold" th:text="'#' + ${order.orderId}">#1</dd>
+
+                    <dt class="col-5 text-muted">Người nhận</dt>
+                    <dd class="col-7" th:text="${order.receiverName}">Nguyễn Văn A</dd>
+
+                    <dt class="col-5 text-muted">Điện thoại</dt>
+                    <dd class="col-7" th:text="${order.receiverPhone}">0901234567</dd>
+
+                    <dt class="col-5 text-muted">Giao tới</dt>
+                    <dd class="col-7" th:text="${order.shippingAddress}">TP.HCM</dd>
+
+                    <dt class="col-5 text-muted">Giảm giá</dt>
+                    <dd class="col-7 text-success"
+                        th:text="${order.discountAmount != null and order.discountAmount.intValue() > 0} ? ('-' + ${#numbers.formatInteger(order.discountAmount, 1, 'POINT')} + 'đ') : '0đ'">0đ</dd>
+
+                    <dt class="col-5 fw-bold">Tổng thanh toán</dt>
+                    <dd class="col-7 fw-bold fs-5 sm-price"
+                        th:text="${#numbers.formatInteger(order.totalAmount, 1, 'POINT') + 'đ'}">798.000đ</dd>
+                </dl>
+
+                <div class="border-top pt-3 small text-muted d-flex align-items-start gap-2">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success flex-shrink-0 mt-1" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Hệ thống tự động kiểm tra trạng thái mỗi 5 giây. Đơn chưa thanh toán quá 15 phút sẽ được hoàn kho tự động.</span>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <a th:href="@{/orders/{id}(id=${order.orderId})}" class="btn btn-secondary btn-sm">Chi tiết đơn hàng</a>
+                    <a th:href="@{/orders}" class="btn btn-ghost btn-sm">Đơn hàng của tôi</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

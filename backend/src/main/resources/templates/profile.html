@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="h4 fw-bold mb-1 simmen-heading">Hồ sơ cá nhân</h1>
+                <p class="small text-muted mb-0" th:if="${profileUser != null}">
+                    Xin chào, <strong th:text="${profileUser.fullName}">Khách hàng</strong>
+                    (<span th:text="'@' + ${profileUser.username}">@user</span>)
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/vouchers}" class="btn btn-secondary btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                    <span>Kho Voucher</span>
+                </a>
+                <a th:href="@{/notifications}" class="btn btn-secondary btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span>Thông báo</span>
+                    <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                          class="badge rounded-pill ms-1" style="background-color: var(--sm-flame); color: #FEFCFA;"
+                          th:text="${unreadNotificationCount}">0</span>
+                </a>
+                <a th:href="@{/orders}" class="btn btn-primary btn-primary-simmen btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+                    <span>Đơn hàng của tôi</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Trung tâm Đơn hàng 4 trạng thái & Điểm thành viên SIMMEN Points (Shopee + Nô Tì UX) -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="sm-atelier-card p-4 shadow-sm h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h6 fw-bold mb-0 simmen-heading d-inline-flex align-items-center gap-2">
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="m9 14 2 2 4-4"/></svg>
+                            <span>Trạng thái đơn hàng</span>
+                        </h2>
+                        <a th:href="@{/orders}" class="btn btn-ghost btn-sm sm-gold-text">
+                            <span>Xem tất cả</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                    <div class="row g-2 g-md-3">
+                        <div class="col-6 col-sm-3">
+                            <a th:href="@{/orders(status=0)}" class="sm-hub-tile">
+                                <span th:if="${orderCounts != null and orderCounts['pending'] > 0}"
+                                      class="sm-hub-count" th:text="${orderCounts['pending']}">0</span>
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+                                <span class="small fw-semibold">Chờ xác nhận</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a th:href="@{/orders(status=1)}" class="sm-hub-tile">
+                                <span th:if="${orderCounts != null and orderCounts['shipping'] > 0}"
+                                      class="sm-hub-count" th:text="${orderCounts['shipping']}">0</span>
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                                <span class="small fw-semibold">Đang giao</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a th:href="@{/orders(status=2)}" class="sm-hub-tile">
+                                <span th:if="${orderCounts != null and orderCounts['completed'] > 0}"
+                                      class="sm-hub-count" th:text="${orderCounts['completed']}">0</span>
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span class="small fw-semibold">Hoàn thành</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a th:href="@{/orders(status=3)}" class="sm-hub-tile">
+                                <span th:if="${orderCounts != null and orderCounts['cancelled'] > 0}"
+                                      class="sm-hub-count" th:text="${orderCounts['cancelled']}">0</span>
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                                <span class="small fw-semibold">Đã hủy</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5" th:if="${profileUser != null}">
+                <div class="sm-atelier-card p-4 shadow-sm h-100 d-flex flex-column">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h6 fw-bold mb-0 simmen-heading d-inline-flex align-items-center gap-2">
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                            <span>SIMMEN Points</span>
+                        </h2>
+                        <span class="badge sm-badge-gold sm-tabular"
+                              th:text="${#numbers.formatInteger(profileUser.loyaltyPoints, 1, 'POINT')} + ' điểm'">0 điểm</span>
+                    </div>
+                    <p class="small text-muted mb-2">
+                        Nhận 1 điểm cho mỗi 1.000đ đơn hoàn thành. Đổi <strong>500 điểm</strong> lấy Voucher <strong>50.000đ</strong>.
+                    </p>
+                    <div th:if="${successLoyalty != null}" role="alert" class="alert alert-success small py-2 mb-2" th:text="${successLoyalty}"></div>
+                    <div th:if="${errorLoyalty != null}" role="alert" class="alert alert-warning small py-2 mb-2" th:text="${errorLoyalty}"></div>
+                    <div th:if="${redeemedVoucherCode != null}" class="small mb-2 d-flex flex-wrap align-items-center gap-2">
+                        <span>Mã mới của bạn:</span>
+                        <a th:href="@{/checkout(voucher=${redeemedVoucherCode})}"
+                           class="fw-bold sm-gold-text text-decoration-underline font-monospace" th:text="${redeemedVoucherCode}">SMPT-XXX</a>
+                        <button type="button" class="btn btn-secondary btn-xs"
+                                th:attr="data-copy-code=${redeemedVoucherCode}"
+                                aria-label="Sao chép mã giảm giá vừa đổi">
+                            <span>Sao chép</span>
+                        </button>
+                    </div>
+                    <div th:if="${not #lists.isEmpty(loyaltyHistory)}" class="border-top pt-2 mt-1 mb-2" style="max-height: 170px; overflow-y: auto;">
+                        <div class="small fw-semibold text-muted mb-1">Lịch sử điểm gần đây</div>
+                        <ul class="list-unstyled mb-0 small d-flex flex-column gap-1">
+                            <li th:each="ltx : ${loyaltyHistory}" class="d-flex justify-content-between align-items-start gap-2 pb-1 border-bottom">
+                                <div>
+                                    <div class="fw-medium" th:text="${ltx.reason}">Tích điểm đơn hàng</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;"
+                                         th:text="${ltx.createdAt != null ? #temporals.format(ltx.createdAt, 'dd/MM/yyyy HH:mm') : ''}">01/01/2026</div>
+                                </div>
+                                <span class="badge sm-tabular flex-shrink-0"
+                                      th:classappend="${ltx.pointsDelta >= 0} ? 'bg-success-subtle text-success-emphasis border border-success-subtle' : 'bg-danger-subtle text-danger-emphasis border border-danger-subtle'"
+                                      th:text="${ltx.pointsDelta >= 0 ? ('+' + ltx.pointsDelta) : ltx.pointsDelta}">+100</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto pt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <form th:action="@{/profile/loyalty/redeem}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-primary btn-primary-simmen btn-sm px-3"
+                                    th:disabled="${profileUser.loyaltyPoints < (redeemCost != null ? redeemCost : 500)}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+                                <span>Đổi Voucher 50.000đ (500đ)</span>
+                            </button>
+                        </form>
+                        <a th:href="@{/vouchers}" class="btn btn-secondary btn-sm">Kho Voucher</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cài đặt giao diện hiển thị (No-Ti reference UX) -->
+        <div class="sm-atelier-card p-3 p-md-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="h6 fw-bold mb-1 simmen-heading d-inline-flex align-items-center gap-2">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                    <span>Giao diện hiển thị</span>
+                </h2>
+                <p class="small text-muted mb-0">Chọn chế độ Sáng, Tối (Noir–Flame) hoặc tự động theo thiết bị của bạn.</p>
+            </div>
+            <div class="sm-theme-pill" role="group" aria-label="Chế độ giao diện hiển thị">
+                <button type="button" class="sm-theme-pill-btn" data-theme-set="light">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    <span>Sáng</span>
+                </button>
+                <button type="button" class="sm-theme-pill-btn" data-theme-set="dark">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span>Tối</span>
+                </button>
+                <button type="button" class="sm-theme-pill-btn" data-theme-set="system">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></svg>
+                    <span>Hệ thống</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cập nhật thông tin -->
+            <div class="col-lg-7">
+                <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                    <h2 class="h5 fw-bold mb-3 simmen-heading">Thông tin tài khoản</h2>
+
+                    <div th:if="${successInfo != null}" class="alert alert-success small" th:text="${successInfo}"></div>
+                    <div th:if="${errorInfo != null}" class="alert alert-danger small" th:text="${errorInfo}"></div>
+
+                    <form th:action="@{/profile/info}" th:object="${profileUpdateRequest}" method="post">
+                        <div class="mb-3" th:if="${profileUser != null}">
+                            <label for="profileUsername" class="form-label small fw-semibold">Tên đăng nhập</label>
+                            <input id="profileUsername" type="text" class="form-control bg-light" th:value="${profileUser.username}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label small fw-semibold">Họ và tên *</label>
+                            <input type="text" class="form-control" id="fullName" th:field="*{fullName}" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="email" class="form-label small fw-semibold">Email *</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label small fw-semibold">Số điện thoại</label>
+                                <input type="text" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" id="phone" th:field="*{phone}">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="address" class="form-label small fw-semibold">Địa chỉ mặc định</label>
+                            <input type="text" class="form-control" th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'" id="address" th:field="*{address}">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-primary-simmen px-4">Lưu thông tin</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Đổi mật khẩu -->
+            <div class="col-lg-5">
+                <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                    <h2 class="h5 fw-bold mb-3 simmen-heading">Đổi mật khẩu</h2>
+
+                    <div th:if="${successPass != null}" class="alert alert-success small" th:text="${successPass}"></div>
+                    <div th:if="${errorPass != null}" class="alert alert-danger small" th:text="${errorPass}"></div>
+
+                    <form th:action="@{/profile/password}" th:object="${passwordChangeRequest}" method="post">
+                        <div class="mb-3">
+                            <label for="oldPassword" class="form-label small fw-semibold">Mật khẩu hiện tại *</label>
+                            <input type="password" class="form-control" id="oldPassword" th:field="*{oldPassword}" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('oldPassword')}" th:errors="*{oldPassword}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label small fw-semibold">Mật khẩu mới *</label>
+                            <input type="password" class="form-control" id="newPassword" th:field="*{newPassword}" minlength="6" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label small fw-semibold">Nhập lại mật khẩu mới *</label>
+                            <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" minlength="6" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-primary-simmen w-100">Cập nhật mật khẩu</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

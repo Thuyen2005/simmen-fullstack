@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h1 class="h3 fw-bold mb-0 simmen-heading" th:text="'Chi tiết đơn hàng #' + ${order.orderId}">Đơn hàng #1</h1>
+                        <span class="badge fs-6" th:classappend="'badge-status-' + ${order.status}"
+                              th:text="${order.statusLabel}">Chờ xác nhận</span>
+                    </div>
+                    <p class="text-muted small mb-0 mt-1">
+                        Đặt lúc: <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">07/12/2026</span>
+                        · Thanh toán: <strong th:text="${order.paymentMethod}">COD</strong>
+                        (<span th:classappend="${order.paymentStatus == 'PAID'} ? 'text-success fw-semibold' : (${order.paymentStatus == 'PENDING'} ? 'text-warning fw-semibold' : '')"
+                               th:text="${order.paymentStatusLabel}">Chưa thanh toán</span>)
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2 no-print">
+                    <a th:href="@{/admin/orders}" class="btn-back">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        <span>Quay lại danh sách</span>
+                    </a>
+                    <button type="button" class="btn btn-secondary btn-sm" data-print-page="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+                        <span>In hóa đơn</span>
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${param.msg != null and param.msg[0] == 'status_updated'}" class="alert alert-success small">
+                Đã cập nhật trạng thái đơn hàng thành công.
+            </div>
+            <div th:if="${param.warn != null and param.warn[0] == 'unpaid_online'}" class="alert alert-warning small">
+                Lưu ý: Đơn thanh toán trực tuyến này chưa ghi nhận trạng thái Đã thanh toán từ cổng thanh toán. Vui lòng đối chiếu sao kê giao dịch thực tế.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'invalid_transition'}" class="alert alert-warning small">
+                Không thể chuyển sang trạng thái đã chọn từ trạng thái hiện tại.
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="bg-white border rounded-4 p-4 shadow-sm mb-4">
+                        <h2 class="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom">Thông tin nhận hàng</h2>
+                        <dl class="row small mb-0 g-2">
+                            <dt class="col-5 text-muted">Tài khoản</dt>
+                            <dd class="col-7" th:text="${order.user != null ? '@' + order.user.username : ''}">@thuyen</dd>
+
+                            <dt class="col-5 text-muted">Người nhận</dt>
+                            <dd class="col-7 fw-semibold" th:text="${order.receiverName}">Hoàng Thuyên</dd>
+
+                            <dt class="col-5 text-muted">Điện thoại</dt>
+                            <dd class="col-7" th:text="${order.receiverPhone}">0349901691</dd>
+
+                            <dt class="col-5 text-muted">Địa chỉ</dt>
+                            <dd class="col-7" th:text="${order.shippingAddress}">TP. Huế</dd>
+
+                            <dt class="col-5 text-muted">Ghi chú</dt>
+                            <dd class="col-7" th:text="${order.note != null and !#strings.isEmpty(order.note)} ? ${order.note} : 'Không có'">Không có</dd>
+                        </dl>
+                    </div>
+
+                    <div class="bg-white border rounded-4 p-4 shadow-sm no-print" th:if="${order.status == 0 or order.status == 1}">
+                        <h2 class="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom">Cập nhật trạng thái</h2>
+                        <div th:if="${order.paymentMethod != 'COD' and order.paymentStatus != 'PAID'}"
+                             class="alert alert-warning small py-2 mb-3">
+                            Đơn thanh toán trực tuyến (<strong th:text="${order.paymentMethod}">VIETQR</strong>) hiện chưa xác nhận thanh toán (<strong th:text="${order.paymentStatusLabel}">Chờ thanh toán</strong>).
+                        </div>
+                        <div class="d-grid gap-2">
+                            <form th:if="${order.status == 0}" th:action="@{/admin/orders/{id}/status(id=${order.orderId})}" method="post">
+                                <input type="hidden" name="status" value="1">
+                                <button type="submit" class="btn btn-primary btn-primary-simmen w-100">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                                    <span>Xác nhận &amp; Giao hàng</span>
+                                </button>
+                            </form>
+                            <form th:if="${order.status == 1}" th:action="@{/admin/orders/{id}/status(id=${order.orderId})}" method="post">
+                                <input type="hidden" name="status" value="2">
+                                <button type="submit" class="btn btn-primary btn-primary-simmen w-100">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                    <span>Đánh dấu Hoàn thành</span>
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/orders/{id}/status(id=${order.orderId})}" method="post"
+                                  data-confirm="Hủy đơn này sẽ tự động hoàn lại tồn kho sản phẩm. Tiếp tục?">
+                                <input type="hidden" name="status" value="3">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                                    <span>Hủy đơn &amp; Hoàn kho</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                        <div class="p-3 px-4 border-bottom bg-light">
+                            <h2 class="h6 fw-bold text-uppercase mb-0">Sản phẩm trong đơn (View_OrderDetails)</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 small">
+                                <thead class="table-light text-uppercase">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th>Size</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${orderItems}">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img th:src="@{${assets.url(item.image)}}" th:alt="${item.productName}"
+                                                     width="44" height="54"
+                                                     class="rounded border" style="width: 44px; height: 54px; object-fit: cover;">
+                                                <div>
+                                                    <span class="fw-semibold d-block" th:text="${item.productName}">Sản phẩm</span>
+                                                    <div class="small text-muted d-flex flex-wrap align-items-center gap-1 mt-1"
+                                                         th:if="${!#strings.isEmpty(item.colorName) or !#strings.isEmpty(item.sku)}">
+                                                        <span th:if="${!#strings.isEmpty(item.colorName)}"
+                                                              class="badge sm-badge-gold" th:text="${item.colorName}">Đen</span>
+                                                        <span th:if="${!#strings.isEmpty(item.sku)}"
+                                                              class="font-monospace" th:text="${item.sku}">SM-001</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge sm-badge-dark" th:text="${item.size}">M</span></td>
+                                        <td class="text-end" th:text="${#numbers.formatInteger(item.unitPrice, 1, 'POINT') + 'đ'}">399.000đ</td>
+                                        <td class="text-center fw-bold" th:text="${item.quantity}">1</td>
+                                        <td class="text-end fw-bold" th:text="${#numbers.formatInteger(item.subTotal, 1, 'POINT') + 'đ'}">399.000đ</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="4" class="text-end text-muted">Phí vận chuyển:</td>
+                                        <td class="text-end fw-semibold"
+                                            th:text="${order.shippingFee == null or order.shippingFee == 0 ? 'Miễn phí' : #numbers.formatInteger(order.shippingFee, 1, 'POINT') + 'đ'}">Miễn phí</td>
+                                    </tr>
+                                    <tr th:if="${order.discountAmount != null and order.discountAmount > 0}">
+                                        <td colspan="4" class="text-end text-success">
+                                            Giảm giá (<span th:text="${order.voucherCode}">VOUCHER</span>):
+                                        </td>
+                                        <td class="text-end fw-semibold text-success"
+                                            th:text="'-' + ${#numbers.formatInteger(order.discountAmount, 1, 'POINT')} + 'đ'">-50.000đ</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold">Tổng đơn hàng:</td>
+                                        <td class="text-end fw-bold fs-6 text-danger"
+                                            th:text="${#numbers.formatInteger(order.totalAmount, 1, 'POINT') + 'đ'}">0đ</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+</body>
+</html>

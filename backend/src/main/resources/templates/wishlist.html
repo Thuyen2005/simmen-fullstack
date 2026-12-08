@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4 py-lg-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1 simmen-heading">Sản phẩm yêu thích</h1>
+                <p class="text-muted small mb-0">Những thiết kế SIMMEN bạn đã lưu để cân nhắc hoặc đặt mua nhanh.</p>
+            </div>
+            <a th:href="@{/products}" class="btn-back">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Khám phá thêm</span>
+            </a>
+        </div>
+
+        <div th:if="${param.msg != null and param.msg[0] == 'removed'}" class="alert alert-info small">
+            Đã xóa sản phẩm khỏi danh sách yêu thích.
+        </div>
+
+        <div th:if="${#lists.isEmpty(wishlistItems)}" class="bg-white border rounded-4 p-5 text-center shadow-sm">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted d-block mx-auto" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <h2 class="h5 fw-bold simmen-heading mt-3">Danh sách yêu thích đang trống</h2>
+            <p class="text-muted small mb-4">Hãy nhấn biểu tượng trái tim trên sản phẩm bạn yêu thích để lưu lại tại đây.</p>
+            <a th:href="@{/products}" class="btn btn-primary btn-primary-simmen btn-shimmer px-4">Xem bộ sưu tập SIMMEN</a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(wishlistItems)}" class="row g-3 g-md-4">
+            <div class="col-6 col-md-4 col-lg-3" th:each="w : ${wishlistItems}">
+                <div class="simmen-card h-100 d-flex flex-column">
+                    <div class="product-img-wrap position-relative">
+                        <a th:href="@{/product-detail/{id}(id=${w.product.productId})}" class="d-block w-100 h-100">
+                            <img th:src="@{${assets.url(w.product.image)}}" th:alt="${w.product.productName}" width="400" height="500" loading="lazy">
+                        </a>
+                        <form th:action="@{/wishlist/remove}" method="post" class="position-absolute top-0 end-0 m-2">
+                            <input type="hidden" name="productId" th:value="${w.product.productId}">
+                            <button type="submit" class="btn btn-secondary btn-icon btn-sm rounded-circle shadow-sm"
+                                    title="Bỏ khỏi yêu thích" aria-label="Bỏ khỏi yêu thích">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="small text-muted mb-1" th:text="${w.product.category.categoryName}">Danh mục</div>
+                        <h2 class="h6 fw-semibold mb-2 sm-line-clamp-2">
+                            <a th:href="@{/product-detail/{id}(id=${w.product.productId})}"
+                               class="text-decoration-none text-dark" th:text="${w.product.productName}">Sản phẩm</a>
+                        </h2>
+                        <div class="mt-auto pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="fw-bold sm-price"
+                                  th:text="${#numbers.formatInteger(w.product.price, 1, 'POINT') + 'đ'}">399.000đ</span>
+                            <form th:if="${w.product.stock > 0}" th:action="@{/cart/add}" method="post" class="m-0 ms-auto" data-ajax-cart-form>
+                                <input type="hidden" name="productId" th:value="${w.product.productId}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary btn-primary-simmen btn-sm text-nowrap">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    <span>Thêm giỏ</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav th:if="${totalPages != null and totalPages > 1}" class="mt-4" aria-label="Phân trang yêu thích"
+             th:with="pageNums=${pager.window(currentPage, totalPages)}">
+            <ul class="pagination justify-content-center mb-0 flex-wrap">
+                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/wishlist(page=${currentPage - 1})}">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        <span>Trước</span>
+                    </a>
+                </li>
+                <li class="page-item" th:if="${pageNums[0] > 1}">
+                    <a class="page-link" th:href="@{/wishlist(page=1)}">1</a>
+                </li>
+                <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                </li>
+                <li class="page-item" th:each="i : ${pageNums}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/wishlist(page=${i})}" th:text="${i}">1</a>
+                </li>
+                <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < totalPages - 1}">
+                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                </li>
+                <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < totalPages}">
+                    <a class="page-link" th:href="@{/wishlist(page=${totalPages})}" th:text="${totalPages}">9</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/wishlist(page=${currentPage + 1})}">
+                        <span>Sau</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

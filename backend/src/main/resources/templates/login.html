@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm reveal-up">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 fw-bold mb-1 simmen-heading">Đăng nhập SIMMEN</h1>
+                        <p class="small text-muted mb-0">Trải nghiệm mua sắm thời trang nam lịch lãm</p>
+                    </div>
+
+                    <div th:if="${param.msg != null and param.msg[0] == 'registered'}"
+                         class="alert alert-success small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.</span>
+                    </div>
+                    <div th:if="${param.msg != null and param.msg[0] == 'password_reset'}"
+                         class="alert alert-success small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.</span>
+                    </div>
+                    <div th:if="${param.error != null and param.error[0] == 'bad_credentials'}"
+                         class="alert alert-danger small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                        <span>Tên đăng nhập hoặc mật khẩu không chính xác!</span>
+                    </div>
+                    <div th:if="${param.error != null and param.error[0] == 'locked'}"
+                         class="alert alert-danger small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên!</span>
+                    </div>
+                    <div th:if="${param.error != null and param.error[0] == 'captcha'}"
+                         class="alert alert-danger small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                        <span>Mã xác nhận Captcha không chính xác!</span>
+                    </div>
+                    <div th:if="${param.error != null and param.error[0] == 'session_expired'}"
+                         class="alert alert-warning small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Phiên đăng nhập đã hết hạn hoặc mật khẩu vừa được cập nhật. Vui lòng đăng nhập lại!</span>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-semibold small">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   th:value="${session.lastUsername}" placeholder="Nhập tên đăng nhập" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="password" class="form-label fw-semibold small mb-0">Mật khẩu</label>
+                                <a th:href="@{/forgot-password}" class="small text-decoration-none sm-gold-text fw-semibold">Quên mật khẩu?</a>
+                            </div>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   placeholder="Nhập mật khẩu" required>
+                        </div>
+
+                        <div th:if="${session.loginFailCount != null and session.loginFailCount >= 3}"
+                             class="mb-3 p-3 bg-light border rounded-3">
+                            <label for="captcha" class="form-label fw-semibold small text-danger">
+                                Nhập mã Captcha (sai từ 3 lần trở lên):
+                            </label>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <img id="captchaImg" th:src="@{/captcha/image}" alt="Captcha"
+                                     width="160" height="50"
+                                     class="img-fluid rounded border bg-white">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        data-captcha-refresh="captchaImg">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                                    <span>Đổi mã</span>
+                                </button>
+                            </div>
+                            <input type="text" class="form-control" id="captcha" name="captcha"
+                                   placeholder="Nhập 5 ký tự trong ảnh" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-primary-simmen btn-lg w-100 mb-3">
+                            Đăng nhập
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-muted">
+                        Chưa có tài khoản?
+                        <a th:href="@{/register}" class="fw-semibold text-dark">Đăng ký ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

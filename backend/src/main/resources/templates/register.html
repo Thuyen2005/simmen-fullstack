@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm reveal-up">
+                    <div class="text-center mb-4">
+                        <h1 class="h3 fw-bold mb-1 simmen-heading">Tạo tài khoản SIMMEN</h1>
+                        <p class="small text-muted mb-0">Đăng ký nhanh để đặt hàng COD và theo dõi đơn hàng</p>
+                    </div>
+
+                    <div th:if="${error != null}" class="alert alert-danger small d-flex align-items-center gap-2" role="alert">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                        <span th:text="${error}">Lỗi</span>
+                    </div>
+
+                    <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fullName" class="form-label fw-semibold small">Họ và tên *</label>
+                                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="username" class="form-label fw-semibold small">Tên đăng nhập *</label>
+                                <input type="text" class="form-control" id="username" th:field="*{username}" minlength="3" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold small">Email *</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold small">Số điện thoại</label>
+                                <input type="text" class="form-control" id="phone" th:field="*{phone}">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label fw-semibold small">Địa chỉ giao hàng</label>
+                                <input type="text" class="form-control" id="address" th:field="*{address}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label fw-semibold small">Mật khẩu *</label>
+                                <input type="password" class="form-control" id="password" th:field="*{password}" minlength="6" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirmPassword" class="form-label fw-semibold small">Xác nhận mật khẩu *</label>
+                                <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" minlength="6" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-primary-simmen btn-lg w-100 mt-4 mb-3">
+                            Đăng ký tài khoản
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-muted">
+                        Đã có tài khoản?
+                        <a th:href="@{/login}" class="fw-semibold text-dark">Đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

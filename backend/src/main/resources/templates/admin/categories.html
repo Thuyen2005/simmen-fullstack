@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1 simmen-heading">Quản lý danh mục</h1>
+                    <p class="text-muted small mb-0">Thêm mới, chỉnh sửa hoặc xóa các danh mục trang phục nam SIMMEN.</p>
+                </div>
+                <a th:if="${categoryForm.categoryId != null}" th:href="@{/admin/categories}" class="btn btn-ghost btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span>Tạo danh mục mới</span>
+                </a>
+            </div>
+
+            <div th:if="${param.msg != null and param.msg[0] == 'saved'}" class="alert alert-success small">
+                Đã lưu danh mục thành công.
+            </div>
+            <div th:if="${param.msg != null and param.msg[0] == 'deleted'}" class="alert alert-info small">
+                Đã xóa danh mục thành công.
+            </div>
+            <div th:if="${param.error != null and param.error[0] == 'has_products'}" class="alert alert-warning small">
+                Không thể xóa danh mục đang có sản phẩm thuộc về nó.
+            </div>
+            <div th:if="${errorMessage != null}" class="alert alert-danger small" th:text="${errorMessage}">Lỗi</div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="bg-white border rounded-4 p-4 shadow-sm">
+                        <h2 class="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom"
+                            th:text="${categoryForm.categoryId != null ? 'Cập nhật danh mục #' + categoryForm.categoryId : 'Thêm danh mục mới'}">
+                            Thêm danh mục mới
+                        </h2>
+                        <form th:action="@{/admin/categories/save}" th:object="${categoryForm}" method="post">
+                            <input type="hidden" th:field="*{categoryId}">
+                            <div class="mb-3">
+                                <label for="categoryName" class="form-label small fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
+                                <input id="categoryName" type="text" th:field="*{categoryName}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('categoryName')} ? 'is-invalid'"
+                                       placeholder="Ví dụ: Phụ kiện da nam" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('categoryName')}" th:errors="*{categoryName}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="description" class="form-label small fw-semibold">Mô tả</label>
+                                <textarea id="description" rows="3" th:field="*{description}"
+                                          class="form-control" th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                          placeholder="Mô tả ngắn gọn về nhóm sản phẩm..."></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-primary-simmen w-100">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+                                <span>Lưu danh mục</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-end mb-3">
+                        <form th:action="@{/admin/categories}" method="get" class="d-flex gap-2 align-items-center">
+                            <div class="input-group input-group-sm sm-admin-search-group">
+                                <label for="adminCategoriesKeyword" class="visually-hidden">Tìm danh mục</label>
+                                <input id="adminCategoriesKeyword" type="search" name="keyword" class="form-control"
+                                       placeholder="Tìm danh mục…" th:value="${keyword}" maxlength="100" aria-label="Tìm danh mục">
+                                <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon" aria-label="Tìm danh mục">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </button>
+                            </div>
+                            <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/admin/categories}" class="btn btn-ghost btn-sm text-nowrap">Xóa lọc</a>
+                        </form>
+                    </div>
+                    <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light text-uppercase">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tên danh mục</th>
+                                        <th>Mô tả</th>
+                                        <th class="text-center">Số SP</th>
+                                        <th class="text-end">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="cat : ${categoryList}">
+                                        <td class="fw-bold" th:text="'#' + ${cat.categoryId}">#1</td>
+                                        <td class="fw-semibold" th:text="${cat.categoryName}">Áo Polo Nam</td>
+                                        <td class="text-muted" th:text="${cat.description}">Mô tả</td>
+                                        <td class="text-center">
+                                            <span class="badge sm-badge-dark"
+                                                  th:text="${productCounts[cat.categoryId] ?: 0}">0</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-1">
+                                                <a th:href="@{/admin/categories(editId=${cat.categoryId})}"
+                                                   class="btn btn-secondary btn-sm">Sửa</a>
+                                                <form th:action="@{/admin/categories/{id}/delete(id=${cat.categoryId})}"
+                                                      method="post" class="m-0"
+                                                      data-confirm="Xóa danh mục này?">
+                                                    <button type="submit" class="btn btn-danger btn-sm"
+                                                            th:disabled="${(productCounts[cat.categoryId] ?: 0) > 0}">
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(categoryList)}">
+                                        <td colspan="5" class="text-center py-4 text-muted">Không tìm thấy danh mục phù hợp.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+                         th:if="${categoryPage != null and categoryPage.totalElements > 0}">
+                        <div class="small text-muted"
+                             th:text="'Hiển thị ' + ${categoryList.size()} + ' / ' + ${categoryPage.totalElements} + ' danh mục'">
+                            Hiển thị 6 / 6 danh mục
+                        </div>
+                        <nav th:if="${totalPages > 1}" aria-label="Phân trang danh mục"
+                             th:with="pageNums=${pager.window(currentPage, totalPages)}">
+                            <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                                    <a class="page-link" aria-label="Trang trước"
+                                       th:href="@{/admin/categories(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage - 1})}">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                                    </a>
+                                </li>
+                                <li class="page-item" th:if="${pageNums[0] > 1}">
+                                    <a class="page-link" th:href="@{/admin/categories(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=1)}">1</a>
+                                </li>
+                                <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                                <li class="page-item" th:each="p : ${pageNums}"
+                                    th:classappend="${p == currentPage} ? 'active'">
+                                    <a class="page-link"
+                                       th:href="@{/admin/categories(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${p})}"
+                                       th:text="${p}">1</a>
+                                </li>
+                                <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < totalPages - 1}">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                                <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < totalPages}">
+                                    <a class="page-link"
+                                       th:href="@{/admin/categories(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${totalPages})}"
+                                       th:text="${totalPages}">9</a>
+                                </li>
+                                <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                                    <a class="page-link" aria-label="Trang sau"
+                                       th:href="@{/admin/categories(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage + 1})}">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+</body>
+</html>

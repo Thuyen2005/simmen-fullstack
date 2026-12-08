@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1 simmen-heading">Dashboard Quản Trị SIMMEN</h1>
+                    <p class="text-muted small mb-0">Tổng quan doanh thu đơn hoàn thành, sản phẩm bán chạy và cảnh báo tồn kho.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/products/new}" class="btn btn-primary btn-primary-simmen btn-sm">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        <span>Thêm sản phẩm</span>
+                    </a>
+                    <a th:href="@{/admin/orders(status=0)}" class="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Đơn chờ xác nhận</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="bg-white border rounded-4 p-3 shadow-sm h-100 simmen-kpi-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted fw-semibold">Doanh thu hoàn thành</span>
+                            <span class="badge bg-success-subtle text-success-emphasis rounded-pill d-inline-flex align-items-center justify-content-center p-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                        </div>
+                        <div class="h4 fw-bold text-dark mb-1">
+                            <span data-countup th:data-target="${stats.totalCompletedRevenue}"
+                                  th:text="${#numbers.formatInteger(stats.totalCompletedRevenue, 1, 'POINT')}">0</span>đ
+                        </div>
+                        <div class="small text-muted">Nguồn: <code>View_DailyRevenue</code></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="bg-white border rounded-4 p-3 shadow-sm h-100 simmen-kpi-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted fw-semibold">Tổng đơn hàng</span>
+                            <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill d-inline-flex align-items-center justify-content-center p-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
+                        </div>
+                        <div class="h4 fw-bold text-dark mb-1" data-countup th:data-target="${stats.totalOrders}"
+                             th:text="${stats.totalOrders}">0</div>
+                        <div class="small text-warning-emphasis fw-semibold"
+                             th:text="${stats.pendingOrders + ' đơn chờ xác nhận'}">0 đơn chờ xác nhận</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="bg-white border rounded-4 p-3 shadow-sm h-100 simmen-kpi-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted fw-semibold">Sản phẩm &amp; Tồn kho</span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill d-inline-flex align-items-center justify-content-center p-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
+                        </div>
+                        <div class="h4 fw-bold text-dark mb-1" data-countup th:data-target="${stats.totalProducts}"
+                             th:text="${stats.totalProducts}">0</div>
+                        <div class="small text-danger fw-semibold"
+                             th:text="${stats.lowStockCount + ' sản phẩm sắp hết hàng (&le; 10)'}">0 sản phẩm sắp hết</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="bg-white border rounded-4 p-3 shadow-sm h-100 simmen-kpi-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted fw-semibold">Khách hàng</span>
+                            <span class="badge sm-badge-dark rounded-pill d-inline-flex align-items-center justify-content-center p-1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                        </div>
+                        <div class="h4 fw-bold text-dark mb-1" data-countup th:data-target="${stats.totalCustomers}"
+                             th:text="${stats.totalCustomers}">0</div>
+                        <div class="small text-muted">Tài khoản khách hàng đăng ký</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart & Status Doughnut -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0 d-flex align-items-center gap-2">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                                <span>Biểu đồ doanh thu theo ngày</span>
+                            </h2>
+                            <span class="badge bg-light text-body border">Đơn hoàn thành</span>
+                        </div>
+                        <div id="revenueDataStore" class="d-none">
+                            <span th:each="pt : ${stats.dailyRevenues}"
+                                  class="revenue-point"
+                                  th:data-date="${pt.revenueDate != null ? #temporals.format(pt.revenueDate, 'dd/MM') : ''}"
+                                  th:data-revenue="${pt.dailyRevenue}"
+                                  th:data-orders="${pt.completedOrders}"></span>
+                        </div>
+                        <div style="position: relative; height: 290px;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="bg-white border rounded-4 p-4 shadow-sm h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold text-uppercase mb-0 d-flex align-items-center gap-2">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                                <span>Trạng thái đơn hàng</span>
+                            </h2>
+                            <span class="badge sm-badge-dark" th:text="${stats.totalOrders + ' đơn'}">0 đơn</span>
+                        </div>
+                        <div id="orderStatusStore" class="d-none"
+                             th:data-pending="${stats.pendingOrders}"
+                             th:data-shipping="${stats.shippingOrders}"
+                             th:data-completed="${stats.completedOrders}"
+                             th:data-cancelled="${stats.cancelledOrders}"></div>
+                        <div class="flex-grow-1" style="position: relative; height: 260px;">
+                            <canvas id="orderStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 5 & Low Stock Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-12">
+                    <div class="bg-white border rounded-4 overflow-hidden shadow-sm h-100">
+                        <div class="p-3 px-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                            <h2 class="h6 fw-bold text-uppercase mb-0 d-flex align-items-center gap-2">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                                <span>Top 5 bán chạy</span>
+                            </h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Đã bán</th>
+                                        <th class="text-end">Doanh thu</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(stats.topProducts)}">
+                                        <td colspan="3" class="text-center text-muted py-4">Chưa có dữ liệu đơn hoàn thành.</td>
+                                    </tr>
+                                    <tr th:each="tp : ${stats.topProducts}">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img th:src="@{${assets.url(tp.image)}}" th:alt="${tp.productName}"
+                                                     width="38" height="46"
+                                                     class="rounded border" style="width: 38px; height: 46px; object-fit: cover;">
+                                                <span class="fw-semibold" th:text="${tp.productName}">Sản phẩm</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center fw-bold" th:text="${tp.totalSold}">0</td>
+                                        <td class="text-end fw-semibold text-danger"
+                                            th:text="${#numbers.formatInteger(tp.totalRevenue, 1, 'POINT') + 'đ'}">0đ</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert Table -->
+            <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                <div class="p-3 px-4 border-bottom bg-warning-subtle d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold text-uppercase mb-0 text-warning-emphasis d-flex align-items-center gap-2">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        <span>Cảnh báo tồn kho thấp (&le; 10 sản phẩm)</span>
+                    </h2>
+                    <a th:href="@{/admin/products(lowStock=true)}" class="btn btn-secondary btn-sm">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th class="text-end">Giá bán</th>
+                                <th class="text-center">Tồn kho</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(stats.lowStockProducts)}">
+                                <td colspan="6" class="text-center text-muted py-4">Tất cả sản phẩm đều có tồn kho ổn định (&gt; 10).</td>
+                            </tr>
+                            <tr th:each="p : ${stats.lowStockProducts}">
+                                <td class="fw-bold" th:text="'#' + ${p.productId}">#1</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img th:src="@{${assets.url(p.image)}}" th:alt="${p.productName}"
+                                             width="40" height="50"
+                                             class="rounded border" style="width: 40px; height: 50px; object-fit: cover;">
+                                        <span class="fw-semibold" th:text="${p.productName}">Sản phẩm</span>
+                                    </div>
+                                </td>
+                                <td th:text="${p.category != null ? p.category.categoryName : ''}">Danh mục</td>
+                                <td class="text-end" th:text="${#numbers.formatInteger(p.price, 1, 'POINT') + 'đ'}">0đ</td>
+                                <td class="text-center">
+                                    <span class="badge bg-danger-subtle text-danger-emphasis fw-bold px-2 py-1"
+                                          th:text="${p.stock}">0</span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{/admin/products/{id}/edit(id=${p.productId})}"
+                                       class="btn btn-secondary btn-sm">Nhập kho</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
+        integrity="sha384-JUh163oCRItcbPme8pYnROHQMC6fNKTBWtRG3I3I0erJkzNgL7uxKlNwcrcFKeqF" crossorigin="anonymous" defer></script>
+<script th:src="@{/assets/js/admin-dashboard.js}" defer></script>
+</body>
+</html>

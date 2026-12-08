@@ -1,0 +1,112 @@
+# Tiến độ dự án SIMMEN Spring Boot
+
+- [x] **Chặng 0 — Nền tảng & Vòng lặp kiểm chứng**: Spring Boot 4.2, `.env.properties` ngoài Git, `SecurityConfig`, `HomeController` kết nối SQL Server `SIMMEN`, `SimmenDbConnectionTest`, `AGENTS.md`, `spec.md`, 2 Skills, `verify-spring.ps1` + Antigravity `Stop` Hook.
+- [x] **Chặng 1 — Catalog & Sản phẩm**:
+  - [x] 1.1. Entity & Repository (`Category`, `Product`)
+  - [x] 1.2. Service (`CategoryService`, `ProductService`)
+  - [x] 1.3. Controller (`/home`, `/products`, `/product-detail/{id}`)
+  - [x] 1.4. Thymeleaf UI (Layout chung header/footer, home, products phân trang/lọc/sắp xếp, product-detail chọn Size)
+  - [x] 1.5. Unit Test + E2E Browser Verify (`localhost:8080`)
+- [x] **Chặng 2 — Tài khoản, Spring Security BCrypt & Captcha**:
+  - [x] 2.1. Entity `User` & `UserRepository`
+  - [x] 2.2. `CustomUserDetailsService` + `UserService` (BCrypt)
+  - [x] 2.3. `AuthController` (`/login`, `/register`, `/profile`, Captcha khi sai >= 3 lần)
+  - [x] 2.4. Thymeleaf UI (`login.html`, `register.html`, `profile.html`)
+  - [x] 2.5. Unit Test + E2E Browser Verify
+- [x] **Chặng 3 — Giỏ hàng Session theo Size**:
+  - [x] 3.1. `CartItem` & `CartService` (khóa `productId + size`, chặn vượt tồn kho)
+  - [x] 3.2. `CartController` (`/cart`)
+  - [x] 3.3. Thymeleaf UI (`cart.html`, badge số lượng trên Header)
+  - [x] 3.4. Unit Test + E2E Browser Verify
+- [x] **Chặng 4 — Đặt hàng COD (`@Transactional`) & Lịch sử đơn**:
+  - [x] 4.1. Entity & Repository (`Order`, `OrderDetail`, `View_OrderDetails`)
+  - [x] 4.2. `OrderService` (`@Transactional` trừ kho, rollback vượt kho, hủy đơn hoàn kho)
+  - [x] 4.3. `CheckoutController` & `OrderHistoryController` (chống IDOR)
+  - [x] 4.4. Thymeleaf UI (`checkout.html`, `orders.html`, `order-detail.html`)
+  - [x] 4.5. Unit Test + E2E Browser Verify
+- [x] **Chặng 5 — Khu vực Admin (`/admin/**`)**:
+  - [x] 5.1. `StatsService` (`View_DailyRevenue`, Top 5, Low Stock `<= 10`)
+  - [x] 5.2. `AdminDashboardController` & `AdminCategoryController`
+  - [x] 5.3. `AdminProductController` (Upload ảnh an toàn whitelist 5MB)
+  - [x] 5.4. `AdminOrderController` & `AdminUserController`
+  - [x] 5.5. Thymeleaf Admin UI + Unit Test + E2E Browser Verify
+- [x] **Chặng 6 — Red-Team Security Audit & Full E2E Regression**:
+  - [x] 6.1. Red-team bảo mật (`git diff`, SQLi, XSS, IDOR, CSRF, Upload, BCrypt)
+  - [x] 6.2. Full E2E Browser Test + Khôi phục dữ liệu mẫu sạch
+- [x] **Nâng cấp UI/UX Pro Max & Animation**: Cài đặt global skills (`frontend-design`, `ui-ux-pro-max`), bổ sung skill nội bộ `luxury-ui-animation`, Google Fonts (`Playfair Display` + `Be Vietnam Pro`), glassmorphic navbar, gold shimmer, scroll-reveal (`prefers-reduced-motion`), quantity stepper & KPI count-up.
+
+## Phần II — Nâng cấp SIMMEN Pro v2.0 (Enterprise & Editorial)
+- [x] **P1 — Design System v2.0, Global Shell Pro, AJAX API & Trang lỗi**:
+  - [x] P1.1. SVG Favicon, SEO & CSRF meta tags + Design System v2.0 tokens (`--sm-*`)
+  - [x] P1.2. `StorefrontApiController` (`/api/products/suggest`, `/quick-view`, `/api/cart/**`)
+  - [x] P1.3. `simmen-ui.js` (Live Search, Slide-over Mini Cart Drawer + Freeship bar, Toast, `#smConfirmModal`, Mobile Bottom Nav)
+  - [x] P1.4. Branded Error Pages (`403.html`, `404.html`, `500.html`) + Unit Test + E2E Browser Verify
+- [x] **P2 — Storefront Editorial Makeover**:
+  - [x] P2.1. Hero Editorial Carousel 3 slide + Visual Category Bento (ảnh thật) + Product Card v2
+  - [x] P2.2. Catalog Filters Pro (`minPrice`, `maxPrice`, `size` + Active Filter Chips)
+  - [x] P2.3. Product Detail Pro (Cursor Zoom, Size Guide Modal, Tabs, Sticky Buy Bar) + Unit Test + E2E Browser Verify
+- [x] **P3 — Enterprise E-Commerce Features (DB v2)**:
+  - [x] P3.1. `SIMMEN_DB.sql` v2 (`Vouchers`, `Wishlists`, `ProductReviews`, `Orders` shipping/discount/voucher)
+  - [x] P3.2. `VoucherService`, `WishlistService`, `ReviewService` & Dynamic 500k Shipping Fee (`30.000đ` / `0đ`)
+  - [x] P3.3. Checkout Stepper + Voucher UI + Order Timeline + Wishlist UI + Reviews Tab + Unit Test + E2E Browser Verify
+- [x] **P4 — Admin Pro Analytics, Voucher CRUD, CSV Export & Production Readiness**:
+  - [x] P4.1. Admin Design System v2.0 + Order Status Doughnut Chart + CSV Export (BOM + anti-formula-injection)
+  - [x] P4.2. `AdminVoucherController` + `admin/vouchers.html`
+  - [x] P4.3. Spring Boot Actuator (`/actuator/health`), Gzip/Cache, `application-prod.properties`, `Dockerfile`, `docker-compose.yml`, `README.md`
+  - [x] P4.4. Final Test Suite + Desktop & Mobile E2E Regression + Clean DB Reset + Commit
+
+## Phần III — SIMMEN Pro v2.5 (Production Hardening & GSAP Editorial Motion)
+- [x] **P5 — Audit Kiến Trúc, Gia Cố Production & GSAP 3 ScrollTrigger**:
+  - [x] P5.1. Cài đặt `greensock/gsap-skills` (`gsap-core`, `gsap-scrolltrigger`, `gsap-performance`) & tạo `docs/PRODUCTION_ARCHITECTURE_AUDIT.md`
+  - [x] P5.2. Atomic Admin Cancel + Hoàn lượt Voucher khi hủy đơn + Tự động nâng cấp MD5 -> BCrypt (`UserDetailsPasswordService`) + OWASP Headers + JSON `401`/`Error` handler cho `/api/**` + Audit Log
+  - [x] P5.3. Cách ly query `GlobalModelAttributes` trên API + `@Cacheable("categories")` + Phân trang/tìm kiếm `AdminOrderController` + In hóa đơn (`@media print`)
+  - [x] P5.4. Dynamic `/sitemap.xml` + OpenGraph & `Product` JSON-LD + Docker Healthcheck/JVM flags + GSAP 3 ScrollTrigger Choreography (`simmen-motion.js`) + `ProductionHardeningTest` (33/33 PASS) & Live E2E Browser Verify
+- [x] **P6 — Tinh chỉnh UI/UX Zero-Defect (`apple-design`, `design-taste-frontend`, `playwright-cli`, `impeccable`)**:
+  - [x] P6.1. Cài đặt global skills & đối chiếu toàn bộ 9 ảnh audit Impeccable
+  - [x] P6.2. Sửa triệt để tương phản màu (`--sm-gold-ink`, `.sm-badge-stock-ok`, `.sm-footer-text`), độ dài dòng `.sm-prose` (`60ch`), bỏ animation thuộc tính layout (`width`/`left` -> `transform`)
+  - [x] P6.3. Thiết kế lại Category Bento sạch sẽ (`.sm-cat-media` + `.sm-cat-body`), xóa toàn bộ eyebrow/kicker thừa, chuẩn hóa thứ tự heading (`h1->h2->h3`), sửa padding bộ lọc/tab/bảng & bỏ hairline border thừa
+  - [x] P6.4. Kiểm chứng lại `.\mvnw.cmd test` (33/33 PASS) + Live Browser Verify đa trang (`/home`, `/products`, `/product-detail/4`, Cart Drawer, `/orders`, Mobile) + Clean DB Reset & Commit
+- [x] **P7 — Tối ưu LCP, Chuẩn hóa A11y (`web.dev`), Lenis + GSAP & Cache-Busting Hash**:
+  - [x] P7.1. Cài đặt `mengto/skills@cinematic-gsap-lenis-motion-system` & giữ kiến trúc gọn nhẹ (không nhồi Three.js/Blender vào Storefront)
+  - [x] P7.2. Tối ưu LCP (`/debug-optimize-lcp`): `rel="preload"` ảnh Hero/Product Detail, `fetchpriority="high" decoding="sync"`, `loading="lazy"` slide 2–3, `defer` Bootstrap JS, giữ Hero Slide 1 hiện ngay lúc initial paint
+  - [x] P7.3. Chuẩn hóa A11y (`/a11y-debugging`): `.sm-skip-link` (`Chuyển đến nội dung chính`), `id="main-content" tabindex="-1"` trên toàn bộ Storefront `<main>`, `aria-label` navbar & giỏ hàng, nút tim `40x40px` + vùng chạm `44px`, tự dừng carousel khi `prefers-reduced-motion`
+  - [x] P7.4. Tích hợp `lenis@1.1.20` đồng bộ GSAP Ticker & ScrollTrigger trên Desktop + tự `stop()`/`start()` theo Cart Drawer/Modal + bật `ResourceUrlEncodingFilter` (`spring.web.resources.chain.strategy.content`) & E2E Verified
+
+
+## Phần IV — SIMMEN Go-Live & Noir–Flame Redesign (Phase P8: M0 → M6)
+- [x] **M0 — Chuẩn hóa Skill & Tài liệu kiến trúc**:
+  - [x] M0.1. Cài đặt `googlechrome/modern-web-guidance@modern-web-guidance` & truy xuất best practices Dark Mode / Color / Image Priority
+  - [x] M0.2. Lập bản đặc tả kỹ thuật chi tiết [`docs/GO_LIVE_MASTER_PLAN.md`](../GO_LIVE_MASTER_PLAN.md) cho toàn bộ 7 chặng `M0 → M6`
+  - [x] M0.3. Cập nhật `docs/tasks/todo.md` & Git commit Chặng M0
+- [x] **M1 — Lột xác Noir–Flame (`#010002` / `#D23800` / `#FEFCFA`) & Dark/Light/System Mode**:
+  - [x] M1.1. Thay thế toàn bộ 24 ảnh sản phẩm + fallback (`sp01.jpg`–`sp24.jpg` + `default.jpg`, chuẩn 4:5 `800×1000` `< 120KB`) bằng ảnh chụp thời trang nam thực tế (Pexels / Unsplash royalty-free)
+  - [x] M1.2. Bật content-hash caching cho `/images_simmen/**` trong `application.properties` & cấu hình VietQR MB Bank `0349901691` + `.env.example` + tinh chỉnh responsive navbar (`1280px` 1 hàng & mobile dropdown)
+  - [x] M1.3. Thay đổi token Noir–Flame + hệ thống Light/Dark/System Mode (FOUC-free) trong `favicon.svg` & `simmen.css`
+  - [x] M1.4. Nâng cấp `layout.html`, `home.html` (Hero Fluxora Noir–Flame + glass KPI cards), `profile.html` (pill `Sáng / Tối / Hệ thống`), `orders.html`, `admin-layout.html`, `simmen-ui.js`
+  - [x] M1.5. Mở rộng `ProductionHardeningTest` + `.\mvnw.cmd test` PASS (33/33) + E2E Browser (Light + Dark, Desktop + Mobile) + Clean DB & Commit
+- [x] **M2 — Flyway DB Migration + Biến thể SKU Size/Màu (`ProductVariants`) + Multi-image Gallery (`ProductImages`)**:
+  - [x] M2.1. Tích hợp `spring-boot-starter-flyway` + `flyway-sqlserver` (`V1__baseline_schema.sql`, `V2__variants_and_gallery.sql` backfill `92` biến thể & `48` ảnh gallery)
+  - [x] M2.2. Entity/Repo `ProductVariant`, `ProductImage`, `OrderDetail.variant`, trừ/hoàn kho nguyên tử theo từng SKU trong `CartService` & `OrderService`
+  - [x] M2.3. UI chọn biến thể SKU & Gallery thumbnail ở `product-detail.html` + bảng quản lý SKU/Gallery ở `admin/product-form.html`
+  - [x] M2.4. `VariantAndMigrationTest` + `.\mvnw.cmd test` (36/36 PASS) + E2E Browser Verified (Light & Dark, Desktop & Mobile) & Commit
+- [x] **M3 — Trung tâm Tài khoản Pro (`/profile` 4 trạng thái đơn, `/vouchers` Ticket Vault, `/notifications` + Chuông, `LoyaltyTransactions`)**:
+  - [x] M3.1. Flyway `V3__account_hub_loyalty.sql` (`Notifications`, `LoyaltyTransactions` kèm unique index chống cộng trùng điểm, `Users.loyaltyPoints` + backfill dữ liệu)
+  - [x] M3.2. `NotificationService`, `LoyaltyService`, tích hợp cộng điểm & gửi thông báo trong `OrderService`, chuông Navbar + `GlobalModelAttributes`
+  - [x] M3.3. UI `/vouchers` (thẻ vé + copy + dùng ngay), `/notifications` (tabs + đọc tất cả), `/profile` (dải 4 trạng thái đơn có badge + đổi 500 điểm lấy Voucher)
+  - [x] M3.4. `AccountHubAndLoyaltyTest` + `.\mvnw.cmd test` (39/39 PASS) + E2E Browser Verified (Light & Dark, Desktop & Mobile) & Commit
+- [x] **M4 — Thanh toán Online thật (VietQR + VNPay Sandbox, `PaymentTransactions`, IPN Webhook Idempotent & Auto-Cancel 15 phút)**:
+  - [x] M4.1. Flyway `V4__payment_transactions.sql` (`Orders.paymentStatus`, `PaymentTransactions` với `txnRef` + `idempotencyKey` UNIQUE)
+  - [x] M4.2. `PaymentTransaction`, `PaymentGatewayService` (VietQR `img.vietqr.io`, VNPAY Sandbox HMAC-SHA512, IPN Idempotent `RspCode=00/02/97`, `@Scheduled` tự hủy & hoàn kho sau 15 phút)
+  - [x] M4.3. `CheckoutController`, `PaymentController`, UI `/checkout` chọn `COD / VIETQR / VNPAY`, `/payment/{id}` với QR + đếm ngược + polling + Sandbox Confirm, sửa responsive navbar mobile `390x844`
+  - [x] M4.4. `PaymentGatewayTest` + `.\mvnw.cmd test` (41/41 PASS) + E2E Browser Verified (Light & Dark, Desktop & Mobile) & Commit
+- [x] **M5 — Quên mật khẩu (`PasswordResetTokens` SHA-256) & Email giao dịch HTML (`@Async` + Mailhog)**:
+  - [x] M5.1. `spring-boot-starter-mail` + `@EnableAsync` + cấu hình SMTP/Mailhog trong `application.properties` & `docker-compose.yml`
+  - [x] M5.2. Flyway `V5__password_reset_tokens.sql`, `PasswordResetToken`, `PasswordResetService` (SHA-256 token 15 phút, dùng 1 lần, anti-enumeration)
+  - [x] M5.3. `EmailService` + `MailDispatchTask` (`@Async` HTML templates `mail/order-confirmation.html`, `mail/order-status.html`, `mail/reset-password.html`) tích hợp vào `OrderService`
+  - [x] M5.4. `PasswordResetController` + UI `/login` ("Quên mật khẩu?"), `/forgot-password`, `/reset-password`
+  - [x] M5.5. `PasswordResetAndEmailTest` + `.\mvnw.cmd test` (43/43 PASS) + E2E Browser Verified (Light & Dark, Desktop & Mobile) & Commit
+- [x] **M6 — Hạ tầng Production Ready (`StorageService` Local/S3-R2, Rate Limiting, Caddy HTTPS, GitHub Actions CI/CD, Full Regression)**:
+  - [x] M6.1. `StorageService` + `LocalDiskStorageService` + `S3CompatibleStorageService` (SigV4 + Java `HttpClient` cho S3/Cloudflare R2) giữ nguyên tương thích `FileStorageService`
+  - [x] M6.2. `RateLimitFilter` (`OncePerRequestFilter`, IP sliding window HTTP `429` + `Retry-After`) gắn trước `UsernamePasswordAuthenticationFilter` trong `SecurityConfig`
+  - [x] M6.3. `deploy/Caddyfile` (HTTPS + HSTS + security headers), `docker-compose.yml` (`caddy` profile `prod-tls`), `.github/workflows/ci.yml` (JDK 21 + SQL Server 2022 + Docker build)
+  - [x] M6.4. `ProductionInfraTest` + `.\mvnw.cmd test` (47/47 PASS) + Full Regression E2E Browser Verified (Light & Dark, Desktop & Mobile) & Commit

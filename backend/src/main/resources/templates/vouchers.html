@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4 py-lg-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold simmen-heading mb-1">Kho Voucher SIMMEN</h1>
+                <p class="small text-muted mb-0">
+                    Lưu mã ưu đãi chính hãng và áp dụng 1 chạm tại trang Thanh toán.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span th:if="${currentUser != null}" class="badge sm-badge-gold px-3 py-2 sm-tabular d-inline-flex align-items-center gap-1">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                    <span th:text="${#numbers.formatInteger(loyaltyPoints != null ? loyaltyPoints : 0, 1, 'POINT')} + ' SIMMEN Points'">0 điểm</span>
+                </span>
+                <a th:if="${currentUser != null}" th:href="@{/profile}" class="btn btn-secondary btn-sm">
+                    Đổi điểm lấy Voucher
+                </a>
+                <a th:href="@{/products}" class="btn btn-primary btn-primary-simmen btn-sm">Mua sắm ngay</a>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(vouchers)}" class="sm-atelier-card p-5 text-center shadow-sm">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted d-block mx-auto mb-2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            <p class="text-muted mb-3">Hiện chưa có mã giảm giá công khai nào đang mở.</p>
+            <a th:href="@{/products}" class="btn btn-primary btn-primary-simmen px-4">Khám phá sản phẩm</a>
+        </div>
+
+        <div class="row g-3 g-md-4" th:if="${!#lists.isEmpty(vouchers)}">
+            <div class="col-md-6" th:each="v : ${vouchers}"
+                 th:with="exhausted=${v.usedCount >= v.usageLimit}, remain=${v.usageLimit - v.usedCount}">
+                <div class="sm-voucher-ticket shadow-sm" th:classappend="${exhausted} ? 'is-exhausted'">
+                    <div class="sm-voucher-stub">
+                        <div class="small text-uppercase opacity-75 mb-1">SIMMEN</div>
+                        <div class="h4 fw-bold mb-1 sm-tabular"
+                             th:text="${v.discountType == 'PERCENT' ? ('-' + v.discountValue + '%') : ('-' + #numbers.formatInteger(v.discountValue / 1000, 1, 'POINT') + 'k')}">
+                            -50k
+                        </div>
+                        <span class="badge rounded-pill"
+                              th:style="${exhausted} ? 'background:#524E4B;color:#FEFCFA;' : 'background:#FEFCFA;color:#B53000;'"
+                              th:text="${exhausted ? 'Đã hết' : 'Còn lượt'}">Còn lượt</span>
+                    </div>
+                    <div class="sm-voucher-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <span class="h6 fw-bold mb-0 sm-gold-text" th:text="${v.code}">SIMMEN50K</span>
+                            <button type="button" class="btn btn-secondary btn-xs"
+                                    th:data-copy-code="${v.code}" aria-label="Sao chép mã giảm giá">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                <span>Sao chép</span>
+                            </button>
+                        </div>
+                        <p class="small text-muted mb-2">
+                            <span th:if="${v.minOrderAmount != null and v.minOrderAmount > 0}"
+                                  th:text="'Đơn tối thiểu ' + ${#numbers.formatInteger(v.minOrderAmount, 1, 'POINT')} + 'đ'">Đơn tối thiểu 500.000đ</span>
+                            <span th:if="${v.minOrderAmount == null or v.minOrderAmount == 0}">Áp dụng cho mọi đơn hàng</span>
+                            <span th:if="${v.maxDiscount != null and v.maxDiscount > 0}"
+                                  th:text="' · Giảm tối đa ' + ${#numbers.formatInteger(v.maxDiscount, 1, 'POINT')} + 'đ'"></span>
+                        </p>
+                        <div class="small text-muted mb-2 sm-tabular">
+                            Còn <strong th:text="${remain > 0 ? remain : 0}">100</strong>/<span th:text="${v.usageLimit}">100</span> lượt
+                            <span th:if="${v.expiresAt != null}"
+                                  th:text="' · HSD: ' + ${#temporals.format(v.expiresAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                        <div class="mt-auto d-flex gap-2">
+                            <a th:if="${!exhausted}" th:href="@{/checkout(voucher=${v.code})}"
+                               class="btn btn-primary btn-primary-simmen btn-sm">
+                                <span>Dùng ngay</span>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </a>
+                            <button th:if="${exhausted}" type="button" class="btn btn-secondary btn-sm px-3" disabled>
+                                Đã hết lượt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

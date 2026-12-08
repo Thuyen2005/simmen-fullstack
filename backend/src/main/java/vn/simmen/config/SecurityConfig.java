@@ -1,0 +1,257 @@
+package vn.simmen.config;
+
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.DefaultRedirectStrategy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.security.web.session.SessionInformationExpiredStrategy;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import vn.simmen.repository.UserRepository;
+import vn.simmen.security.ClientIpResolver;
+import vn.simmen.security.CustomAuthenticationFailureHandler;
+import vn.simmen.security.CustomAuthenticationSuccessHandler;
+import vn.simmen.security.LoginAttemptTracker;
+import vn.simmen.security.LoginCaptchaFilter;
+import vn.simmen.security.RateLimitFilter;
+import vn.simmen.security.SimmenUserDetails;
+import vn.simmen.security.SmartBCryptPasswordEncoder;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    private final CustomAuthenticationSuccessHandler successHandler;
+    private final CustomAuthenticationFailureHandler failureHandler;
+
+    @Value("${simmen.ratelimit.enabled:true}")
+    private boolean rateLimitEnabled;
+
+    @Value("${simmen.ratelimit.window-seconds:60}")
+    private long rateLimitWindowSeconds;
+
+    @Value("${simmen.ratelimit.auth-max-requests:60}")
+    private int rateLimitAuthMax;
+
+    @Value("${simmen.ratelimit.api-max-requests:120}")
+    private int rateLimitApiMax;
+
+    @Value("${simmen.ratelimit.trust-forwarded-for:false}")
+    private boolean rateLimitTrustForwardedFor;
+
+    @Value("${simmen.ratelimit.trusted-proxies:127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}")
+    private String rateLimitTrustedProxies;
+
+    @Value("${simmen.ratelimit.max-buckets:10000}")
+    private int rateLimitMaxBuckets;
+
+    @Value("${simmen.storage.s3.public-base-url:}")
+    private String s3PublicBaseUrl;
+
+    public SecurityConfig(CustomAuthenticationSuccessHandler successHandler,
+                          CustomAuthenticationFailureHandler failureHandler) {
+        this.successHandler = successHandler;
+        this.failureHandler = failureHandler;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new SmartBCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
+    }
+
+    @Bean
+    public RateLimitFilter rateLimitFilter(ClientIpResolver clientIpResolver) {
+        return new RateLimitFilter(
+                rateLimitEnabled,
+                rateLimitWindowSeconds,
+                rateLimitAuthMax,
+                rateLimitApiMax,
+                clientIpResolver,
+                rateLimitMaxBuckets);
+    }
+
+    @Bean
+    public FilterRegistrationBean<RateLimitFilter> disableRateLimitAutoRegistration(RateLimitFilter rateLimitFilter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(rateLimitFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   RateLimitFilter rateLimitFilter,
+                                                   LoginAttemptTracker loginAttemptTracker,
+                                                   ClientIpResolver clientIpResolver,
+                                                   UserRepository userRepository) throws Exception {
+        RequestMatcher apiMatcher = request -> isApiRequest(request);
+        DefaultRedirectStrategy expiredRedirect = new DefaultRedirectStrategy();
+        SessionInformationExpiredStrategy expiredStrategy = event -> {
+            String ctx = event.getRequest().getContextPath();
+            String base = (ctx != null ? ctx : "") + "/login?error=";
+            String errorKey = "session_expired";
+            if (event.getSessionInformation().getPrincipal() instanceof SimmenUserDetails details) {
+                boolean active = userRepository.findById(details.getUserId())
+                        .map(u -> Boolean.TRUE.equals(u.getActive()))
+                        .orElse(false);
+                if (!active) {
+                    errorKey = "locked";
+                }
+            }
+            expiredRedirect.sendRedirect(event.getRequest(), event.getResponse(), base + errorKey);
+        };
+
+        http
+            .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new LoginCaptchaFilter(loginAttemptTracker, clientIpResolver), UsernamePasswordAuthenticationFilter.class)
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/product-detail/**").permitAll()
+                .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
+                        "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",
+                        "/api/payments/vnpay-ipn", "/api/payments/vnpay-return",
+                        "/assets/**", "/images_simmen/**", "/uploads/**",
+                        "/login", "/register", "/forgot-password", "/reset-password",
+                        "/captcha/**", "/error",
+                        "/actuator/health", "/robots.txt", "/sitemap.xml", "/favicon.ico").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.deny())
+                .referrerPolicy(ref -> ref.policy(
+                        ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=()"))
+                .httpStrictTransportSecurity(hsts -> hsts
+                        .includeSubDomains(true)
+                        .maxAgeInSeconds(31536000))
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'self'; "
+                        + "script-src 'self' https://cdn.jsdelivr.net; "
+                        + "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+                        + "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:; "
+                        + "img-src 'self' data: blob: https://img.vietqr.io https://*.pexels.com https://*.unsplash.com"
+                        + buildExtraImgSrcOrigin() + "; "
+                        + "connect-src 'self' https://cdn.jsdelivr.net; "
+                        + "object-src 'none'; "
+                        + "base-uri 'self'; "
+                        + "frame-ancestors 'none'; "
+                        + "form-action 'self'"))
+            )
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(fixation -> fixation.migrateSession())
+                .maximumSessions(-1)
+                .sessionRegistry(sessionRegistry())
+                .expiredSessionStrategy(expiredStrategy)
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .successHandler(successHandler)
+                .failureHandler(failureHandler)
+                .permitAll()
+            )
+            .exceptionHandling(ex -> ex
+                .defaultAuthenticationEntryPointFor((request, response, authException) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write(
+                            "{\"status\":401,\"error\":\"UNAUTHORIZED\",\"message\":\"Vui lòng đăng nhập để sử dụng tính năng này.\"}");
+                }, apiMatcher)
+                .defaultAuthenticationEntryPointFor(
+                        new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    if (accessDeniedException instanceof CsrfException) {
+                        if (isApiRequest(request)) {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            response.getWriter().write(
+                                    "{\"status\":403,\"error\":\"FORBIDDEN\",\"message\":\"Phiên làm việc hết hạn hoặc thiếu CSRF token.\"}");
+                        } else {
+                            request.setAttribute("csrfExpired", Boolean.TRUE);
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token");
+                        }
+                    } else if (isApiRequest(request)) {
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        response.getWriter().write(
+                                "{\"status\":403,\"error\":\"FORBIDDEN\",\"message\":\"Bạn không có quyền thực hiện thao tác này.\"}");
+                    } else {
+                        response.sendRedirect(request.getContextPath() + "/home?error=access_denied");
+                    }
+                })
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/home?msg=logout_success")
+                .invalidateHttpSession(true)
+                .permitAll()
+            );
+        return http.build();
+    }
+
+    private String buildExtraImgSrcOrigin() {
+        if (s3PublicBaseUrl == null || s3PublicBaseUrl.isBlank()) {
+            return "";
+        }
+        String trimmed = s3PublicBaseUrl.trim();
+        if (trimmed.contains(";") || trimmed.contains(" ") || trimmed.contains("\n") || trimmed.contains("\r")) {
+            return "";
+        }
+        try {
+            URI uri = URI.create(trimmed);
+            String scheme = uri.getScheme();
+            String authority = uri.getRawAuthority();
+            if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    && authority != null && !authority.isBlank()) {
+                return " " + scheme.toLowerCase() + "://" + authority;
+            }
+        } catch (IllegalArgumentException ignored) {
+            return "";
+        }
+        return "";
+    }
+
+    private boolean isApiRequest(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        String ctx = request.getContextPath() != null ? request.getContextPath() : "";
+        return uri != null && uri.startsWith(ctx + "/api/");
+    }
+}

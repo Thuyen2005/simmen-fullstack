@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="sm-storefront-body">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+
+<main id="main-content" tabindex="-1" class="py-4">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a th:href="@{/home}" class="text-dark text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item">
+                    <a th:href="@{/products(cid=${product.category.categoryId})}" class="text-dark text-decoration-none"
+                       th:text="${product.category.categoryName}">Danh mục</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${product.productName}">Sản phẩm</li>
+            </ol>
+        </nav>
+
+        <!-- Chi tiết sản phẩm -->
+        <div class="bg-white border rounded-4 p-4 mb-5 shadow-sm">
+            <div class="row g-4 g-lg-5 align-items-start">
+                <div class="col-md-5">
+                    <div class="product-img-wrap product-detail-stage rounded-4 border shadow-sm" data-zoom-stage>
+                        <img id="smDetailMainImage" th:src="@{${assets.url(product.image)}}" th:alt="${product.productName}"
+                             width="600" height="750"
+                             fetchpriority="high" decoding="sync">
+                    </div>
+                    <div th:if="${galleryImages != null and #lists.size(galleryImages) > 1}"
+                         class="sm-gallery-thumbs" role="group" aria-label="Thư viện ảnh sản phẩm">
+                        <button type="button"
+                                th:each="img, st : ${galleryImages}"
+                                class="sm-gallery-thumb"
+                                th:classappend="${st.first} ? 'is-active'"
+                                data-gallery-thumb
+                                th:data-src="@{${assets.url(img.imageUrl)}}"
+                                th:data-alt="${img.altText != null ? img.altText : product.productName}"
+                                th:aria-pressed="${st.first ? 'true' : 'false'}"
+                                th:aria-label="'Xem ảnh ' + ${st.count}">
+                            <img th:src="@{${assets.url(img.imageUrl)}}" th:alt="${img.altText != null ? img.altText : product.productName}"
+                                 width="72" height="90" loading="lazy">
+                        </button>
+                    </div>
+                    <div class="small text-muted text-center mt-2 d-inline-flex align-items-center justify-content-center gap-1 w-100">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>
+                        <span>Rê chuột vào ảnh để phóng to chi tiết vải</span>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <h1 class="h2 fw-bold mb-0 simmen-heading" th:text="${product.productName}">Tên sản phẩm</h1>
+                        <button type="button"
+                                class="btn btn-secondary btn-sm sm-wishlist-detail-btn flex-shrink-0"
+                                th:classappend="${wishlistProductIds != null and wishlistProductIds.contains(product.productId)} ? 'is-active' : ''"
+                                th:data-wishlist-toggle="${product.productId}"
+                                th:attr="aria-pressed=${wishlistProductIds != null and wishlistProductIds.contains(product.productId)}"
+                                aria-label="Lưu sản phẩm vào danh sách yêu thích">
+                            <svg data-wishlist-icon viewBox="0 0 24 24" width="16" height="16"
+                                 th:attr="fill=${wishlistProductIds != null and wishlistProductIds.contains(product.productId)} ? 'currentColor' : 'none'"
+                                 stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            </svg>
+                            <span data-wishlist-label
+                                  th:text="${wishlistProductIds != null and wishlistProductIds.contains(product.productId)} ? 'Đã thích' : 'Yêu thích'">Yêu thích</span>
+                        </button>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 small text-muted mb-3" th:if="${reviewSummary != null}">
+                        <span>
+                            <span class="sm-gold-text fw-bold d-inline-flex align-items-center gap-1">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span th:text="${reviewSummary.totalReviews > 0 ? reviewSummary.averageRating : '5.0'}">5.0</span>
+                            </span>
+                            <span th:text="'(' + ${reviewSummary.totalReviews} + ' đánh giá)'">(0 đánh giá)</span>
+                        </span>
+                        <span id="smVariantSku" class="badge bg-light text-dark border sm-tabular"
+                              th:if="${selectedVariant != null}"
+                              th:text="'SKU: ' + ${selectedVariant.sku} + (${selectedVariant.colorName != null and selectedVariant.colorName != 'Mặc định'} ? ' · ' + ${selectedVariant.colorName} : '')">SKU</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                        <span id="smDetailPrice" class="fs-2 fw-bold sm-price"
+                              th:text="${#numbers.formatInteger(selectedVariant != null ? selectedVariant.getEffectivePrice(product) : product.price, 1, 'POINT') + 'đ'}">399.000đ</span>
+                        <span id="smDetailStockBadge" th:if="${product.stock == 0}" class="badge bg-secondary">Tạm hết hàng</span>
+                        <span id="smDetailStockBadge" th:if="${product.stock > 0 and product.stock <= 10}" class="badge sm-badge-gold"
+                              th:text="'Sắp hết (tổng còn ' + ${product.stock} + ' sản phẩm)'">Sắp hết</span>
+                        <span id="smDetailStockBadge" th:if="${product.stock > 10}"
+                              class="badge sm-badge-stock-ok"
+                              th:text="'Còn hàng (tổng ' + ${product.stock} + ' sản phẩm)'">Còn hàng</span>
+                    </div>
+
+                    <p class="text-secondary mb-4 sm-prose" th:text="${product.description}">Mô tả sản phẩm</p>
+
+                    <form id="smDetailBuyForm" th:if="${product.stock > 0}" th:action="@{/cart/add}" method="post" data-ajax-cart-form>
+                        <input type="hidden" name="productId" th:value="${product.productId}">
+                        <input type="hidden" id="smSelectedVariantId" name="variantId"
+                               th:value="${selectedVariant != null ? selectedVariant.variantId : ''}">
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-uppercase">Chọn Size:</span>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-dark fw-semibold text-decoration-none"
+                                        data-bs-toggle="modal" data-bs-target="#smSizeGuideModal">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+                                    <span>Hướng dẫn chọn Size</span>
+                                </button>
+                            </div>
+                            <div th:if="${variants != null and !#lists.isEmpty(variants)}" class="d-flex flex-wrap gap-2 size-option">
+                                <div th:each="v : ${variants}">
+                                    <input type="radio" name="size"
+                                           th:id="'var_' + ${v.variantId}"
+                                           th:value="${v.size}"
+                                           data-variant-radio
+                                           th:data-variant-id="${v.variantId}"
+                                           th:data-sku="${v.sku}"
+                                           th:data-color="${v.colorName}"
+                                           th:data-stock="${v.stock}"
+                                           th:data-price="${v.getEffectivePrice(product)}"
+                                           th:disabled="${v.stock == null or v.stock <= 0}"
+                                           th:checked="${selectedVariant != null and v.variantId == selectedVariant.variantId}">
+                                    <label th:for="'var_' + ${v.variantId}" class="gap-1">
+                                        <span th:if="${hasMultipleColors}" class="sm-color-dot"
+                                              th:style="'background-color:' + ${v.colorHex}"></span>
+                                        <span th:text="${hasMultipleColors ? (v.size + ' · ' + v.colorName) : v.size}">M</span>
+                                        <span th:if="${v.stock == null or v.stock <= 0}" class="small opacity-75">(Hết)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div th:if="${variants == null or #lists.isEmpty(variants)}" class="d-flex flex-wrap gap-2 size-option">
+                                <div th:each="sz, st : ${product.sizes}">
+                                    <input type="radio" name="size" th:id="'size_' + ${st.index}"
+                                           th:value="${sz}" th:checked="${st.first}">
+                                    <label th:for="'size_' + ${st.index}" th:text="${sz}">M</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="qtyInput" class="fw-bold small text-uppercase d-block mb-2">Số lượng:</label>
+                            <div class="input-group" style="max-width: 160px;" data-qty-stepper>
+                                <button type="button" class="btn btn-secondary btn-icon" data-qty-dec aria-label="Giảm số lượng">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                                </button>
+                                <input type="number" id="qtyInput" name="quantity" class="form-control text-center fw-bold sm-tabular"
+                                       value="1" min="1" th:max="${product.stock}" required>
+                                <button type="button" class="btn btn-secondary btn-icon" data-qty-inc aria-label="Tăng số lượng">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="smPrimaryBuyActions" class="d-flex flex-wrap gap-3">
+                            <button type="submit" class="btn btn-secondary btn-lg px-4">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                <span>Thêm vào giỏ hàng</span>
+                            </button>
+                            <button type="submit" name="buyNow" value="1" class="btn btn-primary btn-primary-simmen btn-shimmer btn-lg px-4">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+                                <span>Mua ngay</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div th:if="${product.stock == 0}" class="alert alert-secondary mb-0">
+                        Sản phẩm này hiện đang tạm hết hàng. Vui lòng chọn mẫu khác.
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="row g-2 small text-muted">
+                        <div class="col-sm-6 d-flex align-items-center gap-1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Đổi size miễn phí trong 7 ngày</span></div>
+                        <div class="col-sm-6 d-flex align-items-center gap-1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success flex-shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Miễn phí giao hàng cho đơn từ 500.000đ</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Thông tin chi tiết & Đánh giá -->
+            <div id="reviews-tab-anchor" class="mt-5 pt-4 border-top">
+                <div th:if="${param.msg != null and param.msg[0] == 'review_added'}" class="alert alert-success small mb-3">
+                    Cảm ơn bạn đã gửi đánh giá sản phẩm!
+                </div>
+                <div th:if="${param.error != null and param.error[0] == 'review_invalid'}" class="alert alert-warning small mb-3"
+                     th:text="${reviewErrorMessage != null ? reviewErrorMessage : 'Vui lòng nhập nội dung đánh giá hợp lệ (1–500 ký tự).'}">
+                    Vui lòng nhập nội dung đánh giá hợp lệ (1–500 ký tự).
+                </div>
+                <ul class="nav nav-tabs sm-product-tabs" id="productInfoTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-dark" id="desc-tab" data-bs-toggle="tab"
+                                th:classappend="${!activeReviewsTab} ? 'active'"
+                                data-bs-target="#desc-pane" aria-controls="desc-pane"
+                                th:attr="aria-selected=${!activeReviewsTab ? 'true' : 'false'}"
+                                type="button" role="tab">Mô tả chi tiết</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-dark" id="care-tab" data-bs-toggle="tab"
+                                data-bs-target="#care-pane" aria-controls="care-pane" aria-selected="false"
+                                type="button" role="tab">Chất liệu &amp; Bảo quản</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-dark" id="policy-tab" data-bs-toggle="tab"
+                                data-bs-target="#policy-pane" aria-controls="policy-pane" aria-selected="false"
+                                type="button" role="tab">Giao hàng &amp; Đổi size</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-dark" id="reviews-tab" data-bs-toggle="tab"
+                                th:classappend="${activeReviewsTab} ? 'active'"
+                                data-bs-target="#reviews-pane" aria-controls="reviews-pane"
+                                th:attr="aria-selected=${activeReviewsTab ? 'true' : 'false'}"
+                                type="button" role="tab"
+                                th:text="'Đánh giá (' + ${reviewSummary != null ? reviewSummary.totalReviews : 0} + ')'">Đánh giá (0)</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-4 pb-2 small text-secondary" id="productInfoTabContent">
+                    <div class="tab-pane fade" id="desc-pane" role="tabpanel" aria-labelledby="desc-tab"
+                         th:classappend="${!activeReviewsTab} ? 'show active'">
+                        <p class="mb-0 sm-prose" th:text="${product.description}">Mô tả chi tiết sản phẩm SIMMEN.</p>
+                    </div>
+                    <div class="tab-pane fade" id="care-pane" role="tabpanel" aria-labelledby="care-tab">
+                        <ul class="mb-0">
+                            <li>Giặt máy chế độ nhẹ với nước dưới 30°C, lộn trái sản phẩm trước khi giặt.</li>
+                            <li>Không sử dụng thuốc tẩy mạnh; phơi trong bóng râm để giữ độ bền màu tự nhiên.</li>
+                            <li>Ủi ở nhiệt độ trung bình hoặc dùng bàn là hơi nước.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-pane fade" id="policy-pane" role="tabpanel" aria-labelledby="policy-tab">
+                        <ul class="mb-0">
+                            <li>Miễn phí giao hàng toàn quốc cho đơn từ 500.000đ (đơn dưới 500.000đ phí đồng giá 30.000đ).</li>
+                            <li>Hỗ trợ kiểm tra hàng &amp; đổi size miễn phí trong vòng 7 ngày kể từ khi nhận hàng.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-pane fade" id="reviews-pane" role="tabpanel" aria-labelledby="reviews-tab"
+                         th:classappend="${activeReviewsTab} ? 'show active'">
+                        <div class="row g-4">
+                            <div class="col-lg-7">
+                                <div th:if="${reviewSummary == null or #lists.isEmpty(reviewSummary.reviews)}" class="text-muted py-2">
+                                    Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên nhận xét!
+                                </div>
+                                <div th:each="rev : ${reviewSummary != null ? reviewSummary.reviews : {}}"
+                                     class="border rounded-3 p-3 mb-2 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong class="text-dark" th:text="${rev.user != null ? rev.user.fullName : 'Khách hàng'}">Khách hàng</strong>
+                                        <span class="sm-gold-text fw-bold" th:text="${rev.rating + ' ★'}">5 ★</span>
+                                    </div>
+                                    <p class="mb-1 text-dark" th:text="${rev.comment}">Nhận xét</p>
+                                    <div class="text-muted small"
+                                         th:text="${#temporals.format(rev.createdAt, 'dd/MM/yyyy HH:mm')}">07/12/2026</div>
+                                </div>
+                                <nav th:if="${reviewTotalPages != null and reviewTotalPages > 1}" class="mt-3" aria-label="Phân trang đánh giá"
+                                     th:with="pageNums=${pager.window(reviewCurrentPage, reviewTotalPages)}">
+                                    <ul class="pagination pagination-sm justify-content-start mb-0 flex-wrap">
+                                        <li class="page-item" th:classappend="${reviewCurrentPage <= 1} ? 'disabled'">
+                                            <a class="page-link"
+                                               th:href="@{/product-detail/{id}(id=${product.productId}, reviewPage=${reviewCurrentPage - 1})} + '#reviews-tab-anchor'">
+                                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                                                <span>Trước</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" th:if="${pageNums[0] > 1}">
+                                            <a class="page-link"
+                                               th:href="@{/product-detail/{id}(id=${product.productId}, reviewPage=1)} + '#reviews-tab-anchor'">1</a>
+                                        </li>
+                                        <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                                        </li>
+                                        <li class="page-item" th:each="i : ${pageNums}"
+                                            th:classappend="${i == reviewCurrentPage} ? 'active'">
+                                            <a class="page-link"
+                                               th:href="@{/product-detail/{id}(id=${product.productId}, reviewPage=${i})} + '#reviews-tab-anchor'"
+                                               th:text="${i}">1</a>
+                                        </li>
+                                        <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < reviewTotalPages - 1}">
+                                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                                        </li>
+                                        <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < reviewTotalPages}">
+                                            <a class="page-link"
+                                               th:href="@{/product-detail/{id}(id=${product.productId}, reviewPage=${reviewTotalPages})} + '#reviews-tab-anchor'"
+                                               th:text="${reviewTotalPages}">9</a>
+                                        </li>
+                                        <li class="page-item" th:classappend="${reviewCurrentPage >= reviewTotalPages} ? 'disabled'">
+                                            <a class="page-link"
+                                               th:href="@{/product-detail/{id}(id=${product.productId}, reviewPage=${reviewCurrentPage + 1})} + '#reviews-tab-anchor'">
+                                                <span>Sau</span>
+                                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                            <div class="col-lg-5">
+                                <div th:if="${currentUser != null}" class="border rounded-3 p-3 bg-white">
+                                    <h2 class="h6 fw-bold text-dark mb-3">Viết đánh giá của bạn</h2>
+                                    <form th:action="@{/product-detail/{id}/reviews(id=${product.productId})}" method="post">
+                                        <div class="mb-2">
+                                            <label for="reviewRating" class="form-label fw-semibold">Đánh giá sao</label>
+                                            <select id="reviewRating" name="rating" class="form-select form-select-sm">
+                                                <option value="5">5 sao — Rất hài lòng</option>
+                                                <option value="4">4 sao — Hài lòng</option>
+                                                <option value="3">3 sao — Bình thường</option>
+                                                <option value="2">2 sao — Chưa ưng ý</option>
+                                                <option value="1">1 sao — Không hài lòng</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="reviewComment" class="form-label fw-semibold">Nhận xét</label>
+                                            <textarea id="reviewComment" name="comment" rows="3" maxlength="500"
+                                                      class="form-control form-control-sm" placeholder="Chia sẻ cảm nhận về chất vải, form dáng…" required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-primary-simmen btn-sm w-100">Gửi đánh giá</button>
+                                    </form>
+                                </div>
+                                <div th:if="${currentUser == null}" class="border rounded-3 p-3 bg-light text-center">
+                                    <p class="mb-2">Đăng nhập để gửi đánh giá sản phẩm.</p>
+                                    <a th:href="@{/login}" class="btn btn-primary btn-primary-simmen btn-sm">Đăng nhập ngay</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sản phẩm cùng danh mục -->
+        <section th:if="${!#lists.isEmpty(relatedProducts)}" class="mb-4">
+            <h2 class="h4 fw-bold mb-3 simmen-heading">Sản phẩm cùng danh mục</h2>
+            <div class="row g-3 g-md-4">
+                <div class="col-6 col-md-3" th:each="rp : ${relatedProducts}">
+                    <div class="simmen-card h-100 d-flex flex-column">
+                        <a th:href="@{/product-detail/{id}(id=${rp.productId})}" class="product-img-wrap d-block">
+                            <img th:src="@{${assets.url(rp.image)}}" th:alt="${rp.productName}" width="400" height="500" loading="lazy">
+                        </a>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h3 class="h6 fw-semibold mb-2 sm-line-clamp-2">
+                                <a th:href="@{/product-detail/{id}(id=${rp.productId})}"
+                                   class="text-decoration-none text-dark" th:text="${rp.productName}">Sản phẩm</a>
+                            </h3>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="fw-bold sm-price"
+                                      th:text="${#numbers.formatInteger(rp.price, 1, 'POINT') + 'đ'}">399.000đ</span>
+                                <a th:href="@{/product-detail/{id}(id=${rp.productId})}" class="btn btn-secondary btn-sm">Xem</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Sticky Bottom Add-to-Cart Bar -->
+<div th:if="${product.stock > 0}" id="smStickyBuyBar" class="sm-sticky-buy py-2 d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <img th:src="@{${assets.url(product.image)}}" th:alt="${product.productName}"
+                 width="44" height="52"
+                 class="rounded border" style="width: 44px; height: 52px; object-fit: cover;">
+            <div class="min-w-0">
+                <div class="fw-bold small text-truncate" th:text="${product.productName}">Sản phẩm</div>
+                <div id="smStickyDetailPrice" class="small fw-bold sm-price sm-tabular"
+                     th:text="${#numbers.formatInteger(selectedVariant != null ? selectedVariant.getEffectivePrice(product) : product.price, 1, 'POINT') + 'đ'}">399.000đ</div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" form="smDetailBuyForm" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>Thêm vào giỏ</span>
+            </button>
+            <button type="submit" form="smDetailBuyForm" name="buyNow" value="1" class="btn btn-primary btn-primary-simmen btn-sm">
+                <span>Mua ngay</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Size Guide Modal -->
+<div class="modal fade" id="smSizeGuideModal" tabindex="-1" aria-labelledby="smSizeGuideTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom">
+                <div id="smSizeGuideTitle" class="modal-title h5 fw-bold simmen-heading d-inline-flex align-items-center gap-2">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="sm-gold-text flex-shrink-0" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+                    <span>Bảng quy đổi Size chuẩn nam Việt</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-sm text-center align-middle small mb-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Size</th>
+                            <th>Chiều cao</th>
+                            <th>Cân nặng</th>
+                            <th>Vòng ngực</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="fw-bold">M</td><td>1m62 – 1m70</td><td>55 – 63 kg</td><td>88 – 94 cm</td></tr>
+                        <tr><td class="fw-bold">L</td><td>1m70 – 1m76</td><td>64 – 72 kg</td><td>95 – 100 cm</td></tr>
+                        <tr><td class="fw-bold">XL</td><td>1m75 – 1m82</td><td>73 – 82 kg</td><td>101 – 106 cm</td></tr>
+                        <tr><td class="fw-bold">XXL</td><td>1m80 – 1m88</td><td>83 – 92 kg</td><td>107 – 114 cm</td></tr>
+                    </tbody>
+                </table>
+                <p class="small text-muted mb-0">
+                    Mẹo chọn size: Nếu bạn thích mặc rộng rãi hoặc ở ranh giới giữa hai size, nên tăng lên 1 size. SIMMEN hỗ trợ đổi size miễn phí trong 7 ngày.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+<script type="application/ld+json" th:if="${productJsonLd != null}" th:utext="${productJsonLd}"></script>
+</body>
+</html>

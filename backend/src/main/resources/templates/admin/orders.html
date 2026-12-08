@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1 simmen-heading">Quản lý đơn hàng</h1>
+                    <p class="text-muted small mb-0">Theo dõi, duyệt giao hàng, xuất CSV hoặc hủy đơn (tự động hoàn kho khi hủy).</p>
+                </div>
+                <a th:href="@{/admin/orders/export-csv(status=${selectedStatus})}" class="btn btn-secondary btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    <span>Xuất CSV (Excel)</span>
+                </a>
+            </div>
+
+            <div th:if="${param.error != null and param.error[0] == 'not_found'}" class="alert alert-warning small">
+                Không tìm thấy đơn hàng yêu cầu.
+            </div>
+
+            <!-- Status Filter Tabs & Search -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/orders(keyword=${#strings.isEmpty(keyword) ? null : keyword})}" class="btn btn-sm"
+                       th:classappend="${selectedStatus == null} ? 'btn-primary btn-primary-simmen' : 'btn-ghost'">Tất cả</a>
+                    <a th:href="@{/admin/orders(status=0, keyword=${#strings.isEmpty(keyword) ? null : keyword})}" class="btn btn-sm"
+                       th:classappend="${selectedStatus == 0} ? 'btn-primary btn-primary-simmen' : 'btn-ghost'">Chờ xác nhận</a>
+                    <a th:href="@{/admin/orders(status=1, keyword=${#strings.isEmpty(keyword) ? null : keyword})}" class="btn btn-sm"
+                       th:classappend="${selectedStatus == 1} ? 'btn-primary btn-primary-simmen' : 'btn-ghost'">Đang giao</a>
+                    <a th:href="@{/admin/orders(status=2, keyword=${#strings.isEmpty(keyword) ? null : keyword})}" class="btn btn-sm"
+                       th:classappend="${selectedStatus == 2} ? 'btn-primary btn-primary-simmen' : 'btn-ghost'">Hoàn thành</a>
+                    <a th:href="@{/admin/orders(status=3, keyword=${#strings.isEmpty(keyword) ? null : keyword})}" class="btn btn-sm"
+                       th:classappend="${selectedStatus == 3} ? 'btn-primary btn-primary-simmen' : 'btn-ghost'">Đã hủy</a>
+                </div>
+
+                <form th:action="@{/admin/orders}" method="get" class="d-flex gap-2 align-items-center">
+                    <input th:if="${selectedStatus != null}" type="hidden" name="status" th:value="${selectedStatus}">
+                    <div class="input-group input-group-sm sm-admin-search-group">
+                        <label for="adminOrdersKeyword" class="visually-hidden">Tìm mã đơn, tên hoặc số điện thoại</label>
+                        <input id="adminOrdersKeyword" type="search" name="keyword" class="form-control"
+                               placeholder="Tìm mã đơn, tên, SĐT…" th:value="${keyword}" aria-label="Tìm mã đơn, tên hoặc số điện thoại">
+                        <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon" aria-label="Tìm đơn hàng">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </button>
+                    </div>
+                    <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/admin/orders(status=${selectedStatus})}"
+                       class="btn btn-ghost btn-sm text-nowrap">Xóa lọc</a>
+                </form>
+            </div>
+
+            <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light text-uppercase">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Số SP</th>
+                                <th class="text-end">Tổng tiền</th>
+                                <th>Thanh toán</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(orders)}">
+                                <td colspan="8" class="text-center text-muted py-4">Không có đơn hàng nào phù hợp.</td>
+                            </tr>
+                            <tr th:each="o : ${orders}">
+                                <td class="fw-bold" th:text="'#' + ${o.orderId}">#1</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${o.receiverName}">Khách hàng</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;"
+                                         th:text="${o.user != null ? '@' + o.user.username + ' · ' + o.receiverPhone : o.receiverPhone}">@user</div>
+                                </td>
+                                <td class="text-muted" th:text="${#temporals.format(o.orderDate, 'dd/MM/yyyy HH:mm')}">07/12/2026</td>
+                                <td th:text="${(orderQuantities != null and orderQuantities[o.orderId] != null ? orderQuantities[o.orderId] : 0) + ' sp'}">2 sp</td>
+                                <td class="text-end fw-bold text-danger"
+                                    th:text="${#numbers.formatInteger(o.totalAmount, 1, 'POINT') + 'đ'}">798.000đ</td>
+                                <td>
+                                    <span class="badge bg-light text-body border" th:text="${o.paymentMethod}">COD</span>
+                                    <div class="small mt-1"
+                                         th:classappend="${o.paymentStatus == 'PAID'} ? 'text-success fw-semibold' : (${o.paymentStatus == 'PENDING'} ? 'text-warning fw-semibold' : 'text-muted')"
+                                         th:text="${o.paymentStatusLabel}">Chưa thanh toán</div>
+                                </td>
+                                <td>
+                                    <span class="badge" th:classappend="'badge-status-' + ${o.status}"
+                                          th:text="${o.statusLabel}">Chờ xác nhận</span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{/admin/orders/{id}(id=${o.orderId})}"
+                                       class="btn btn-secondary btn-sm">Chi tiết / Xử lý</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+                 th:if="${orderPage != null and orderPage.totalElements > 0}">
+                <div class="small text-muted"
+                     th:text="'Hiển thị ' + ${orders.size()} + ' / ' + ${orderPage.totalElements} + ' đơn hàng'">
+                    Hiển thị 6 / 6 đơn hàng
+                </div>
+                <nav th:if="${totalPages > 1}" aria-label="Phân trang đơn hàng"
+                     th:with="pageNums=${pager.window(currentPage, totalPages)}">
+                    <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                            <a class="page-link" aria-label="Trang trước"
+                               th:href="@{/admin/orders(status=${selectedStatus}, keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage - 1})}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            </a>
+                        </li>
+                        <li class="page-item" th:if="${pageNums[0] > 1}">
+                            <a class="page-link" th:href="@{/admin/orders(status=${selectedStatus}, keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=1)}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                        </li>
+                        <li class="page-item" th:each="p : ${pageNums}"
+                            th:classappend="${p == currentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/admin/orders(status=${selectedStatus}, keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${p})}"
+                               th:text="${p}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < totalPages - 1}">
+                            <span class="page-link" aria-hidden="true">&hellip;</span>
+                        </li>
+                        <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < totalPages}">
+                            <a class="page-link"
+                               th:href="@{/admin/orders(status=${selectedStatus}, keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${totalPages})}"
+                               th:text="${totalPages}">9</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                            <a class="page-link" aria-label="Trang sau"
+                               th:href="@{/admin/orders(status=${selectedStatus}, keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage + 1})}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+</body>
+</html>

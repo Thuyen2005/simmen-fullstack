@@ -1,0 +1,11 @@
+{
+  "simmen-stop-verify": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../.hooks/stop-verify-hook.ps1",
+        "timeout": 120
+      }
+    ]
+  }
+}

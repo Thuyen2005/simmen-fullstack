@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments/admin-layout :: head(${pageTitle})}"></head>
+<body class="sm-admin-body">
+<th:block th:replace="~{admin/fragments/admin-layout :: topbar}"></th:block>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-2 p-0 d-none d-lg-block">
+            <th:block th:replace="~{admin/fragments/admin-layout :: sidebar(${activeNav})}"></th:block>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="col-lg-10 p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1 simmen-heading">Quản lý mã giảm giá</h1>
+                    <p class="text-muted small mb-0">Tạo, chỉnh sửa và bật/tắt các mã khuyến mãi SIMMEN.</p>
+                </div>
+                <a th:if="${voucherForm.voucherId != null}" th:href="@{/admin/vouchers}" class="btn btn-ghost btn-sm">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span>Tạo mã mới</span>
+                </a>
+            </div>
+
+            <div th:if="${param.msg != null and param.msg[0] == 'saved'}" class="alert alert-success small">
+                Đã lưu mã giảm giá thành công.
+            </div>
+            <div th:if="${param.msg != null and param.msg[0] == 'toggled'}" class="alert alert-info small">
+                Đã cập nhật trạng thái hoạt động mã giảm giá.
+            </div>
+            <div th:if="${errorMessage != null}" class="alert alert-danger small" th:text="${errorMessage}">Lỗi</div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="bg-white border rounded-4 p-4 shadow-sm">
+                        <h2 class="h6 fw-bold text-uppercase mb-3 pb-2 border-bottom"
+                            th:text="${voucherForm.voucherId != null ? 'Cập nhật mã #' + voucherForm.voucherId : 'Thêm mã giảm giá'}">
+                            Thêm mã giảm giá
+                        </h2>
+                        <form th:action="@{/admin/vouchers/save}" th:object="${voucherForm}" method="post">
+                            <input type="hidden" th:field="*{voucherId}">
+
+                            <div class="mb-3">
+                                <label for="code" class="form-label small fw-semibold">Mã Voucher *</label>
+                                <input id="code" type="text" th:field="*{code}" maxlength="30"
+                                       class="form-control text-uppercase"
+                                       th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"
+                                       placeholder="VD: SIMMEN100K" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="discountType" class="form-label small fw-semibold">Loại giảm</label>
+                                    <select id="discountType" th:field="*{discountType}" class="form-select form-select-sm"
+                                            th:classappend="${#fields.hasErrors('discountType')} ? 'is-invalid'">
+                                        <option value="FIXED">Trừ tiền (đ)</option>
+                                        <option value="PERCENT">Phần trăm (%)</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('discountType')}" th:errors="*{discountType}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <label for="discountValue" class="form-label small fw-semibold">Giá trị giảm *</label>
+                                    <input id="discountValue" type="number" min="1" max="100000000" th:field="*{discountValue}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('discountValue')} ? 'is-invalid'" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('discountValue')}" th:errors="*{discountValue}"></div>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="maxDiscount" class="form-label small fw-semibold">Giảm tối đa (nếu %)</label>
+                                    <input id="maxDiscount" type="number" min="0" max="100000000" th:field="*{maxDiscount}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('maxDiscount')} ? 'is-invalid'"
+                                           placeholder="VD: 150000">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('maxDiscount')}" th:errors="*{maxDiscount}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <label for="minOrderAmount" class="form-label small fw-semibold">Đơn tối thiểu (đ)</label>
+                                    <input id="minOrderAmount" type="number" min="0" max="1000000000" th:field="*{minOrderAmount}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('minOrderAmount')} ? 'is-invalid'" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('minOrderAmount')}" th:errors="*{minOrderAmount}"></div>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="usageLimit" class="form-label small fw-semibold">Giới hạn lượt</label>
+                                    <input id="usageLimit" type="number" min="1" max="1000000" th:field="*{usageLimit}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('usageLimit')} ? 'is-invalid'" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('usageLimit')}" th:errors="*{usageLimit}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <label for="expiresDate" class="form-label small fw-semibold">Hết hạn ngày</label>
+                                    <input id="expiresDate" type="date" th:field="*{expiresDate}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('expiresDate')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('expiresDate')}" th:errors="*{expiresDate}"></div>
+                                </div>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input id="activeVoucherCheck" class="form-check-input" type="checkbox" name="active" value="true"
+                                       th:checked="${voucherForm.active == null or voucherForm.active}">
+                                <label class="form-check-label small fw-semibold" for="activeVoucherCheck">Đang kích hoạt</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-primary-simmen w-100">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+                                <span>Lưu mã giảm giá</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-end mb-3">
+                        <form th:action="@{/admin/vouchers}" method="get" class="d-flex gap-2 align-items-center">
+                            <div class="input-group input-group-sm sm-admin-search-group">
+                                <label for="adminVouchersKeyword" class="visually-hidden">Tìm mã giảm giá</label>
+                                <input id="adminVouchersKeyword" type="search" name="keyword" class="form-control"
+                                       placeholder="Tìm mã voucher…" th:value="${keyword}" maxlength="100" aria-label="Tìm mã giảm giá">
+                                <button type="submit" class="btn btn-primary btn-primary-simmen btn-icon" aria-label="Tìm mã giảm giá">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </button>
+                            </div>
+                            <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/admin/vouchers}" class="btn btn-ghost btn-sm text-nowrap">Xóa lọc</a>
+                        </form>
+                    </div>
+                    <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light text-uppercase">
+                                    <tr>
+                                        <th>Mã</th>
+                                        <th>Ưu đãi</th>
+                                        <th class="text-end">Đơn tối thiểu</th>
+                                        <th class="text-center">Lượt dùng</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-end">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="v : ${vouchers}">
+                                        <td class="fw-bold"><span class="badge sm-badge-dark" th:text="${v.code}">CODE</span></td>
+                                        <td>
+                                            <span th:if="${v.discountType == 'PERCENT'}"
+                                                  th:text="${v.discountValue + '% (tối đa ' + (v.maxDiscount != null ? #numbers.formatInteger(v.maxDiscount, 1, 'POINT') + 'đ' : 'KGH') + ')'}">10%</span>
+                                            <span th:if="${v.discountType != 'PERCENT'}"
+                                                  th:text="${#numbers.formatInteger(v.discountValue, 1, 'POINT') + 'đ'}">50.000đ</span>
+                                        </td>
+                                        <td class="text-end sm-tabular" th:text="${#numbers.formatInteger(v.minOrderAmount, 1, 'POINT') + 'đ'}">0đ</td>
+                                        <td class="text-center sm-tabular" th:text="${v.usedCount + ' / ' + v.usageLimit}">0 / 100</td>
+                                        <td>
+                                            <span class="badge"
+                                                  th:classappend="${v.active} ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'"
+                                                  th:text="${v.active ? 'Hoạt động' : 'Tạm khóa'}">Hoạt động</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-1">
+                                                <a th:href="@{/admin/vouchers(editId=${v.voucherId})}" class="btn btn-secondary btn-sm">Sửa</a>
+                                                <form th:action="@{/admin/vouchers/{id}/toggle-active(id=${v.voucherId})}" method="post" class="m-0"
+                                                      data-confirm="Xác nhận khóa hoặc mở lại mã giảm giá này?">
+                                                    <button type="submit" class="btn btn-sm"
+                                                            th:classappend="${v.active} ? 'btn-danger' : 'btn-secondary'"
+                                                            th:text="${v.active ? 'Khóa' : 'Mở'}">Khóa</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(vouchers)}">
+                                        <td colspan="6" class="text-center py-4 text-muted">Không tìm thấy mã giảm giá phù hợp.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+                         th:if="${voucherPage != null and voucherPage.totalElements > 0}">
+                        <div class="small text-muted"
+                             th:text="'Hiển thị ' + ${vouchers.size()} + ' / ' + ${voucherPage.totalElements} + ' mã giảm giá'">
+                            Hiển thị 3 / 3 mã giảm giá
+                        </div>
+                        <nav th:if="${totalPages > 1}" aria-label="Phân trang mã giảm giá"
+                             th:with="pageNums=${pager.window(currentPage, totalPages)}">
+                            <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                                    <a class="page-link" aria-label="Trang trước"
+                                       th:href="@{/admin/vouchers(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage - 1})}">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                                    </a>
+                                </li>
+                                <li class="page-item" th:if="${pageNums[0] > 1}">
+                                    <a class="page-link" th:href="@{/admin/vouchers(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=1)}">1</a>
+                                </li>
+                                <li class="page-item disabled" th:if="${pageNums[0] > 2}">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                                <li class="page-item" th:each="p : ${pageNums}"
+                                    th:classappend="${p == currentPage} ? 'active'">
+                                    <a class="page-link"
+                                       th:href="@{/admin/vouchers(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${p})}"
+                                       th:text="${p}">1</a>
+                                </li>
+                                <li class="page-item disabled" th:if="${pageNums[pageNums.size() - 1] < totalPages - 1}">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                                <li class="page-item" th:if="${pageNums[pageNums.size() - 1] < totalPages}">
+                                    <a class="page-link"
+                                       th:href="@{/admin/vouchers(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${totalPages})}"
+                                       th:text="${totalPages}">9</a>
+                                </li>
+                                <li class="page-item" th:classappend="${currentPage >= totalPages} ? 'disabled'">
+                                    <a class="page-link" aria-label="Trang sau"
+                                       th:href="@{/admin/vouchers(keyword=${#strings.isEmpty(keyword) ? null : keyword}, page=${currentPage + 1})}">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragments/admin-layout :: scripts}"></th:block>
+</body>
+</html>
