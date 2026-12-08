@@ -103,7 +103,7 @@
   - Chọn phương thức thanh toán (`COD`, `VietQR`, `VNPay`), chống double-submit, điều hướng sang `/payment/[orderId]` hoặc `/account/orders/[id]`.
   - *Nghiệm thu*: E2E đặt đơn COD & VietQR trên `:8081/:3001`, xác nhận trừ kho & xóa giỏ hàng; reset DB sau test.
 
-- [ ] **F3-4 [P0] — Trang Thanh Toán, VNPay Return & In Biên Lai (`/payment/[orderId]`, `/payment/vnpay-return`)**
+- [x] **F3-4 [P0] — Trang Thanh Toán, VNPay Return & In Biên Lai (`/payment/[orderId]`, `/payment/vnpay-return`)** (`lint + tsc + build` PASS, E2E QR động + polling + Sandbox Confirm + In biên lai + VNPay Return trên `:8081/:3001`, đã reset DB sạch)
   - Hiển thị mã **VietQR** động, nút sao chép số tài khoản/số tiền/nội dung CK 1 click, đồng hồ đếm ngược.
   - Auto-polling `/api/payments/{orderId}/status` thông minh (dừng khi đã thanh toán hoặc hủy), hỗ trợ nút Sandbox Confirm ở môi trường dev, xử lý trang kết quả trả về VNPay.
   - Nút **In biên lai / Hóa đơn (`window.print()` chuẩn `@media print`)** sau khi thanh toán/đặt hàng thành công.

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   AlertTriangle,
@@ -71,6 +71,7 @@ const PAYMENT_OPTIONS: Array<{
 
 export function CheckoutView() {
   const mounted = useMounted();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialVoucher = searchParams.get("voucher") || "";
 
@@ -267,6 +268,10 @@ export function CheckoutView() {
       clearCartSyncNotices();
       await refreshCart();
       toast.success(`Đặt đơn hàng #${res.data.orderId} thành công!`);
+      if (paymentMethod === "VIETQR" || paymentMethod === "VNPAY") {
+        router.push(`/payment/${res.data.orderId}`);
+        return;
+      }
       setCompletedOrder(res.data);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {

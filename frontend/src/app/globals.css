@@ -204,12 +204,27 @@
   }
 }
 
+.sm-print-only {
+  display: none;
+}
+
 @media print {
   [data-no-print="true"],
   header,
   footer,
   nav {
     display: none !important;
+  }
+
+  .sm-print-only {
+    display: block !important;
+  }
+
+  [data-print-card="true"] {
+    box-shadow: none !important;
+    border-color: #d4d4d8 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 
   body {
