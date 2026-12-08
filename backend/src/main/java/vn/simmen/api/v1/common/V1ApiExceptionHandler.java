@@ -26,6 +26,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import vn.simmen.service.OrderService.EmptyCartException;
+import vn.simmen.service.OrderService.OrderBusinessException;
+import vn.simmen.service.OrderService.OrderCannotCancelException;
+import vn.simmen.service.OrderService.OrderNotFoundException;
+import vn.simmen.service.OrderService.OutOfStockException;
+import vn.simmen.service.UserService.UserNotFoundException;
 
 @RestControllerAdvice(basePackages = "vn.simmen.api.v1")
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -101,11 +107,39 @@ public class V1ApiExceptionHandler {
                 "Tham số yêu cầu không hợp lệ.", "INVALID_PARAMETER", request);
     }
 
-    @ExceptionHandler(ApiResourceNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleNotFound(ApiResourceNotFoundException ex,
+    @ExceptionHandler({ ApiResourceNotFoundException.class, OrderNotFoundException.class, UserNotFoundException.class })
+    public ResponseEntity<ProblemDetail> handleNotFound(RuntimeException ex,
                                                         HttpServletRequest request) {
         return respond(HttpStatus.NOT_FOUND, "Resource Not Found",
                 ex.getMessage(), "NOT_FOUND", request);
+    }
+
+    @ExceptionHandler(OutOfStockException.class)
+    public ResponseEntity<ProblemDetail> handleOutOfStock(OutOfStockException ex,
+                                                          HttpServletRequest request) {
+        return respond(HttpStatus.CONFLICT, "Out of Stock",
+                ex.getMessage(), "OUT_OF_STOCK", request);
+    }
+
+    @ExceptionHandler(OrderCannotCancelException.class)
+    public ResponseEntity<ProblemDetail> handleOrderCannotCancel(OrderCannotCancelException ex,
+                                                                 HttpServletRequest request) {
+        return respond(HttpStatus.CONFLICT, "Order Cannot Cancel",
+                ex.getMessage(), "ORDER_CANNOT_CANCEL", request);
+    }
+
+    @ExceptionHandler(EmptyCartException.class)
+    public ResponseEntity<ProblemDetail> handleEmptyCart(EmptyCartException ex,
+                                                         HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Empty Cart",
+                ex.getMessage(), "EMPTY_CART", request);
+    }
+
+    @ExceptionHandler(OrderBusinessException.class)
+    public ResponseEntity<ProblemDetail> handleOrderBusiness(OrderBusinessException ex,
+                                                             HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Order Error",
+                ex.getMessage(), "ORDER_ERROR", request);
     }
 
     @ExceptionHandler({ ApiConflictException.class, IllegalStateException.class })

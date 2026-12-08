@@ -84,7 +84,7 @@
 
 ## Round 3 — Auth, Checkout 3 Bước & Thanh Toán VietQR / VNPay
 
-- [ ] **F3-1 [P0] — Backend Checkout, Orders, Payments & Account REST API v1**
+- [x] **F3-1 [P0] — Backend Checkout, Orders, Payments & Account REST API v1** (`136/136` backend test PASS, migration `V13__user_addresses.sql`, `/api/v1/orders/**`, `/api/v1/payments/**`, `/api/v1/account/**`)
   - Tạo REST API v1 đầy đủ cho luồng mua hàng & tài khoản:
     - `POST /api/v1/orders` (bọc `@Transactional`, re-validate tồn kho realtime, tính lại giá/ship/voucher server-side, trừ kho & tạo payment transaction), `GET /api/v1/orders`, `GET /api/v1/orders/{id}` (kèm status timeline), `POST /api/v1/orders/{id}/cancel` (hoàn kho `@Transactional`), `POST /api/v1/orders/{id}/reorder`.
     - `GET /api/v1/orders/track` (tra cứu nhanh trạng thái đơn công khai bằng mã đơn + SĐT/email khớp).

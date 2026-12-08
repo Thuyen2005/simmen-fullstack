@@ -193,7 +193,9 @@ public class SecurityConfig {
                         "/api/v1/auth/csrf", "/api/v1/auth/me",
                         "/api/v1/home", "/api/v1/categories",
                         "/api/v1/vouchers",
-                        "/api/v1/products", "/api/v1/products/**").permitAll()
+                        "/api/v1/products", "/api/v1/products/**",
+                        "/api/v1/orders/track",
+                        "/api/v1/payments/vnpay-verify").permitAll()
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/auth/login", "/api/v1/auth/register",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
