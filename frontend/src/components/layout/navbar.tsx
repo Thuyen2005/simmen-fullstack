@@ -1,0 +1,244 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Heart,
+  Menu,
+  Moon,
+  Search,
+  ShoppingBag,
+  Sun,
+  User,
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useStorefront } from "@/components/providers/storefront-provider";
+import { SM_SPRING } from "@/components/motion/motion-config";
+import { useMounted } from "@/lib/use-mounted";
+import { cn } from "@/lib/utils";
+
+const NAV_LINKS = [
+  { href: "/", label: "Trang chủ" },
+  { href: "/products", label: "Sản phẩm" },
+  { href: "/vouchers", label: "Ưu đãi" },
+  { href: "/showrooms", label: "Showroom" },
+  { href: "/about", label: "Về SIMMEN" },
+];
+
+export function Navbar() {
+  const pathname = usePathname();
+  const mounted = useMounted();
+  const { resolvedTheme, setTheme } = useTheme();
+  const prefersReduced = useReducedMotion();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const { auth, cartCount, wishlistIds, setSearchOpen } = useStorefront();
+
+  const isActiveLink = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const isDark = mounted && resolvedTheme === "dark";
+
+  return (
+    <header
+      data-no-print="true"
+      className="sticky top-0 z-40 border-b border-[var(--sm-border)] bg-[var(--sm-surface)]/85 backdrop-blur-md transition-colors"
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.25rem]">
+        {/* Left: Mobile Menu + Brand */}
+        <div className="flex items-center gap-2.5">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label="Mở menu điều hướng"
+                  className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] md:hidden"
+                />
+              }
+            >
+              <Menu className="size-5" strokeWidth={1.6} />
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 p-0">
+              <SheetHeader className="border-b border-[var(--sm-border)] px-6 py-5">
+                <SheetTitle className="font-heading text-xl tracking-[0.22em]">
+                  SIMMEN
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col gap-1 p-4" aria-label="Menu di động">
+                {NAV_LINKS.map((item) => {
+                  const active = isActiveLink(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-[var(--sm-gold-soft)] text-[var(--sm-gold)]"
+                          : "text-foreground hover:bg-muted"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+                <div className="my-2 h-px bg-[var(--sm-border)]" />
+                <Link
+                  href="/track-order"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-4 py-2.5 text-sm text-[var(--sm-muted)] hover:bg-muted hover:text-foreground"
+                >
+                  Tra cứu đơn hàng
+                </Link>
+                <Link
+                  href="/policies"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-4 py-2.5 text-sm text-[var(--sm-muted)] hover:bg-muted hover:text-foreground"
+                >
+                  Chính sách & Đổi trả
+                </Link>
+                <Link
+                  href="/faq"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-4 py-2.5 text-sm text-[var(--sm-muted)] hover:bg-muted hover:text-foreground"
+                >
+                  Câu hỏi thường gặp
+                </Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+
+          <Link
+            href="/"
+            className="font-heading text-xl font-semibold tracking-[0.26em] text-foreground transition-colors hover:text-[var(--sm-gold)] sm:text-2xl"
+          >
+            SIMMEN
+          </Link>
+        </div>
+
+        {/* Center: Desktop Nav */}
+        <nav
+          className="hidden items-center gap-7 md:flex"
+          aria-label="Điều hướng chính"
+        >
+          {NAV_LINKS.map((item) => {
+            const active = isActiveLink(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative py-1.5 text-sm font-medium tracking-wide transition-colors",
+                  active
+                    ? "text-foreground"
+                    : "text-[var(--sm-muted)] hover:text-foreground"
+                )}
+              >
+                {item.label}
+                {active ? (
+                  prefersReduced ? (
+                    <span className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--sm-gold)]" />
+                  ) : (
+                    <motion.span
+                      layoutId="sm-nav-indicator"
+                      transition={SM_SPRING}
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--sm-gold)]"
+                    />
+                  )
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right: Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Tìm kiếm nhanh sản phẩm"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] bg-background/70 px-3 text-xs text-[var(--sm-muted)] transition-colors hover:border-[var(--sm-gold)] hover:text-foreground"
+          >
+            <Search className="size-4" strokeWidth={1.6} />
+            <span className="hidden lg:inline">Tìm sản phẩm...</span>
+            <kbd className="hidden rounded border border-[var(--sm-border)] bg-muted px-1.5 py-0.5 text-[10px] font-medium text-[var(--sm-muted)] lg:inline">
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            aria-label={
+              isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
+            }
+            className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)]"
+          >
+            {isDark ? (
+              <Sun className="size-[18px]" strokeWidth={1.6} />
+            ) : (
+              <Moon className="size-[18px]" strokeWidth={1.6} />
+            )}
+          </button>
+
+          <Link
+            href="/wishlist"
+            aria-label="Danh sách yêu thích"
+            className="relative hidden size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)] sm:inline-flex"
+          >
+            <Heart className="size-[18px]" strokeWidth={1.6} />
+            {wishlistIds.length > 0 ? (
+              <span className="sm-tabular absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--sm-gold)] px-1 text-[10px] font-semibold text-[#0b0d11]">
+                {wishlistIds.length}
+              </span>
+            ) : null}
+          </Link>
+
+          <Link
+            href="/cart"
+            aria-label="Giỏ hàng"
+            className="relative inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)]"
+          >
+            <ShoppingBag className="size-[18px]" strokeWidth={1.6} />
+            {cartCount > 0 ? (
+              <span
+                data-testid="navbar-cart-count"
+                className="sm-tabular absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--sm-obsidian)] px-1 text-[10px] font-semibold text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+              >
+                {cartCount}
+              </span>
+            ) : null}
+          </Link>
+
+          <Link
+            href={auth?.authenticated ? "/account" : "/login"}
+            aria-label={
+              auth?.authenticated ? "Tài khoản của tôi" : "Đăng nhập"
+            }
+            className="hidden h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] px-3 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)] sm:inline-flex"
+          >
+            <User className="size-4" strokeWidth={1.6} />
+            <span className="max-w-24 truncate">
+              {auth?.authenticated && auth.user
+                ? auth.user.fullName
+                : "Đăng nhập"}
+            </span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -106,7 +106,7 @@ switch ($Action) {
         $bEnc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($bCmd))
         $bProc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $bEnc) -WorkingDirectory $BackendDir -WindowStyle Hidden -RedirectStandardOutput $bOut -RedirectStandardError $bErr -PassThru
 
-        $fCmd = "Set-Location '$FrontendDir'; `$env:PORT = '$FrontendPort'; `$env:BACKEND_INTERNAL_URL = 'http://localhost:$BackendPort'; npx next dev -p $FrontendPort"
+        $fCmd = "Set-Location '$FrontendDir'; `$env:PORT = '$FrontendPort'; `$env:NEXT_DIST_DIR = '.next-e2e'; `$env:BACKEND_INTERNAL_URL = 'http://localhost:$BackendPort'; npx next dev -p $FrontendPort"
         $fEnc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($fCmd))
         $fProc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $fEnc) -WorkingDirectory $FrontendDir -WindowStyle Hidden -RedirectStandardOutput $fOut -RedirectStandardError $fErr -PassThru
 

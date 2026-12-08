@@ -25,7 +25,7 @@
     - `/api/v1/products/{id}`: chi tiết sản phẩm + danh sách `variants` (SKU, size, colorName, colorHex, stock, effectivePrice), `galleryImages`, `reviews`, `ratingStats`, `relatedProducts`.
   - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS với integration test lọc/phân trang/404.
 
-- [ ] **F1-4 [P0] — SIMMEN Luxury Design System v3, Motion Primitives & Global Shell (`Next.js 16`)**
+- [x] **F1-4 [P0] — SIMMEN Luxury Design System v3, Motion Primitives & Global Shell (`Next.js 16`)** *(Done: tokens `--sm-*` Light/Dark, `Playfair Display` + `Be Vietnam Pro`, Motion Primitives, `api-client`/`server-api`, `Navbar`, `⌘K` Command Search, `MobileBottomNav`, `Footer`, 12 route shells; `lint+tsc+build` 0 err, E2E `:8081/:3001` Desktop & Mobile Light/Dark 0 err)*
   - Đọc `frontend/node_modules/next/dist/docs/` và `DESIGN.md` trước khi triển khai `layout.tsx`, `ThemeProvider`, fonts.
   - Chuẩn hóa `frontend/src/app/globals.css` theo `DESIGN.md` cho **Light & Dark mode** (tokens `--sm-*`, `Playfair Display` + `Be Vietnam Pro`, `@media print` sạch cho hóa đơn).
   - Tạo bộ Motion Primitives tái sử dụng tại `frontend/src/components/motion/` (`Reveal`, `StaggerGrid`, `SheenButton`, `NumberTicker`, `PageTransition`) trên `motion` + `lenis` (tôn trọng `prefers-reduced-motion`).
