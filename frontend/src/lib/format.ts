@@ -20,3 +20,30 @@ export function resolveAssetUrl(path: string | null | undefined): string {
   }
   return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 }
+
+export function resolveNotificationHref(
+  linkUrl: string | null | undefined,
+  type?: string
+): string | null {
+  if (!linkUrl) return null;
+  const trimmed = linkUrl.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return null;
+  }
+  const orderMatch = /^\/orders\/(\d+)(?:[?#].*)?$/.exec(trimmed);
+  if (orderMatch) {
+    return `/account/orders/${orderMatch[1]}`;
+  }
+  if (trimmed === "/orders" || trimmed.startsWith("/orders?")) {
+    return "/account/orders";
+  }
+  if (trimmed === "/profile") {
+    return type?.toUpperCase() === "LOYALTY"
+      ? "/account/loyalty"
+      : "/account/profile";
+  }
+  if (trimmed === "/loyalty") {
+    return "/account/loyalty";
+  }
+  return trimmed;
+}

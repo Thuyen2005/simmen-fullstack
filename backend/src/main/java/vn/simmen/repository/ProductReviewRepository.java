@@ -25,4 +25,7 @@ public interface ProductReviewRepository extends JpaRepository<ProductReview, In
 
     @Query("SELECT r.rating, COUNT(r) FROM ProductReview r WHERE r.product.productId = :productId GROUP BY r.rating")
     List<Object[]> countRatingsByProductId(@Param("productId") Integer productId);
+
+    @EntityGraph(attributePaths = { "product" })
+    List<ProductReview> findByUser_UserIdOrderByCreatedAtDescReviewIdDesc(Integer userId);
 }

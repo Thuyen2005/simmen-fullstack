@@ -88,6 +88,10 @@ class V1CommerceAndAccountApiTest {
         mockMvc.perform(get("/api/v1/account/addresses"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+
+        mockMvc.perform(get("/api/v1/account/reviews"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
     }
 
     @Test
@@ -403,6 +407,12 @@ class V1CommerceAndAccountApiTest {
                             .with(user(principal)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.unreadCount").isNumber());
+
+            mockMvc.perform(get("/api/v1/account/reviews")
+                            .with(user(principal)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.reviews").isArray())
+                    .andExpect(jsonPath("$.data.pendingProducts").isArray());
         } finally {
             if (addr1Id != null) {
                 jdbcTemplate.update("DELETE FROM dbo.UserAddresses WHERE addressId = ?", addr1Id);

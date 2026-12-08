@@ -30,6 +30,7 @@ interface StorefrontContextValue {
   cartCount: number;
   wishlistIds: number[];
   unreadCount: number;
+  setUnreadCount: (count: number) => void;
   loadingSession: boolean;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
@@ -94,6 +95,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<AuthMeResponse | null>(null);
   const [cart, setCart] = useState<CartPayload | null>(null);
   const [wishlistIds, setWishlistIds] = useState<number[]>([]);
+  const [unreadCount, setUnreadCountState] = useState<number>(0);
   const [loadingSession, setLoadingSession] = useState<boolean>(true);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
@@ -123,6 +125,10 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }
   }, [applyCartPayload]);
 
+  const setUnreadCount = useCallback((count: number) => {
+    setUnreadCountState(Math.max(0, Number.isFinite(count) ? count : 0));
+  }, []);
+
   const refreshSession = useCallback(async () => {
     try {
       const res = await apiFetch<ApiResponse<AuthMeResponse>>(
@@ -134,8 +140,10 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       );
       setAuth(res.data);
       setWishlistIds(res.data.wishlistProductIds || []);
+      setUnreadCountState(res.data.unreadNotificationCount ?? 0);
     } catch {
       setAuth(null);
+      setUnreadCountState(0);
     } finally {
       setLoadingSession(false);
     }
@@ -159,6 +167,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         if (meRes.status === "fulfilled") {
           setAuth(meRes.value.data);
           setWishlistIds(meRes.value.data.wishlistProductIds || []);
+          setUnreadCountState(meRes.value.data.unreadNotificationCount ?? 0);
         }
         if (cartRes.status === "fulfilled") {
           applyCartPayload(cartRes.value);
@@ -369,6 +378,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       clearCsrfCache();
       setAuth(me);
       setWishlistIds(me.wishlistProductIds || []);
+      setUnreadCountState(me.unreadNotificationCount ?? 0);
       setLoadingSession(false);
       await refreshCart();
     },
@@ -393,13 +403,13 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         captchaRequired: false,
       });
       setWishlistIds([]);
+      setUnreadCountState(0);
       await refreshCart();
       toast.success("Đã đăng xuất khỏi tài khoản SIMMEN.");
     }
   }, [refreshCart]);
 
   const cartCount = cart?.totalItems ?? auth?.cartItemCount ?? 0;
-  const unreadCount = auth?.unreadNotificationCount ?? 0;
 
   return (
     <StorefrontContext.Provider
@@ -409,6 +419,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         cartCount,
         wishlistIds,
         unreadCount,
+        setUnreadCount,
         loadingSession,
         searchOpen,
         setSearchOpen,

@@ -128,6 +128,22 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
+    public List<ProductReview> getUserReviews(Integer userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        return reviewRepository.findByUser_UserIdOrderByCreatedAtDescReviewIdDesc(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> findCompletedOrderProducts(Integer userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        return orderDetailRepository.findCompletedOrderProductsByUserId(userId);
+    }
+
+    @Transactional(readOnly = true)
     public Map<Integer, Long> getRatingBreakdown(Integer productId) {
         Map<Integer, Long> breakdown = new LinkedHashMap<>();
         for (int star = 5; star >= 1; star--) {

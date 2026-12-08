@@ -126,7 +126,7 @@
   - Trang Loyalty hiển thị điểm hiện tại, hạng thành viên (`Standard / Silver / Gold / VIP`), lịch sử tích/tiêu điểm và đổi điểm lấy voucher.
   - *Nghiệm thu*: Frontend build + E2E chỉnh sửa profile/địa chỉ/đổi điểm; reset DB sau test.
 
-- [ ] **F4-3 [P1] — Trung Tâm Thông Báo (`/account/notifications`) & Verified Reviews**
+- [x] **F4-3 [P1] — Trung Tâm Thông Báo (`/account/notifications`) & Verified Reviews** *(Done: `GET /api/v1/account/reviews`, `NotificationBell` header dropdown + sync `unreadCount`, `/account/notifications` 2-tab Thông báo & Đánh giá của tôi, `VerifiedReviewDialog` trên đơn hoàn tất; `mvnw test` **136/136 PASS**, `lint+tsc+build` **0 error**, E2E `:8081/:3001` Desktop/Mobile Light/Dark PASS)*
   - Bell dropdown trên Header hiển thị số thông báo chưa đọc, xem nhanh & chuyển trang `/account/notifications`.
   - Đánh dấu đọc từng thông báo hoặc đọc tất cả (`/api/notifications/read-all`), quản lý đánh giá sau khi đơn hàng hoàn tất.
   - *Nghiệm thu*: Frontend build + E2E notification bell & mark-read.

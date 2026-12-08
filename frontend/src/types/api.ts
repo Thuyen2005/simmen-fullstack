@@ -409,3 +409,27 @@ export interface NotificationsResponse {
   page: PageResponse<NotificationDto>;
   unreadCount: number;
 }
+
+export interface MyReviewDto {
+  reviewId: number;
+  productId: number | null;
+  productName: string;
+  productImage: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  verifiedBuyer: boolean;
+}
+
+export interface PendingReviewProductDto {
+  productId: number;
+  productName: string;
+  productImage: string;
+  lastOrderId: number | null;
+  lastOrderDate: string | null;
+}
+
+export interface AccountReviewsResponse {
+  reviews: MyReviewDto[];
+  pendingProducts: PendingReviewProductDto[];
+}

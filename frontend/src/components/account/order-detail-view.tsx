@@ -8,11 +8,13 @@ import {
   CheckCircle2,
   CreditCard,
   Loader2,
+  MessageSquarePlus,
   Printer,
   RotateCcw,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { VerifiedReviewDialog } from "@/components/account/verified-review-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -52,6 +54,11 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reordering, setReordering] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState<{
+    productId: number;
+    productName: string;
+    productImage?: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!auth?.authenticated) return;
@@ -382,9 +389,30 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
                   </p>
                 </div>
               </div>
-              <span className="sm-price shrink-0 text-sm font-semibold">
-                {formatVnd(item.subTotal)}
-              </span>
+              <div className="flex shrink-0 items-center gap-2.5">
+                {order.status === 2 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-no-print="true"
+                    onClick={() =>
+                      setReviewTarget({
+                        productId: item.productId,
+                        productName: item.productName,
+                        productImage: item.image,
+                      })
+                    }
+                    className="h-8 rounded-full px-3 text-xs"
+                  >
+                    <MessageSquarePlus className="size-3.5 text-[var(--sm-gold)]" />
+                    Đánh giá
+                  </Button>
+                ) : null}
+                <span className="sm-price text-sm font-semibold">
+                  {formatVnd(item.subTotal)}
+                </span>
+              </div>
             </div>
           ))}
         </div>
@@ -460,6 +488,14 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <VerifiedReviewDialog
+        open={Boolean(reviewTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setReviewTarget(null);
+        }}
+        product={reviewTarget}
+      />
     </div>
   );
 }

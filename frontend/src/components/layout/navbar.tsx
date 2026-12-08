@@ -6,8 +6,10 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  Bell,
   ChevronDown,
   Heart,
+  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -19,6 +21,7 @@ import {
   TicketPercent,
   User,
 } from "lucide-react";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import {
   Sheet,
   SheetContent,
@@ -48,8 +51,15 @@ export function Navbar() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
-  const { auth, cartCount, wishlistIds, logout, setSearchOpen, setCartDrawerOpen } =
-    useStorefront();
+  const {
+    auth,
+    cartCount,
+    wishlistIds,
+    unreadCount,
+    logout,
+    setSearchOpen,
+    setCartDrawerOpen,
+  } = useStorefront();
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -228,6 +238,8 @@ export function Navbar() {
             )}
           </button>
 
+          {isAuthenticated ? <NotificationBell /> : null}
+
           <Link
             href="/wishlist"
             aria-label="Danh sách yêu thích"
@@ -315,6 +327,33 @@ export function Navbar() {
                       <Package className="size-3.5 text-[var(--sm-gold)]" />
                       Đơn hàng của tôi
                     </Link>
+                    <Link
+                      href="/account/notifications"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Bell className="size-3.5 text-[var(--sm-gold)]" />
+                        Thông báo &amp; Đánh giá
+                      </span>
+                      {unreadCount > 0 ? (
+                        <span className="sm-tabular rounded-full bg-[var(--sm-gold)] px-1.5 py-0.5 text-[10px] font-bold text-[#0b0d11]">
+                          {unreadCount}
+                        </span>
+                      ) : null}
+                    </Link>
+                    {auth.user.roleName === "ADMIN" ? (
+                      <Link
+                        href="/admin"
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[var(--sm-gold)] transition-colors hover:bg-[var(--sm-gold-soft)]"
+                      >
+                        <LayoutDashboard className="size-3.5" />
+                        Admin Studio
+                      </Link>
+                    ) : null}
                     <Link
                       href="/wishlist"
                       role="menuitem"
