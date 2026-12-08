@@ -12,7 +12,7 @@
   - Tạo `scripts/dev-preview.ps1` (khởi chạy/restart làn preview `:8080` + `:3000` cho người dùng xem) và `scripts/e2e-servers.ps1` (bật/dừng sạch làn E2E `:8081` + `:3001` cho AI).
   - *Nghiệm thu*: `git status` sạch nested gitlink; `frontend` lint/tsc/build pass; `backend .\mvnw.cmd test` 100% PASS.
 
-- [ ] **F1-2 [P0] — Backend REST API v1 Core, CORS, CSRF & Auth JSON**
+- [x] **F1-2 [P0] — Backend REST API v1 Core, CORS, CSRF & Auth JSON** *(Done: `vn.simmen.api.v1.common` `ApiResponse`/`PageResponse`/`V1ApiExceptionHandler` ProblemDetail, CORS + `SecurityConfig` + `RateLimitFilter`, `V1AuthController` 7 endpoints; `mvnw test` 122/122 PASS + E2E proxy `:8081/:3001` PASS)*
   - Tạo chuẩn response dùng chung: `ApiResponse<T>`, `PageResponse<T>`, chuẩn hóa `ApiExceptionHandler` theo RFC 7807 `ProblemDetail` (mapping rõ 400/401/403/404/409/429/500).
   - Mở khóa & chuẩn hóa Auth REST API dưới `/api/v1/auth/**`: `GET /csrf`, `POST /login` (hỗ trợ JSON + tích hợp `LoginAttemptTracker` & captcha check), `POST /register`, `POST /logout`, `GET /me`, `POST /forgot-password`, `POST /reset-password`.
   - Cấu hình CORS có kiểm soát theo env (`ALLOWED_ORIGINS`, `allowCredentials=true`) cho Next.js dev/prod, không phá các route Thymeleaf & API cũ.

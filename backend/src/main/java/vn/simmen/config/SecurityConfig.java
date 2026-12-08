@@ -3,6 +3,7 @@ package vn.simmen.config;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,6 +13,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,12 +26,17 @@ import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -73,6 +82,9 @@ public class SecurityConfig {
     @Value("${simmen.storage.s3.public-base-url:}")
     private String s3PublicBaseUrl;
 
+    @Value("${simmen.cors.allowed-origins:http://localhost:3000,http://localhost:3001}")
+    private String corsAllowedOrigins;
+
     public SecurityConfig(CustomAuthenticationSuccessHandler successHandler,
                           CustomAuthenticationFailureHandler failureHandler) {
         this.successHandler = successHandler;
@@ -82,6 +94,42 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new SmartBCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+        return authConfig.getAuthenticationManager();
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        List<String> origins = Arrays.stream(corsAllowedOrigins.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(origins);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of(
+                "Content-Type",
+                "X-XSRF-TOKEN",
+                "X-CSRF-TOKEN",
+                "X-Requested-With",
+                "Accept"));
+        config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        source.registerCorsConfiguration("/captcha/**", config);
+        source.registerCorsConfiguration("/images_simmen/**", config);
+        source.registerCorsConfiguration("/uploads/**", config);
+        return source;
     }
 
     @Bean
@@ -136,10 +184,19 @@ public class SecurityConfig {
         };
 
         http
+            .cors(Customizer.withDefaults())
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new LoginCaptchaFilter(loginAttemptTracker, clientIpResolver), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/product-detail/**").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/api/v1/auth/csrf", "/api/v1/auth/me",
+                        "/api/v1/home", "/api/v1/categories",
+                        "/api/v1/products", "/api/v1/products/**").permitAll()
+                .requestMatchers(HttpMethod.POST,
+                        "/api/v1/auth/login", "/api/v1/auth/register",
+                        "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
+                        "/api/v1/auth/reset-password").permitAll()
                 .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
                         "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",
                         "/api/payments/vnpay-ipn", "/api/payments/vnpay-return",
@@ -147,7 +204,7 @@ public class SecurityConfig {
                         "/login", "/register", "/forgot-password", "/reset-password",
                         "/captcha/**", "/error",
                         "/actuator/health", "/robots.txt", "/sitemap.xml", "/favicon.ico").permitAll()
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .headers(headers -> headers

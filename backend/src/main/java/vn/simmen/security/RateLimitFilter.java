@@ -107,7 +107,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
             response.setStatus(429);
             response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            if ("API".equals(bucketType)) {
+            if (path.startsWith("/api/v1/")) {
+                response.setContentType("application/problem+json;charset=UTF-8");
+                response.getWriter().write(
+                        "{\"type\":\"urn:simmen:problem:too_many_requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Quá nhiều yêu cầu, vui lòng thử lại sau "
+                                + retryAfterSeconds + " giây.\",\"error\":\"TOO_MANY_REQUESTS\"}");
+            } else if ("API".equals(bucketType)) {
                 response.setContentType("application/json;charset=UTF-8");
                 response.getWriter().write("{\"status\":429,\"message\":\"Quá nhiều yêu cầu, vui lòng thử lại sau.\"}");
             } else {
@@ -158,6 +163,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 || "/register".equals(path)
                 || "/forgot-password".equals(path)
                 || "/reset-password".equals(path)
+                || "/api/v1/auth/login".equals(path)
+                || "/api/v1/auth/register".equals(path)
+                || "/api/v1/auth/forgot-password".equals(path)
+                || "/api/v1/auth/reset-password".equals(path)
                 || "/checkout".equals(path)
                 || "/profile/password".equals(path)
                 || "/profile/info".equals(path)
