@@ -205,5 +205,6 @@ export interface CartPayload {
 
 export interface WishlistToggleDto {
   inWishlist: boolean;
+  totalCount?: number;
   message: string;
 }

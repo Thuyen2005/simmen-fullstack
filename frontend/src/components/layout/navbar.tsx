@@ -50,6 +50,9 @@ export function Navbar() {
   };
 
   const isDark = mounted && resolvedTheme === "dark";
+  const showWishlistCount = mounted && wishlistIds.length > 0;
+  const showCartCount = mounted && cartCount > 0;
+  const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
 
   return (
     <header
@@ -201,7 +204,7 @@ export function Navbar() {
             className="relative hidden size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)] sm:inline-flex"
           >
             <Heart className="size-[18px]" strokeWidth={1.6} />
-            {wishlistIds.length > 0 ? (
+            {showWishlistCount ? (
               <span className="sm-tabular absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--sm-gold)] px-1 text-[10px] font-semibold text-[#0b0d11]">
                 {wishlistIds.length}
               </span>
@@ -216,7 +219,7 @@ export function Navbar() {
             className="relative inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)]"
           >
             <ShoppingBag className="size-[18px]" strokeWidth={1.6} />
-            {cartCount > 0 ? (
+            {showCartCount ? (
               <span
                 data-testid="navbar-cart-count"
                 className="sm-tabular absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--sm-obsidian)] px-1 text-[10px] font-semibold text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
@@ -227,15 +230,15 @@ export function Navbar() {
           </button>
 
           <Link
-            href={auth?.authenticated ? "/account" : "/login"}
+            href={isAuthenticated ? "/account" : "/login"}
             aria-label={
-              auth?.authenticated ? "Tài khoản của tôi" : "Đăng nhập"
+              isAuthenticated ? "Tài khoản của tôi" : "Đăng nhập"
             }
             className="hidden h-9 items-center gap-2 rounded-full border border-[var(--sm-border)] px-3 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)] sm:inline-flex"
           >
             <User className="size-4" strokeWidth={1.6} />
             <span className="max-w-24 truncate">
-              {auth?.authenticated && auth.user
+              {isAuthenticated && auth?.user
                 ? auth.user.fullName
                 : "Đăng nhập"}
             </span>

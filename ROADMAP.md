@@ -69,7 +69,7 @@
   - Trang `/cart` đầy đủ với tóm tắt đơn, ước tính phí ship, gợi ý mua thêm đạt Freeship và nút đi tiếp `/checkout`.
   - *Nghiệm thu*: E2E thêm/tăng/giảm/xóa giỏ hàng giữ đúng phiên cookie trên cả Desktop & Mobile.
 
-- [ ] **F2-5 [P1] — Kho Voucher (`/vouchers`) & Wishlist (`/wishlist`)**
+- [x] **F2-5 [P1] — Kho Voucher (`/vouchers`) & Wishlist (`/wishlist`)** *(Done: `V1VoucherWishlistController` `/api/v1/vouchers`, `/api/v1/wishlist/**`, `V1VoucherWishlistApiTest`, trang `/vouchers` sao chép 1 click, `/wishlist` đồng bộ `StorefrontProvider`, fix `useMounted` hydration guard trên `Navbar`/`MobileBottomNav`; Backend `132/132 PASS`, Frontend `lint+tsc+build` 0 err/0 warn, E2E `:8081/:3001` Desktop/Mobile Light/Dark 0 console/hydration error PASS)*
   - Bổ sung REST endpoint `/api/v1/vouchers` (danh sách voucher đang hiệu lực) và `/api/v1/wishlist` (danh sách sản phẩm đã lưu + toggle).
   - Trang `/vouchers`: thẻ voucher editorial với hạn dùng, điều kiện đơn tối thiểu, nút sao chép mã 1 click.
   - Trang `/wishlist`: lưới sản phẩm đã thích, bỏ thích hoặc Quick Add nhanh vào giỏ hàng.

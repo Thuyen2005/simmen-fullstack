@@ -335,16 +335,17 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       );
 
       try {
-        const res = await apiFetch<WishlistToggleDto>(
-          `/api/wishlist/toggle/${productId}`,
+        const res = await apiFetch<ApiResponse<WishlistToggleDto>>(
+          `/api/v1/wishlist/toggle/${productId}`,
           { method: "POST" }
         );
+        const toggleData = res.data;
         setWishlistIds((prev) =>
-          res.inWishlist
+          toggleData.inWishlist
             ? Array.from(new Set([...prev, productId]))
             : prev.filter((id) => id !== productId)
         );
-        toast.success(res.message);
+        toast.success(toggleData.message || res.message);
       } catch (err) {
         setWishlistIds((prev) =>
           wasInWishlist

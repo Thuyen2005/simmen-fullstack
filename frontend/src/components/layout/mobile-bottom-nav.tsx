@@ -4,11 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, Search, ShoppingBag, User } from "lucide-react";
 import { useStorefront } from "@/components/providers/storefront-provider";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const mounted = useMounted();
   const { auth, cartCount, setSearchOpen } = useStorefront();
+  const showCartCount = mounted && cartCount > 0;
+  const isAuthenticated = mounted && Boolean(auth?.authenticated);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -63,7 +67,7 @@ export function MobileBottomNav() {
       >
         <div className="relative">
           <ShoppingBag className="size-4" strokeWidth={1.7} />
-          {cartCount > 0 ? (
+          {showCartCount ? (
             <span className="sm-tabular absolute -top-1.5 -right-2.5 flex min-w-4 items-center justify-center rounded-full bg-[var(--sm-gold)] px-1 text-[9px] font-bold text-[#0b0d11]">
               {cartCount}
             </span>
@@ -73,7 +77,7 @@ export function MobileBottomNav() {
       </Link>
 
       <Link
-        href={auth?.authenticated ? "/account" : "/login"}
+        href={isAuthenticated ? "/account" : "/login"}
         className={cn(
           "flex flex-col items-center justify-center gap-1 text-[11px] font-medium",
           isActive("/account") || isActive("/login")
@@ -82,7 +86,7 @@ export function MobileBottomNav() {
         )}
       >
         <User className="size-4" strokeWidth={1.7} />
-        <span>{auth?.authenticated ? "Hồ sơ" : "Tài khoản"}</span>
+        <span>{isAuthenticated ? "Hồ sơ" : "Tài khoản"}</span>
       </Link>
     </nav>
   );
