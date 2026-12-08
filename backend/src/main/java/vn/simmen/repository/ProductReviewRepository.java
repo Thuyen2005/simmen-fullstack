@@ -16,6 +16,10 @@ public interface ProductReviewRepository extends JpaRepository<ProductReview, In
     @EntityGraph(attributePaths = { "user" })
     Page<ProductReview> findByProduct_ProductIdOrderByCreatedAtDescReviewIdDesc(Integer productId, Pageable pageable);
 
+    @EntityGraph(attributePaths = { "user" })
+    Page<ProductReview> findByProduct_ProductIdAndRatingOrderByCreatedAtDescReviewIdDesc(
+            Integer productId, Integer rating, Pageable pageable);
+
     @Query("SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0), COUNT(r) FROM ProductReview r WHERE r.product.productId = :productId")
     List<Object[]> findReviewStatsByProductId(@Param("productId") Integer productId);
 

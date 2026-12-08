@@ -55,7 +55,7 @@
   - Tích hợp `QuickViewDialog` gọi `/api/products/{id}/quick-view` cho phép chọn size/màu và thêm ngay vào giỏ.
   - *Nghiệm thu*: Frontend build + E2E lọc/phân trang/Quick View Desktop & Mobile, Light & Dark.
 
-- [ ] **F2-3 [P0] — Trang Chi Tiết Sản Phẩm & Smart Size Recommender (`/products/[id]`)**
+- [x] **F2-3 [P0] — Trang Chi Tiết Sản Phẩm & Smart Size Recommender (`/products/[id]`)** *(Done: `GET /api/v1/products/{id}` lọc sao + Verified Buyer batched query, `POST /api/v1/products/{id}/reviews`, `/products/[id]` Gallery/Lightbox, Variant Selector, Smart Size Recommender, Tabs + Review form, Sticky Buy Bar; Backend `130/130 PASS`, Frontend `lint+tsc+build` 0 err/0 warn, E2E `:8081/:3001` Desktop/Mobile Light/Dark PASS)*
   - Gallery ảnh nhiều góc nhìn, zoom mượt theo chuột + Lightbox phóng to toàn màn hình.
   - Variant Selector trực quan (color swatches + size pills có `layoutId` + tồn kho live từng biến thể + cập nhật giá hiệu lực).
   - **Size Guide Modal + Smart Size Recommender**: nhập chiều cao (cm) & cân nặng (kg) → gợi ý size `M / L / XL / XXL` chuẩn vóc dáng nam Việt.

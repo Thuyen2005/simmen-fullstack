@@ -1,21 +1,59 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { ProductDetailClient } from "@/components/product-detail/product-detail-client";
 import { BrandLoader } from "@/components/shared/brand-loader";
-import { RouteShell } from "@/components/shared/section-shell";
+import { EmptyState } from "@/components/shared/empty-state";
+import { serverApiGet } from "@/lib/server-api";
+import type { ProductDetailResponse } from "@/types/api";
 
-async function ProductDetailShell({
+export const metadata: Metadata = {
+  title: "Chi tiết Sản phẩm",
+  description:
+    "Khám phá chi tiết chất liệu, bảng chọn size thông minh, tồn kho thực từng biến thể màu và đánh giá khách hàng SIMMEN.",
+};
+
+async function ProductDetailLoader({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return (
-    <RouteShell
-      eyebrow={`Sản phẩm #${id}`}
-      title={`Chi tiết Thiết kế #${id}`}
-      description="Trang chi tiết sản phẩm với thư viện ảnh phóng to, chọn biến thể màu & size theo tồn kho thực, gợi ý size thông minh và đánh giá khách hàng."
-      milestoneRef="F2-3 [P0]"
-    />
+  const numericId = /^\d+$/.test(id) ? Number.parseInt(id, 10) : 0;
+
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <EmptyState
+          title="Không tìm thấy thiết kế này"
+          description="Mã sản phẩm không hợp lệ hoặc sản phẩm đã ngừng kinh doanh."
+          actionLabel="Quay lại bộ sưu tập"
+          actionHref="/products"
+        />
+      </div>
+    );
+  }
+
+  const res = await serverApiGet<ProductDetailResponse>(
+    `/api/v1/products/${numericId}?reviewPage=1&reviewSize=6`
   );
+
+  if (!res.data) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <EmptyState
+          title="Không tìm thấy thiết kế này"
+          description={
+            res.error ||
+            "Thiết kế bạn tìm kiếm hiện không còn kinh doanh hoặc tạm thời không khả dụng."
+          }
+          actionLabel="Khám phá bộ sưu tập"
+          actionHref="/products"
+        />
+      </div>
+    );
+  }
+
+  return <ProductDetailClient product={res.data} />;
 }
 
 export default function ProductDetailPage({
@@ -24,8 +62,8 @@ export default function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<BrandLoader />}>
-      <ProductDetailShell params={params} />
+    <Suspense fallback={<BrandLoader label="Đang tải chi tiết thiết kế..." />}>
+      <ProductDetailLoader params={params} />
     </Suspense>
   );
 }

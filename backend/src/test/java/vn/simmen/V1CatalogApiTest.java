@@ -1,18 +1,26 @@
 package vn.simmen;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,19 +28,32 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import vn.simmen.entity.User;
+import vn.simmen.repository.ProductReviewRepository;
+import vn.simmen.repository.UserRepository;
 import vn.simmen.security.RateLimitFilter;
+import vn.simmen.security.SimmenUserDetails;
 
 @SpringBootTest
 class V1CatalogApiTest {
+
+    private static final Pattern REVIEW_ID_PATTERN = Pattern.compile("\"reviewId\"\\s*:\\s*(\\d+)");
 
     @Autowired
     private WebApplicationContext context;
 
     @Autowired
     private RateLimitFilter rateLimitFilter;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ProductReviewRepository productReviewRepository;
 
     private MockMvc mockMvc;
 
@@ -142,5 +163,68 @@ class V1CatalogApiTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("INVALID_PARAMETER"));
+    }
+
+    @Test
+    void productReviewsShouldSupportStarFilterVerifiedBuyerAndAuthenticatedCreation() throws Exception {
+        // 1. Star filter on GET /api/v1/products/1?rating=5
+        mockMvc.perform(get("/api/v1/products/1")
+                        .param("rating", "5")
+                        .param("reviewPage", "1")
+                        .param("reviewSize", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.reviews.items[*].rating", everyItem(is(5))))
+                .andExpect(jsonPath("$.data.reviews.items[*].verifiedBuyer").isArray())
+                .andExpect(jsonPath("$.data.ratingStats.starCounts", hasKey("5")));
+
+        // 2. Unauthenticated review submission -> 401 JSON
+        mockMvc.perform(post("/api/v1/products/1/reviews")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rating\":5,\"comment\":\"Chất vải rất thoáng\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+
+        User user = userRepository.findByUsername("thuyen")
+                .orElseThrow(() -> new IllegalStateException("Seed user 'thuyen' missing"));
+        SimmenUserDetails principal = new SimmenUserDetails(user);
+
+        // 3. Invalid validation -> 400 ProblemDetail with fieldErrors
+        mockMvc.perform(post("/api/v1/products/1/reviews")
+                        .with(user(principal))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rating\":6,\"comment\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors.rating").isNotEmpty())
+                .andExpect(jsonPath("$.fieldErrors.comment").isNotEmpty());
+
+        // 4. Valid authenticated review submission -> 201 Created, then clean up DB
+        Integer createdReviewId = null;
+        try {
+            MvcResult created = mockMvc.perform(post("/api/v1/products/1/reviews")
+                            .with(user(principal))
+                            .with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"rating\":5,\"comment\":\"Đường may sắc nét, phom vừa vặn chuẩn nam Việt.\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.reviewId").isNumber())
+                    .andExpect(jsonPath("$.data.rating").value(5))
+                    .andExpect(jsonPath("$.data.verifiedBuyer").isBoolean())
+                    .andReturn();
+
+            Matcher m = REVIEW_ID_PATTERN.matcher(created.getResponse().getContentAsString());
+            if (m.find()) {
+                createdReviewId = Integer.valueOf(m.group(1));
+            }
+        } finally {
+            if (createdReviewId != null && createdReviewId > 0) {
+                productReviewRepository.deleteById(createdReviewId);
+            }
+        }
     }
 }

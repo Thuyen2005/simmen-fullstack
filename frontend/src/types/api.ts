@@ -114,6 +114,7 @@ export interface ProductReviewDto {
   rating: number;
   comment: string;
   createdAt: string;
+  verifiedBuyer: boolean;
 }
 
 export interface RatingStatsDto {

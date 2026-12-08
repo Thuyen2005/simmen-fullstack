@@ -6,21 +6,28 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import vn.simmen.api.v1.common.ApiResourceNotFoundException;
 import vn.simmen.api.v1.common.ApiResponse;
 import vn.simmen.api.v1.common.PageResponse;
 import vn.simmen.api.v1.dto.CategoryDto;
+import vn.simmen.api.v1.dto.CreateReviewRequest;
 import vn.simmen.api.v1.dto.HomeCatalogResponse;
 import vn.simmen.api.v1.dto.ProductCatalogResponse;
 import vn.simmen.api.v1.dto.ProductDetailResponse;
@@ -31,6 +38,8 @@ import vn.simmen.api.v1.dto.ProductVariantDto;
 import vn.simmen.api.v1.dto.PublicVoucherDto;
 import vn.simmen.api.v1.dto.RatingStatsDto;
 import vn.simmen.entity.Product;
+import vn.simmen.entity.ProductReview;
+import vn.simmen.security.SimmenUserDetails;
 import vn.simmen.service.CategoryService;
 import vn.simmen.service.OrderService;
 import vn.simmen.service.ProductService;
@@ -139,12 +148,14 @@ public class V1CatalogController {
     @GetMapping("/products/{id}")
     public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(
             @PathVariable("id") Integer id,
+            @RequestParam(name = "rating", required = false) String ratingParam,
             @RequestParam(name = "reviewPage", required = false, defaultValue = "1") String reviewPageParam,
             @RequestParam(name = "reviewSize", required = false) String reviewSizeParam) {
 
         Product product = productService.getActiveProductById(id)
                 .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy sản phẩm với mã #" + id + "."));
 
+        Integer ratingFilter = parseRatingFilter(ratingParam);
         int parsedReviewPage = PaginationUtils.parsePage(reviewPageParam);
         int parsedReviewSize = parseClampedSize(reviewSizeParam, DEFAULT_REVIEW_SIZE, MAX_REVIEW_SIZE);
 
@@ -164,25 +175,36 @@ public class V1CatalogController {
                     true));
         }
 
-        ReviewService.PagedReviewSummary reviewSummary = reviewService.getProductReviews(
-                product.getProductId(), parsedReviewPage, parsedReviewSize);
+        ReviewService.FilteredReviewSummary reviewSummary = reviewService.getProductReviewsByRating(
+                product.getProductId(), ratingFilter, parsedReviewPage, parsedReviewSize);
         Map<Integer, Long> starCounts = reviewService.getRatingBreakdown(product.getProductId());
         RatingStatsDto ratingStats = new RatingStatsDto(
                 reviewSummary.averageRating(),
                 reviewSummary.totalReviews(),
                 starCounts);
 
-        List<ProductReviewDto> reviewItems = reviewSummary.reviews().stream()
-                .map(ProductReviewDto::from)
+        List<Integer> reviewerUserIds = reviewSummary.reviews().stream()
+                .map(r -> r.getUser() != null ? r.getUser().getUserId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
                 .toList();
-        int totalReviewPages = reviewSummary.totalReviews() == 0 ? 0 : reviewSummary.totalPages();
+        Set<Integer> verifiedBuyerIds = reviewService.findVerifiedBuyerUserIds(
+                product.getProductId(), reviewerUserIds);
+
+        List<ProductReviewDto> reviewItems = reviewSummary.reviews().stream()
+                .map(r -> {
+                    Integer uid = r.getUser() != null ? r.getUser().getUserId() : null;
+                    boolean verified = uid != null && verifiedBuyerIds.contains(uid);
+                    return ProductReviewDto.from(r, verified);
+                })
+                .toList();
         PageResponse<ProductReviewDto> pagedReviews = new PageResponse<>(
                 reviewItems,
                 reviewSummary.currentPage(),
                 parsedReviewSize,
-                reviewSummary.totalReviews(),
-                totalReviewPages,
-                reviewSummary.totalReviews() > 0 && reviewSummary.currentPage() < reviewSummary.totalPages(),
+                reviewSummary.filteredTotal(),
+                reviewSummary.totalPages(),
+                reviewSummary.filteredTotal() > 0 && reviewSummary.currentPage() < reviewSummary.totalPages(),
                 reviewSummary.currentPage() > 1);
 
         Integer catId = product.getCategory() != null ? product.getCategory().getCategoryId() : null;
@@ -213,6 +235,30 @@ public class V1CatalogController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofSeconds(30)).cachePublic())
                 .body(ApiResponse.ok(payload));
+    }
+
+    @PostMapping("/products/{id}/reviews")
+    public ResponseEntity<ApiResponse<ProductReviewDto>> createProductReview(
+            @PathVariable("id") Integer id,
+            @Valid @RequestBody CreateReviewRequest request,
+            @AuthenticationPrincipal SimmenUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        productService.getActiveProductById(id)
+                .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy sản phẩm với mã #" + id + "."));
+
+        ProductReview saved = reviewService.submitReview(
+                id, principal.getUserId(), request.rating(), request.comment());
+        String authorName = principal.getFullName() != null && !principal.getFullName().isBlank()
+                ? principal.getFullName()
+                : principal.getUsername();
+        boolean verified = reviewService.isVerifiedBuyer(id, principal.getUserId());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(
+                        "Cảm ơn bạn đã gửi đánh giá sản phẩm.",
+                        ProductReviewDto.fromSubmitted(saved, authorName, verified)));
     }
 
     private List<ProductSummaryDto> buildFeaturedList(List<ProductSummaryDto> bestSelling,
@@ -266,5 +312,13 @@ public class V1CatalogController {
             return defaultSize;
         }
         return Math.max(1, Math.min(parsed, maxSize));
+    }
+
+    private Integer parseRatingFilter(String raw) {
+        Integer parsed = PaginationUtils.parsePositiveInt(raw);
+        if (parsed == null || parsed < 1 || parsed > 5) {
+            return null;
+        }
+        return parsed;
     }
 }

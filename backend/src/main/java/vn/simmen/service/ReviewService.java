@@ -1,10 +1,12 @@
 package vn.simmen.service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.simmen.entity.Product;
 import vn.simmen.entity.ProductReview;
 import vn.simmen.entity.User;
+import vn.simmen.repository.OrderDetailRepository;
 import vn.simmen.repository.ProductRepository;
 import vn.simmen.repository.ProductReviewRepository;
 import vn.simmen.repository.UserRepository;
@@ -24,13 +27,16 @@ public class ReviewService {
     private final ProductReviewRepository reviewRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final OrderDetailRepository orderDetailRepository;
 
     public ReviewService(ProductReviewRepository reviewRepository,
                          ProductRepository productRepository,
-                         UserRepository userRepository) {
+                         UserRepository userRepository,
+                         OrderDetailRepository orderDetailRepository) {
         this.reviewRepository = reviewRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.orderDetailRepository = orderDetailRepository;
     }
 
     public record PagedReviewSummary(
@@ -41,10 +47,32 @@ public class ReviewService {
             int totalPages) {
     }
 
+    public record FilteredReviewSummary(
+            List<ProductReview> reviews,
+            double averageRating,
+            int totalReviews,
+            long filteredTotal,
+            int currentPage,
+            int totalPages) {
+    }
+
     @Transactional(readOnly = true)
     public PagedReviewSummary getProductReviews(Integer productId, int page, int size) {
+        FilteredReviewSummary filtered = getProductReviewsByRating(productId, null, page, size);
+        int totalPages = Math.max(1, filtered.totalPages());
+        return new PagedReviewSummary(
+                filtered.reviews(),
+                filtered.averageRating(),
+                filtered.totalReviews(),
+                filtered.currentPage(),
+                totalPages);
+    }
+
+    @Transactional(readOnly = true)
+    public FilteredReviewSummary getProductReviewsByRating(
+            Integer productId, Integer ratingFilter, int page, int size) {
         if (productId == null) {
-            return new PagedReviewSummary(List.of(), 0.0, 0, 1, 1);
+            return new FilteredReviewSummary(List.of(), 0.0, 0, 0L, 1, 0);
         }
         double average = 0.0;
         long totalCount = 0L;
@@ -59,20 +87,44 @@ public class ReviewService {
             }
         }
         if (totalCount <= 0L) {
-            return new PagedReviewSummary(List.of(), 0.0, 0, 1, 1);
+            return new FilteredReviewSummary(List.of(), 0.0, 0, 0L, 1, 0);
         }
         int safeSize = Math.max(1, Math.min(size, 30));
+        Integer validStar = (ratingFilter != null && ratingFilter >= 1 && ratingFilter <= 5) ? ratingFilter : null;
         Page<ProductReview> reviewPage = PaginationUtils.fetchClampedPage(
                 page, safeSize, null,
-                pageable -> reviewRepository.findByProduct_ProductIdOrderByCreatedAtDescReviewIdDesc(productId, pageable));
-        int totalPages = Math.max(1, reviewPage.getTotalPages());
+                pageable -> validStar != null
+                        ? reviewRepository.findByProduct_ProductIdAndRatingOrderByCreatedAtDescReviewIdDesc(
+                                productId, validStar, pageable)
+                        : reviewRepository.findByProduct_ProductIdOrderByCreatedAtDescReviewIdDesc(
+                                productId, pageable));
+        long filteredTotal = reviewPage.getTotalElements();
+        int totalPages = filteredTotal == 0L ? 0 : reviewPage.getTotalPages();
         int currentPage = reviewPage.getNumber() + 1;
-        return new PagedReviewSummary(
+        return new FilteredReviewSummary(
                 reviewPage.getContent(),
                 average,
                 (int) Math.min(Integer.MAX_VALUE, totalCount),
+                filteredTotal,
                 currentPage,
                 totalPages);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Integer> findVerifiedBuyerUserIds(Integer productId, Collection<Integer> userIds) {
+        if (productId == null || userIds == null || userIds.isEmpty()) {
+            return Set.of();
+        }
+        List<Integer> verified = orderDetailRepository.findVerifiedBuyerUserIds(productId, userIds);
+        return verified != null ? Set.copyOf(verified) : Set.of();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isVerifiedBuyer(Integer productId, Integer userId) {
+        if (productId == null || userId == null) {
+            return false;
+        }
+        return !findVerifiedBuyerUserIds(productId, List.of(userId)).isEmpty();
     }
 
     @Transactional(readOnly = true)

@@ -9,9 +9,14 @@ public record ProductReviewDto(
         String authorName,
         int rating,
         String comment,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        boolean verifiedBuyer) {
 
     public static ProductReviewDto from(ProductReview review) {
+        return from(review, false);
+    }
+
+    public static ProductReviewDto from(ProductReview review, boolean verifiedBuyer) {
         String author = "Khách hàng";
         if (review.getUser() != null) {
             String fullName = review.getUser().getFullName();
@@ -26,6 +31,18 @@ public record ProductReviewDto(
                 author,
                 review.getRating() != null ? review.getRating() : 5,
                 review.getComment(),
-                review.getCreatedAt());
+                review.getCreatedAt(),
+                verifiedBuyer);
+    }
+
+    public static ProductReviewDto fromSubmitted(ProductReview review, String authorName, boolean verifiedBuyer) {
+        String safeAuthor = (authorName != null && !authorName.isBlank()) ? authorName.trim() : "Khách hàng";
+        return new ProductReviewDto(
+                review.getReviewId(),
+                safeAuthor,
+                review.getRating() != null ? review.getRating() : 5,
+                review.getComment(),
+                review.getCreatedAt(),
+                verifiedBuyer);
     }
 }
