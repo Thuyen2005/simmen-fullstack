@@ -1,12 +1,11 @@
-import { RouteShell } from "@/components/shared/section-shell";
+import type { Metadata } from "next";
+import { AccountOverviewView } from "@/components/account/account-overview-view";
+
+export const metadata: Metadata = {
+  title: "Tài khoản của tôi",
+  description: "Tổng quan tài khoản thành viên, đơn hàng và ưu đãi SIMMEN.",
+};
 
 export default function AccountPage() {
-  return (
-    <RouteShell
-      eyebrow="SIMMEN Member Hub"
-      title="Trung tâm Tài khoản & Hạng thành viên"
-      description="Quản lý hồ sơ cá nhân, sổ địa chỉ giao hàng, lịch sử đơn hàng, thông báo và điểm thưởng Loyalty."
-      milestoneRef="F4-1 / F4-2 [P0]"
-    />
-  );
+  return <AccountOverviewView />;
 }

@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Package,
   Search,
   ShoppingBag,
   Sparkles,
@@ -296,6 +297,24 @@ export function Navbar() {
                     </div>
                   </div>
                   <div className="py-1.5">
+                    <Link
+                      href="/account"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <User className="size-3.5 text-[var(--sm-gold)]" />
+                      Trung tâm tài khoản
+                    </Link>
+                    <Link
+                      href="/account/orders"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <Package className="size-3.5 text-[var(--sm-gold)]" />
+                      Đơn hàng của tôi
+                    </Link>
                     <Link
                       href="/wishlist"
                       role="menuitem"

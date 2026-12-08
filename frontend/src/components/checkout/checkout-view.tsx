@@ -485,8 +485,14 @@ export function CheckoutView() {
 
           <div data-no-print="true" className="flex flex-wrap gap-3 pt-2">
             <Link
-              href={`/track-order?orderId=${completedOrder.orderId}`}
+              href={`/account/orders/${completedOrder.orderId}`}
               className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--sm-obsidian)] px-5 text-sm font-medium text-[#faf9f6] transition-opacity hover:opacity-90 dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+            >
+              Xem chi tiết đơn hàng
+            </Link>
+            <Link
+              href={`/track-order?orderId=${completedOrder.orderId}`}
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
             >
               Theo dõi đơn hàng #{completedOrder.orderId}
             </Link>

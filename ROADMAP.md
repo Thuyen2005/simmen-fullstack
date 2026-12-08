@@ -113,7 +113,7 @@
 
 ## Round 4 — Customer Account Hub, Loyalty & Order Tracking
 
-- [ ] **F4-1 [P0] — Account Shell, Quản Lý Đơn Hàng, In Hóa Đơn & Tra Cứu Đơn (`/account/orders`, `/track-order`)**
+- [x] **F4-1 [P0] — Account Shell, Quản Lý Đơn Hàng, In Hóa Đơn & Tra Cứu Đơn (`/account/orders`, `/track-order`)** (`next typegen + lint + tsc + build` PASS 28 routes, E2E Reorder/Cancel/Timeline/Track-Order masking PII **0 console error**, đã reset DB sạch)
   - Layout tài khoản riêng (Sidebar Desktop + Tab ngang Mobile) cho các trang `/account/**`.
   - Trang danh sách đơn hàng lọc theo trạng thái (`Chờ xác nhận`, `Đang giao`, `Hoàn tất`, `Đã hủy`), phân trang.
   - Trang chi tiết đơn `/account/orders/[id]` với **Order Status Timeline** trực quan, nút hủy đơn (Confirm Dialog), nút **Mua lại (Reorder)** và nút **In hóa đơn (`@media print` sạch)**.

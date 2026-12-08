@@ -381,8 +381,14 @@ export function PaymentView({ orderId }: { orderId: number }) {
 
           <div data-no-print="true" className="flex flex-wrap gap-3 pt-2">
             <Link
-              href={`/track-order?orderId=${paymentInfo.orderId}`}
+              href={`/account/orders/${paymentInfo.orderId}`}
               className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--sm-obsidian)] px-5 text-sm font-medium text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+            >
+              Xem chi tiết đơn hàng
+            </Link>
+            <Link
+              href={`/track-order?orderId=${paymentInfo.orderId}`}
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
             >
               Tra cứu hành trình đơn
             </Link>
