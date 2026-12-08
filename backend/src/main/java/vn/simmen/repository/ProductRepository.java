@@ -36,6 +36,16 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     boolean existsByImage(String image);
 
+    @Query("""
+            SELECT p.category.categoryId, p.image
+            FROM Product p
+            WHERE p.active = true
+              AND p.productId IN (
+                  SELECT MIN(p2.productId) FROM Product p2 WHERE p2.active = true GROUP BY p2.category.categoryId
+              )
+            """)
+    List<Object[]> findCoverImagesByCategory();
+
     @Query(value = """
             SELECT TOP (:limit) p.productId
             FROM Products p

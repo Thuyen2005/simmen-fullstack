@@ -18,7 +18,7 @@
   - Cấu hình CORS có kiểm soát theo env (`ALLOWED_ORIGINS`, `allowCredentials=true`) cho Next.js dev/prod, không phá các route Thymeleaf & API cũ.
   - *Nghiệm thu*: Giữ nguyên 119 test cũ PASS + bổ sung integration test cho `/api/v1/auth/**` & `ProblemDetail`.
 
-- [ ] **F1-3 [P0] — Backend Catalog & Product REST API v1**
+- [x] **F1-3 [P0] — Backend Catalog & Product REST API v1** *(Done: `V1CatalogController` `/api/v1/home`, `/categories`, `/products`, `/products/{id}`, 10 DTOs, query cover image & rating breakdown chống N+1; `mvnw test` 125/125 PASS + E2E `:8081/:3001` PASS)*
   - Tạo `CatalogApiController` (`/api/v1/home`, `/api/v1/categories`, `/api/v1/products`, `/api/v1/products/{id}`):
     - `/api/v1/home`: hero/featured/new-arrivals/bestsellers + categories kèm số lượng sản phẩm.
     - `/api/v1/products`: lọc theo `categoryId`, `q`, `minPrice`, `maxPrice`, `size`, `sort`, phân trang `page/size` trả về `PageResponse<ProductSummaryDto>`.

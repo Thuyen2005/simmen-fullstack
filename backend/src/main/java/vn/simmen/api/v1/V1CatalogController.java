@@ -1,0 +1,270 @@
+package vn.simmen.api.v1;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import vn.simmen.api.v1.common.ApiResourceNotFoundException;
+import vn.simmen.api.v1.common.ApiResponse;
+import vn.simmen.api.v1.common.PageResponse;
+import vn.simmen.api.v1.dto.CategoryDto;
+import vn.simmen.api.v1.dto.HomeCatalogResponse;
+import vn.simmen.api.v1.dto.ProductCatalogResponse;
+import vn.simmen.api.v1.dto.ProductDetailResponse;
+import vn.simmen.api.v1.dto.ProductImageDto;
+import vn.simmen.api.v1.dto.ProductReviewDto;
+import vn.simmen.api.v1.dto.ProductSummaryDto;
+import vn.simmen.api.v1.dto.ProductVariantDto;
+import vn.simmen.api.v1.dto.PublicVoucherDto;
+import vn.simmen.api.v1.dto.RatingStatsDto;
+import vn.simmen.entity.Product;
+import vn.simmen.service.CategoryService;
+import vn.simmen.service.OrderService;
+import vn.simmen.service.ProductService;
+import vn.simmen.service.ReviewService;
+import vn.simmen.service.VoucherService;
+import vn.simmen.util.PaginationUtils;
+import vn.simmen.util.WebAssetUtils;
+
+@RestController
+@RequestMapping("/api/v1")
+public class V1CatalogController {
+
+    private static final int DEFAULT_PAGE_SIZE = 12;
+    private static final int MAX_PAGE_SIZE = 48;
+    private static final int DEFAULT_REVIEW_SIZE = 6;
+    private static final int MAX_REVIEW_SIZE = 30;
+
+    private final ProductService productService;
+    private final CategoryService categoryService;
+    private final ReviewService reviewService;
+    private final VoucherService voucherService;
+
+    public V1CatalogController(ProductService productService,
+                               CategoryService categoryService,
+                               ReviewService reviewService,
+                               VoucherService voucherService) {
+        this.productService = productService;
+        this.categoryService = categoryService;
+        this.reviewService = reviewService;
+        this.voucherService = voucherService;
+    }
+
+    @GetMapping("/home")
+    public ResponseEntity<ApiResponse<HomeCatalogResponse>> getHomeCatalog() {
+        List<ProductSummaryDto> newest = productService.getNewestProducts().stream()
+                .map(ProductSummaryDto::from)
+                .toList();
+        List<ProductSummaryDto> bestSelling = productService.getBestSellingProducts(8).stream()
+                .map(ProductSummaryDto::from)
+                .toList();
+        List<ProductSummaryDto> featured = buildFeaturedList(bestSelling, newest);
+        List<CategoryDto> categories = buildCategoryDtos();
+        List<PublicVoucherDto> activeVouchers = voucherService.getPublicVouchers().stream()
+                .map(PublicVoucherDto::from)
+                .toList();
+
+        HomeCatalogResponse payload = new HomeCatalogResponse(
+                featured,
+                newest,
+                bestSelling,
+                categories,
+                activeVouchers,
+                OrderService.FREE_SHIPPING_THRESHOLD);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic())
+                .body(ApiResponse.ok(payload));
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<ApiResponse<List<CategoryDto>>> getCategories() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(120)).cachePublic())
+                .body(ApiResponse.ok(buildCategoryDtos()));
+    }
+
+    @GetMapping("/products")
+    public ResponseEntity<ApiResponse<ProductCatalogResponse>> searchProducts(
+            @RequestParam(name = "categoryId", required = false) String categoryIdParam,
+            @RequestParam(name = "cid", required = false) String cidParam,
+            @RequestParam(name = "q", required = false) String qParam,
+            @RequestParam(name = "keyword", required = false) String keywordParam,
+            @RequestParam(name = "minPrice", required = false) String minPriceParam,
+            @RequestParam(name = "maxPrice", required = false) String maxPriceParam,
+            @RequestParam(name = "size", required = false) String sizeParam,
+            @RequestParam(name = "sort", required = false, defaultValue = "newest") String sort,
+            @RequestParam(name = "page", required = false, defaultValue = "1") String pageParam,
+            @RequestParam(name = "pageSize", required = false) String pageSizeParam) {
+
+        Integer selectedCid = PaginationUtils.parsePositiveInt(
+                categoryIdParam != null && !categoryIdParam.isBlank() ? categoryIdParam : cidParam);
+        String rawQuery = (qParam != null && !qParam.isBlank()) ? qParam : keywordParam;
+        String cleanKeyword = PaginationUtils.clampKeyword(rawQuery, 100);
+
+        Long minPrice = PaginationUtils.parseNonNegativeLong(minPriceParam);
+        Long maxPrice = PaginationUtils.parseNonNegativeLong(maxPriceParam);
+        if (minPrice != null && maxPrice != null && maxPrice < minPrice) {
+            maxPrice = null;
+        }
+        String selectedSize = parseSize(sizeParam);
+        String safeSort = ("price_asc".equals(sort) || "price_desc".equals(sort)) ? sort : "newest";
+        int requestedPage = PaginationUtils.parsePage(pageParam);
+        int requestedSize = parseClampedSize(pageSizeParam, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+
+        Page<Product> productPage = productService.searchProducts(
+                selectedCid, cleanKeyword, minPrice, maxPrice, selectedSize, safeSort, requestedPage, requestedSize);
+
+        PageResponse<ProductSummaryDto> pagedProducts = PageResponse.from(productPage, ProductSummaryDto::from);
+        ProductCatalogResponse payload = new ProductCatalogResponse(pagedProducts, productService.getAvailableSizes());
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(30)).cachePublic())
+                .body(ApiResponse.ok(payload));
+    }
+
+    @GetMapping("/products/{id}")
+    public ResponseEntity<ApiResponse<ProductDetailResponse>> getProductDetail(
+            @PathVariable("id") Integer id,
+            @RequestParam(name = "reviewPage", required = false, defaultValue = "1") String reviewPageParam,
+            @RequestParam(name = "reviewSize", required = false) String reviewSizeParam) {
+
+        Product product = productService.getActiveProductById(id)
+                .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy sản phẩm với mã #" + id + "."));
+
+        int parsedReviewPage = PaginationUtils.parsePage(reviewPageParam);
+        int parsedReviewSize = parseClampedSize(reviewSizeParam, DEFAULT_REVIEW_SIZE, MAX_REVIEW_SIZE);
+
+        List<ProductVariantDto> variants = productService.getActiveVariants(product.getProductId()).stream()
+                .map(v -> ProductVariantDto.from(v, product))
+                .toList();
+
+        List<ProductImageDto> galleryImages = productService.getGalleryImages(product.getProductId()).stream()
+                .map(img -> ProductImageDto.from(img, product.getProductName()))
+                .toList();
+        if (galleryImages.isEmpty()) {
+            galleryImages = List.of(new ProductImageDto(
+                    null,
+                    WebAssetUtils.resolveAssetSrc(product.getImage()),
+                    product.getProductName(),
+                    0,
+                    true));
+        }
+
+        ReviewService.PagedReviewSummary reviewSummary = reviewService.getProductReviews(
+                product.getProductId(), parsedReviewPage, parsedReviewSize);
+        Map<Integer, Long> starCounts = reviewService.getRatingBreakdown(product.getProductId());
+        RatingStatsDto ratingStats = new RatingStatsDto(
+                reviewSummary.averageRating(),
+                reviewSummary.totalReviews(),
+                starCounts);
+
+        List<ProductReviewDto> reviewItems = reviewSummary.reviews().stream()
+                .map(ProductReviewDto::from)
+                .toList();
+        int totalReviewPages = reviewSummary.totalReviews() == 0 ? 0 : reviewSummary.totalPages();
+        PageResponse<ProductReviewDto> pagedReviews = new PageResponse<>(
+                reviewItems,
+                reviewSummary.currentPage(),
+                parsedReviewSize,
+                reviewSummary.totalReviews(),
+                totalReviewPages,
+                reviewSummary.totalReviews() > 0 && reviewSummary.currentPage() < reviewSummary.totalPages(),
+                reviewSummary.currentPage() > 1);
+
+        Integer catId = product.getCategory() != null ? product.getCategory().getCategoryId() : null;
+        List<ProductSummaryDto> relatedProducts = productService.getRelatedProducts(catId, product.getProductId())
+                .stream()
+                .map(ProductSummaryDto::from)
+                .toList();
+
+        int stockVal = product.getStock() != null ? product.getStock() : 0;
+        ProductDetailResponse payload = new ProductDetailResponse(
+                product.getProductId(),
+                product.getProductName(),
+                product.getPrice(),
+                stockVal,
+                product.getSizes(),
+                WebAssetUtils.resolveAssetSrc(product.getImage()),
+                product.getDescription(),
+                catId,
+                product.getCategory() != null ? product.getCategory().getCategoryName() : "",
+                stockVal > 0 && Boolean.TRUE.equals(product.getActive()),
+                product.getCreatedAt(),
+                variants,
+                galleryImages,
+                ratingStats,
+                pagedReviews,
+                relatedProducts);
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(30)).cachePublic())
+                .body(ApiResponse.ok(payload));
+    }
+
+    private List<ProductSummaryDto> buildFeaturedList(List<ProductSummaryDto> bestSelling,
+                                                      List<ProductSummaryDto> newest) {
+        List<ProductSummaryDto> featured = new ArrayList<>();
+        Set<Integer> seen = new LinkedHashSet<>();
+        for (ProductSummaryDto item : bestSelling) {
+            if (seen.add(item.productId())) {
+                featured.add(item);
+            }
+            if (featured.size() == 4) {
+                return List.copyOf(featured);
+            }
+        }
+        for (ProductSummaryDto item : newest) {
+            if (seen.add(item.productId())) {
+                featured.add(item);
+            }
+            if (featured.size() == 4) {
+                break;
+            }
+        }
+        return List.copyOf(featured);
+    }
+
+    private List<CategoryDto> buildCategoryDtos() {
+        Map<Integer, Long> counts = categoryService.getProductCountsByCategory();
+        Map<Integer, String> covers = productService.getCategoryCoverImages();
+        String fallbackCover = WebAssetUtils.resolveAssetSrc(null);
+        return categoryService.getAllCategories().stream()
+                .map(c -> new CategoryDto(
+                        c.getCategoryId(),
+                        c.getCategoryName(),
+                        c.getDescription(),
+                        counts.getOrDefault(c.getCategoryId(), 0L),
+                        covers.getOrDefault(c.getCategoryId(), fallbackCover)))
+                .toList();
+    }
+
+    private String parseSize(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String upper = raw.trim().toUpperCase(Locale.ROOT);
+        return upper.matches("^[A-Z0-9-]{1,10}$") ? upper : null;
+    }
+
+    private int parseClampedSize(String raw, int defaultSize, int maxSize) {
+        Integer parsed = PaginationUtils.parsePositiveInt(raw);
+        if (parsed == null) {
+            return defaultSize;
+        }
+        return Math.max(1, Math.min(parsed, maxSize));
+    }
+}

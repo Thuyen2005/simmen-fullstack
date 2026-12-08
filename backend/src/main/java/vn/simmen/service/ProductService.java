@@ -3,6 +3,7 @@ package vn.simmen.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import vn.simmen.repository.ProductImageRepository;
 import vn.simmen.repository.ProductRepository;
 import vn.simmen.repository.ProductVariantRepository;
 import vn.simmen.util.PaginationUtils;
+import vn.simmen.util.WebAssetUtils;
 
 @Service
 @Transactional(readOnly = true)
@@ -62,6 +64,17 @@ public class ProductService {
     @Cacheable(value = CacheConfig.CACHE_HOME_CATALOG, key = "'newest'")
     public List<Product> getNewestProducts() {
         return productRepository.findTop8ByActiveTrueOrderByCreatedAtDescProductIdDesc();
+    }
+
+    @Cacheable(value = CacheConfig.CACHE_HOME_CATALOG, key = "'categoryCovers'")
+    public Map<Integer, String> getCategoryCoverImages() {
+        Map<Integer, String> covers = new LinkedHashMap<>();
+        for (Object[] row : productRepository.findCoverImagesByCategory()) {
+            if (row != null && row.length >= 2 && row[0] instanceof Integer catId && row[1] instanceof String img) {
+                covers.put(catId, WebAssetUtils.resolveAssetSrc(img));
+            }
+        }
+        return Map.copyOf(covers);
     }
 
     @Cacheable(value = CacheConfig.CACHE_HOME_CATALOG, key = "'bestSelling:' + #limit")

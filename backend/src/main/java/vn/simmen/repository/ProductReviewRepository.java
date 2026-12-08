@@ -18,4 +18,7 @@ public interface ProductReviewRepository extends JpaRepository<ProductReview, In
 
     @Query("SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0), COUNT(r) FROM ProductReview r WHERE r.product.productId = :productId")
     List<Object[]> findReviewStatsByProductId(@Param("productId") Integer productId);
+
+    @Query("SELECT r.rating, COUNT(r) FROM ProductReview r WHERE r.product.productId = :productId GROUP BY r.rating")
+    List<Object[]> countRatingsByProductId(@Param("productId") Integer productId);
 }

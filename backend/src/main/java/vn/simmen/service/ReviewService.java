@@ -1,7 +1,10 @@
 package vn.simmen.service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -70,6 +73,29 @@ public class ReviewService {
                 (int) Math.min(Integer.MAX_VALUE, totalCount),
                 currentPage,
                 totalPages);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Integer, Long> getRatingBreakdown(Integer productId) {
+        Map<Integer, Long> breakdown = new LinkedHashMap<>();
+        for (int star = 5; star >= 1; star--) {
+            breakdown.put(star, 0L);
+        }
+        if (productId == null) {
+            return Collections.unmodifiableMap(breakdown);
+        }
+        List<Object[]> rows = reviewRepository.countRatingsByProductId(productId);
+        if (rows != null) {
+            for (Object[] row : rows) {
+                if (row != null && row.length >= 2 && row[0] instanceof Number starNum && row[1] instanceof Number cntNum) {
+                    int star = starNum.intValue();
+                    if (breakdown.containsKey(star)) {
+                        breakdown.put(star, cntNum.longValue());
+                    }
+                }
+            }
+        }
+        return Collections.unmodifiableMap(breakdown);
     }
 
     @Transactional
