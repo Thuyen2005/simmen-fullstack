@@ -17,6 +17,9 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Intege
     @Query("SELECT DISTINCT d.order.user.userId FROM OrderDetail d WHERE d.product.productId = :productId AND d.order.status = 2 AND d.order.user.userId IN :userIds")
     List<Integer> findVerifiedBuyerUserIds(@Param("productId") Integer productId, @Param("userIds") Collection<Integer> userIds);
 
+    @Query("SELECT DISTINCT d.order.user.userId, d.product.productId FROM OrderDetail d WHERE d.order.status = 2 AND d.product.productId IN :productIds AND d.order.user.userId IN :userIds")
+    List<Object[]> findVerifiedBuyerPairs(@Param("productIds") Collection<Integer> productIds, @Param("userIds") Collection<Integer> userIds);
+
     @Query("""
             SELECT d.product.productId, d.product.productName, d.product.image,
                    MAX(d.order.orderId), MAX(d.order.orderDate)

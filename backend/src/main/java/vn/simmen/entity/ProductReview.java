@@ -35,6 +35,9 @@ public class ProductReview {
     @Column(name = "comment", nullable = false, length = 500)
     private String comment;
 
+    @Column(name = "isHidden", nullable = false)
+    private Boolean hidden = Boolean.FALSE;
+
     @Column(name = "createdAt", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -87,5 +90,13 @@ public class ProductReview {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getHidden() {
+        return hidden;
+    }
+
+    public void setHidden(Boolean hidden) {
+        this.hidden = hidden != null ? hidden : Boolean.FALSE;
     }
 }

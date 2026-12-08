@@ -1,7 +1,9 @@
 package vn.simmen.service;
 
 import java.sql.Date;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,10 @@ import vn.simmen.repository.UserRepository;
 public class StatsService {
 
     public static final int LOW_STOCK_THRESHOLD = 10;
+    private static final DateTimeFormatter LABEL_DAY_FMT = DateTimeFormatter.ofPattern("dd/MM");
+
+    public record RevenuePoint(String label, long completedOrders, long revenue) {
+    }
 
     private final JdbcTemplate jdbcTemplate;
     private final OrderRepository orderRepository;
@@ -117,5 +123,55 @@ public class StatsService {
                 dailyRevenues,
                 topProducts,
                 lowStockProducts);
+    }
+
+    public List<RevenuePoint> getRevenueSeriesByRange(String range) {
+        String normalized = normalizeRange(range);
+        if ("12m".equals(normalized)) {
+            return jdbcTemplate.query(
+                    """
+                    SELECT YEAR(revenueDate) AS yr,
+                           MONTH(revenueDate) AS mo,
+                           COALESCE(SUM(completedOrders), 0) AS ordersCount,
+                           COALESCE(SUM(dailyRevenue), 0) AS totalRev
+                    FROM dbo.View_DailyRevenue
+                    WHERE revenueDate >= DATEADD(MONTH, -12, CAST(GETDATE() AS DATE))
+                    GROUP BY YEAR(revenueDate), MONTH(revenueDate)
+                    ORDER BY yr ASC, mo ASC
+                    """,
+                    (rs, rowNum) -> new RevenuePoint(
+                            String.format(Locale.ROOT, "%02d/%04d", rs.getInt("mo"), rs.getInt("yr")),
+                            rs.getLong("ordersCount"),
+                            rs.getLong("totalRev")));
+        }
+
+        int daysBack = "7d".equals(normalized) ? -7 : -30;
+        return jdbcTemplate.query(
+                """
+                SELECT revenueDate, completedOrders, dailyRevenue
+                FROM dbo.View_DailyRevenue
+                WHERE revenueDate >= DATEADD(DAY, ?, CAST(GETDATE() AS DATE))
+                ORDER BY revenueDate ASC
+                """,
+                (rs, rowNum) -> {
+                    Date d = rs.getDate("revenueDate");
+                    String label = d != null ? d.toLocalDate().format(LABEL_DAY_FMT) : "";
+                    return new RevenuePoint(
+                            label,
+                            rs.getLong("completedOrders"),
+                            rs.getLong("dailyRevenue"));
+                },
+                daysBack);
+    }
+
+    public static String normalizeRange(String range) {
+        if (range == null) {
+            return "30d";
+        }
+        return switch (range.trim().toLowerCase(Locale.ROOT)) {
+            case "7d" -> "7d";
+            case "12m" -> "12m";
+            default -> "30d";
+        };
     }
 }

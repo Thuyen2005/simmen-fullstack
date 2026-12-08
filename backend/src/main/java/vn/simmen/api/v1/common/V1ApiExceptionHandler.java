@@ -23,9 +23,11 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import vn.simmen.service.FileStorageService.InvalidUploadException;
 import vn.simmen.service.OrderService.EmptyCartException;
 import vn.simmen.service.OrderService.OrderBusinessException;
 import vn.simmen.service.OrderService.OrderCannotCancelException;
@@ -162,6 +164,20 @@ public class V1ApiExceptionHandler {
                                                             HttpServletRequest request) {
         return respond(HttpStatus.UNAUTHORIZED, "Unauthorized",
                 "Thông tin đăng nhập không hợp lệ hoặc phiên đã hết hạn.", "UNAUTHORIZED", request);
+    }
+
+    @ExceptionHandler(InvalidUploadException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidUpload(InvalidUploadException ex,
+                                                             HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Invalid Upload",
+                ex.getMessage(), "INVALID_UPLOAD", request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> handleMaxUploadSize(MaxUploadSizeExceededException ex,
+                                                             HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "File Too Large",
+                "Kích thước tệp tải lên vượt quá giới hạn cho phép (tối đa 5MB).", "FILE_TOO_LARGE", request);
     }
 
     @ExceptionHandler(Exception.class)

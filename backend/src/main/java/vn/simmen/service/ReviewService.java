@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.simmen.api.v1.common.ApiResourceNotFoundException;
 import vn.simmen.entity.Product;
 import vn.simmen.entity.ProductReview;
 import vn.simmen.entity.User;
@@ -94,9 +96,9 @@ public class ReviewService {
         Page<ProductReview> reviewPage = PaginationUtils.fetchClampedPage(
                 page, safeSize, null,
                 pageable -> validStar != null
-                        ? reviewRepository.findByProduct_ProductIdAndRatingOrderByCreatedAtDescReviewIdDesc(
+                        ? reviewRepository.findByProduct_ProductIdAndHiddenFalseAndRatingOrderByCreatedAtDescReviewIdDesc(
                                 productId, validStar, pageable)
-                        : reviewRepository.findByProduct_ProductIdOrderByCreatedAtDescReviewIdDesc(
+                        : reviewRepository.findByProduct_ProductIdAndHiddenFalseOrderByCreatedAtDescReviewIdDesc(
                                 productId, pageable));
         long filteredTotal = reviewPage.getTotalElements();
         int totalPages = filteredTotal == 0L ? 0 : reviewPage.getTotalPages();
@@ -188,7 +190,45 @@ public class ReviewService {
         review.setUser(user);
         review.setRating(rating);
         review.setComment(cleanComment);
+        review.setHidden(Boolean.FALSE);
         review.setCreatedAt(LocalDateTime.now());
         return reviewRepository.save(review);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductReview> searchReviewsForAdmin(
+            Boolean hiddenFilter, Integer ratingFilter, String keyword, int page, int size) {
+        String cleanKeyword = PaginationUtils.clampKeyword(keyword, 100);
+        String pattern = PaginationUtils.escapeLikePattern(cleanKeyword);
+        Integer validStar = (ratingFilter != null && ratingFilter >= 1 && ratingFilter <= 5) ? ratingFilter : null;
+        Sort sort = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("reviewId"));
+        return PaginationUtils.fetchClampedPage(
+                page, size, sort,
+                pageable -> reviewRepository.searchAdminReviews(hiddenFilter, validStar, pattern, pageable));
+    }
+
+    @Transactional(readOnly = true)
+    public long countAllReviews() {
+        return reviewRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public long countHiddenReviews() {
+        return reviewRepository.countByHiddenTrue();
+    }
+
+    @Transactional
+    public ProductReview setReviewHidden(Integer reviewId, boolean hidden) {
+        ProductReview review = reviewRepository.findWithDetailsByReviewId(reviewId)
+                .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy đánh giá #" + reviewId + "."));
+        review.setHidden(hidden);
+        return reviewRepository.save(review);
+    }
+
+    @Transactional
+    public void deleteReviewByAdmin(Integer reviewId) {
+        ProductReview review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy đánh giá #" + reviewId + "."));
+        reviewRepository.delete(review);
     }
 }

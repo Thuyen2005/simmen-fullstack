@@ -251,7 +251,7 @@ public class SecurityConfig {
                     response.setCharacterEncoding(StandardCharsets.UTF_8.name());
                     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                     response.getWriter().write(
-                            "{\"status\":401,\"error\":\"UNAUTHORIZED\",\"message\":\"Vui lòng đăng nhập để sử dụng tính năng này.\"}");
+                            "{\"type\":\"urn:simmen:problem:unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Vui lòng đăng nhập để sử dụng tính năng này.\",\"error\":\"UNAUTHORIZED\",\"message\":\"Vui lòng đăng nhập để sử dụng tính năng này.\"}");
                 }, apiMatcher)
                 .defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
@@ -262,7 +262,7 @@ public class SecurityConfig {
                             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.getWriter().write(
-                                    "{\"status\":403,\"error\":\"FORBIDDEN\",\"message\":\"Phiên làm việc hết hạn hoặc thiếu CSRF token.\"}");
+                                    "{\"type\":\"urn:simmen:problem:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Phiên làm việc hết hạn hoặc thiếu CSRF token.\",\"error\":\"FORBIDDEN\",\"message\":\"Phiên làm việc hết hạn hoặc thiếu CSRF token.\"}");
                         } else {
                             request.setAttribute("csrfExpired", Boolean.TRUE);
                             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token");
@@ -272,7 +272,7 @@ public class SecurityConfig {
                         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
                         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                         response.getWriter().write(
-                                "{\"status\":403,\"error\":\"FORBIDDEN\",\"message\":\"Bạn không có quyền thực hiện thao tác này.\"}");
+                                "{\"type\":\"urn:simmen:problem:forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Bạn không có quyền thực hiện thao tác này.\",\"error\":\"FORBIDDEN\",\"message\":\"Bạn không có quyền thực hiện thao tác này.\"}");
                     } else {
                         response.sendRedirect(request.getContextPath() + "/home?error=access_denied");
                     }

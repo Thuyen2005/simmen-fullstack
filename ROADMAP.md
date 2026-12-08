@@ -135,7 +135,7 @@
 
 ## Round 5 — Admin Studio & Business Analytics Thực Chiến
 
-- [ ] **F5-1 [P0] — Backend Admin REST API v1 (`/api/v1/admin/**`)**
+- [x] **F5-1 [P0] — Backend Admin REST API v1 (`/api/v1/admin/**`)** *(Done: Flyway `V14__review_moderation.sql`, `StatsService` range series `7d|30d|12m`, 7 Admin v1 controllers `/dashboard`, `/products`, `/categories`, `/orders` + UTF-8 BOM `export.csv`, `/users`, `/vouchers`, `/reviews`, `V1ApiExceptionHandler` upload ProblemDetail + `SecurityConfig` RFC 7807 JSON; `mvnw test` **140/140 PASS**)*
   - Bảo vệ chặt bằng `ROLE_ADMIN` (trả `401`/`403` JSON chuẩn `ProblemDetail` cho caller không đủ quyền).
   - Endpoints:
     - `GET /dashboard?range=7d|30d|12m` (KPIs, chuỗi doanh thu, phân bổ trạng thái đơn, top sản phẩm, danh sách **Low-stock Alerts** tồn kho thấp) & `GET /orders/export.csv` (UTF-8 BOM + chống CSV formula injection).

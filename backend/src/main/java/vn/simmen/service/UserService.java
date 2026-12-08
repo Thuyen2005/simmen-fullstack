@@ -140,12 +140,17 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public Page<AdminUserView> searchUsersForAdmin(String keyword, int page, int pageSize) {
+        return searchUserEntitiesForAdmin(keyword, page, pageSize).map(AdminUserView::from);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<User> searchUserEntitiesForAdmin(String keyword, int page, int pageSize) {
         String cleanKeyword = PaginationUtils.clampKeyword(keyword, 100);
         String pattern = PaginationUtils.escapeLikePattern(cleanKeyword);
         Sort sort = Sort.by(Sort.Order.asc("userId"));
         return PaginationUtils.fetchClampedPage(
                 page, pageSize, sort,
-                pageable -> userRepository.searchAdminUsers(pattern, pageable)).map(AdminUserView::from);
+                pageable -> userRepository.searchAdminUsers(pattern, pageable));
     }
 
     @Transactional
