@@ -42,7 +42,7 @@
 
 ## Round 2 — Editorial Storefront, High-Conversion Shopping & Brand Trust
 
-- [ ] **F2-1 [P0] — Trang chủ Editorial Luxury (`/`)**
+- [x] **F2-1 [P0] — Trang chủ Editorial Luxury (`/`)** *(Done: `HeroCarousel` 3 slide, `EditorialMarquee`, `CategoryBento` 6 danh mục, `ProductCard` Quick Add Size + `ProductQuickViewDialog`, `VoucherStrip`, `BrandStorySection`, `HomeSkeleton`; `lint+tsc+build` 0 err, E2E 2 lớp `:8081/:3001` Desktop/Mobile Light/Dark 24/24 ảnh OK, 0 console err)*
   - Hero Lookbook Carousel 3 slide với split-line text reveal & subtle parallax (`motion`), CTA rõ ràng, ảnh thật từ `images_simmen`.
   - **Editorial Marquee** giới thiệu chất liệu & cam kết thương hiệu; **Visual Category Bento Grid** dùng ảnh thật từng dòng sản phẩm.
   - Các dải `Featured`, `New Arrivals`, `Bestsellers` dùng `ProductCard` cao cấp theo `DESIGN.md`: tỉ lệ `4/5`, hover zoom/đổi ảnh phụ, thanh **Quick Add Size** (chọn nhanh `M/L/XL/XXL` thêm giỏ ngay trên card) + **Quick View**, nút Wishlist tim có spring pop, tiêu đề `line-clamp-2`.
