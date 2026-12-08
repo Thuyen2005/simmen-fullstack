@@ -143,7 +143,7 @@
     - `/orders` (lọc/tìm kiếm/đổi trạng thái/hoàn kho), `/users` (khóa/mở khóa + invalidate session active), CRUD `/vouchers`, và `/reviews` (duyệt/ẩn đánh giá vi phạm).
   - *Nghiệm thu*: `.\mvnw.cmd test` 100% PASS gồm security test phân quyền USER vs ADMIN.
 
-- [ ] **F5-2 [P0] — Admin Shell & Dashboard (`/admin`)**
+- [x] **F5-2 [P0] — Admin Shell & Dashboard (`/admin`)** *(Done: `StorefrontChrome` + `LenisController` `<Suspense>` tách biệt `/admin`, `AdminShell` sidebar thu gọn + Role Guard 403, `AdminDashboardView` `7d|30d|12m`, KPI `NumberTicker`, Recharts v3 Area + Donut, Low-stock Alerts, Urgent Orders + CSV export; `lint+tsc+build` **0 error**, E2E `:8081/:3001` Desktop/Mobile Light/Dark **0 console error** PASS)*
   - Admin layout tách biệt (Sidebar thu gọn được, Breadcrumb, Role Guard chuyển hướng an toàn nếu không phải `ADMIN`).
   - Bộ lọc khung thời gian (`7 ngày / 30 ngày / 12 tháng`), KPI Cards (`NumberTicker`), biểu đồ Doanh thu & Doughnut trạng thái đơn bằng `Recharts v3`, widget **Cảnh báo tồn kho thấp (Low-stock Alerts)** bấm mở thẳng sản phẩm, bảng đơn hàng cần xử lý gấp, nút Xuất CSV.
   - *Nghiệm thu*: Frontend build + E2E Admin Dashboard Desktop/Mobile, Light/Dark.

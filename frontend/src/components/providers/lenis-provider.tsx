@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
-export function LenisProvider({ children }: { children: ReactNode }) {
+function LenisController() {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
+
   useEffect(() => {
     if (
+      isAdmin ||
       typeof window === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
@@ -29,7 +34,18 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, []);
+  }, [isAdmin]);
 
-  return <>{children}</>;
+  return null;
+}
+
+export function LenisProvider({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <LenisController />
+      </Suspense>
+      {children}
+    </>
+  );
 }
