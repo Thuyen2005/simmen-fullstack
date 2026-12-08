@@ -97,7 +97,7 @@
   - Form đăng nhập/đăng ký chuẩn validation, tự hiện ô **CAPTCHA** (`/captcha/image`) khi server báo vượt ngưỡng đăng nhập sai, luồng quên/đặt lại mật khẩu rõ ràng.
   - *Nghiệm thu*: Frontend build + E2E đăng ký/đăng nhập/đăng xuất + giữ giỏ hàng sau login + reset DB sạch sau test.
 
-- [ ] **F3-3 [P0] — Checkout 3 Bước (`/checkout`)**
+- [x] **F3-3 [P0] — Checkout 3 Bước (`/checkout`)** (`lint + tsc + build` PASS, E2E COD + VietQR + voucher + saved address trên `:8081/:3001`, đã reset DB sạch)
   - Stepper 3 bước trực quan (`Giỏ hàng` → `Thông tin & Thanh toán` → `Hoàn tất`), chọn nhanh từ Sổ địa chỉ đã lưu.
   - Ô áp dụng **Voucher** gọi `/api/vouchers/validate` trực tiếp, tính động phí ship (`< 500.000đ`: `30.000đ`, `>= 500.000đ`: `0đ`), cảnh báo ngay nếu tồn kho vừa thay đổi.
   - Chọn phương thức thanh toán (`COD`, `VietQR`, `VNPay`), chống double-submit, điều hướng sang `/payment/[orderId]` hoặc `/account/orders/[id]`.
