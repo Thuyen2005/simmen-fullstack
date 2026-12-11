@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, CreditCard, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useStorefront } from "@/components/providers/storefront-provider";
-import { apiFetch } from "@/lib/api-client";
+import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, OrderHistoryPageResponse } from "@/types/api";
@@ -42,9 +43,11 @@ export function OrdersListView() {
   const currentPage =
     Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  const queryKey = `${statusKey}:${currentPage}`;
+  const [retryTick, setRetryTick] = useState(0);
+  const queryKey = `${statusKey}:${currentPage}:${retryTick}`;
   const [loadedKey, setLoadedKey] = useState<string>("");
   const [data, setData] = useState<OrderHistoryPageResponse | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!auth?.authenticated) return;
@@ -63,9 +66,15 @@ export function OrdersListView() {
         );
         if (!active) return;
         setData(res.data);
+        setLoadError(null);
         setLoadedKey(queryKey);
-      } catch {
+      } catch (err) {
         if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải lịch sử đơn hàng lúc này."
+        );
         setLoadedKey(queryKey);
       }
     }
@@ -134,6 +143,13 @@ export function OrdersListView() {
             />
           ))}
         </div>
+      ) : loadError ? (
+        <EmptyState
+          title="Không thể tải lịch sử đơn hàng"
+          description={loadError}
+          actionLabel="Thử lại"
+          onRetry={() => setRetryTick((n) => n + 1)}
+        />
       ) : !data || data.page.items.length === 0 ? (
         <div className="rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-10 text-center">
           <Package

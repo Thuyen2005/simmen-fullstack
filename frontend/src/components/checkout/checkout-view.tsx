@@ -107,6 +107,7 @@ export function CheckoutView() {
 
   const prefilledRef = useRef(false);
   const submitLockRef = useRef(false);
+  const voucherLockRef = useRef(false);
 
   const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
   const subtotal = cart?.totalAmount ?? 0;
@@ -178,12 +179,14 @@ export function CheckoutView() {
   const finalTotal = Math.max(0, subtotal - effectiveDiscount + effectiveShipping);
 
   async function applyVoucherCode(codeToTest: string) {
+    if (voucherLockRef.current || voucherLoading) return;
     const clean = codeToTest.trim().toUpperCase();
     if (!clean) {
       setAppliedVoucher(null);
       setVoucherError("Vui lòng nhập mã Voucher.");
       return;
     }
+    voucherLockRef.current = true;
     setVoucherLoading(true);
     setVoucherError(null);
     try {
@@ -207,6 +210,7 @@ export function CheckoutView() {
           : "Không thể kiểm tra mã giảm giá lúc này."
       );
     } finally {
+      voucherLockRef.current = false;
       setVoucherLoading(false);
     }
   }

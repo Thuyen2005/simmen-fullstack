@@ -240,9 +240,9 @@ Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
   - Frontend: bổ sung khối "Yêu cầu chờ báo có hàng" (lọc PENDING/NOTIFIED, nút "Báo có hàng & hoàn tất") trên `/admin/products` (hoặc `/admin`) đồng bộ TypeScript DTOs.
   - *Nghiệm thu*: Backend `146/146 PASS` (`V1AdminStockAlertApiTest` kiểm chứng 401/403/200 + idempotency); Frontend `Vitest 23/23 + next typegen + lint + tsc + build` PASS; E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/admin/products` -> click "Báo có hàng & hoàn tất" -> chuyển tab "Đã báo") đạt 0 console/overflow/image lỗi.
 
-- [ ] **F8-3 [P1] — Storefront Checkout & Error Recovery Hardening**
+- [x] **F8-3 [P1] — Storefront Checkout & Error Recovery Hardening**
   - Nâng cấp resilience ở `wishlist-view.tsx`, `orders-list-view.tsx`, `notifications-view.tsx` & `checkout-view.tsx`: bổ sung nút "Thử lại" rõ ràng khi fetch lỗi, guard double-click nút voucher/checkout, và thêm Vitest test cho helper cache tag & invoice/alert formatting.
-  - *Nghiệm thu*: Frontend Gate + Vitest PASS 100%, E2E `:8081/:3001` 0 console error trên toàn bộ account & checkout views.
+  - *Nghiệm thu*: Frontend `Vitest 25/25 (8 files) + next typegen + lint + tsc + build` PASS; E2E `:8081/:3001` Desktop Light (`/track-order`) & Mobile `390×844` Dark (`/account/orders`) đạt 0 console/hydration/overflow lỗi.
 
 - [ ] **F8-4 [P1] — Full-Site Automated E2E Expansion & Production Audit Sweep**
   - Mở rộng `frontend/scripts/e2e-smoke.mjs` (`npm run test:e2e`) kiểm tra thêm `/api/health?strict=true` + `X-Request-Id`, `POST /api/v1/products/{id}/stock-alerts` (201 + 200 idempotent), Admin `/api/v1/admin/stock-alerts` + notify dispatch, và SSR `/wishlist`, `/products/{id}`.

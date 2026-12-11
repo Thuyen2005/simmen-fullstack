@@ -1,4 +1,9 @@
 import { cacheLife, cacheTag, revalidatePath, revalidateTag } from "next/cache";
+import {
+  buildProductDetailCachePath,
+  CATALOG_TAGS,
+  productCacheTag,
+} from "@/lib/cache-tags";
 import { fetchBackendJson, type ServerFetchResult } from "@/lib/server-api";
 import type {
   CategoryDto,
@@ -8,17 +13,7 @@ import type {
   PublicVoucherDto,
 } from "@/types/api";
 
-export const CATALOG_TAGS = {
-  all: "catalog",
-  home: "catalog-home",
-  categories: "catalog-categories",
-  products: "catalog-products",
-  vouchers: "catalog-vouchers",
-} as const;
-
-export function productCacheTag(productId: number): string {
-  return `catalog-product-${productId}`;
-}
+export { CATALOG_TAGS, productCacheTag };
 
 function applyCatalogCachePolicy(
   hasData: boolean,
@@ -75,7 +70,7 @@ export async function getCachedProductDetail(
 ): Promise<ServerFetchResult<ProductDetailResponse>> {
   "use cache";
   const res = await fetchBackendJson<ProductDetailResponse>(
-    `/api/v1/products/${productId}?reviewPage=1&reviewSize=${reviewSize}`
+    buildProductDetailCachePath(productId, reviewSize)
   );
   applyCatalogCachePolicy(
     Boolean(res.data),
