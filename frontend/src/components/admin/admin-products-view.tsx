@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdminProductDrawer } from "@/components/admin/admin-product-drawer";
+import { AdminStockAlertsPanel } from "@/components/admin/admin-stock-alerts-panel";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
@@ -463,6 +464,8 @@ export function AdminProductsView() {
           </Button>
         </div>
       ) : null}
+
+      {isAdmin ? <AdminStockAlertsPanel /> : null}
 
       <AdminProductDrawer
         open={drawerOpen}

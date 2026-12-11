@@ -206,3 +206,22 @@ export interface AdminReviewDto {
   verifiedBuyer: boolean;
   createdAt: string;
 }
+
+export interface AdminStockAlertDto {
+  alertId: number;
+  productId: number;
+  productName: string;
+  productImage: string;
+  productStock: number;
+  size: string | null;
+  colorName: string | null;
+  email: string;
+  status: "PENDING" | "NOTIFIED" | string;
+  createdAt: string;
+  notifiedAt: string | null;
+}
+
+export interface AdminStockAlertNotifyResponse {
+  productId: number;
+  notifiedCount: number;
+}

@@ -235,10 +235,10 @@ Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
   - Sửa `wishlist-view.tsx`: bổ sung `useMounted()` hydration guard trước `if (loadingSession)` và chuyển `ProductQuickViewDialog` sang `next/dynamic(..., { ssr: false })`.
   - *Nghiệm thu*: Frontend `Vitest 23/23 + next typegen + lint + tsc + build` PASS (39 routes, `/vouchers` & `/products/[id]` chuyển sang `Partial Prerender` dùng `"use cache"`); E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/vouchers`, `/wishlist`, `/products/5`) đạt 0 console/hydration/overflow lỗi.
 
-- [ ] **F8-2 [P1] — Admin Stock Alerts Dashboard & Restock Dispatch Loop**
+- [x] **F8-2 [P1] — Admin Stock Alerts Dashboard & Restock Dispatch Loop**
   - Backend: mở rộng `StockAlertRepository`, `StockAlertService`, `EmailService` (HTML email báo có hàng thoát XSS an toàn), và thêm `V1AdminStockAlertController` (`GET /api/v1/admin/stock-alerts`, `POST /api/v1/admin/stock-alerts/products/{productId}/notify` đánh dấu `NOTIFIED` + gửi email bất đồng bộ khi `MAIL_ENABLED=true`) kèm `V1AdminStockAlertApiTest`.
   - Frontend: bổ sung khối "Yêu cầu chờ báo có hàng" (lọc PENDING/NOTIFIED, nút "Báo có hàng & hoàn tất") trên `/admin/products` (hoặc `/admin`) đồng bộ TypeScript DTOs.
-  - *Nghiệm thu*: Backend `mvnw test` 100% PASS, Frontend Gate PASS, E2E Admin xem & kích hoạt notify PASS.
+  - *Nghiệm thu*: Backend `146/146 PASS` (`V1AdminStockAlertApiTest` kiểm chứng 401/403/200 + idempotency); Frontend `Vitest 23/23 + next typegen + lint + tsc + build` PASS; E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/admin/products` -> click "Báo có hàng & hoàn tất" -> chuyển tab "Đã báo") đạt 0 console/overflow/image lỗi.
 
 - [ ] **F8-3 [P1] — Storefront Checkout & Error Recovery Hardening**
   - Nâng cấp resilience ở `wishlist-view.tsx`, `orders-list-view.tsx`, `notifications-view.tsx` & `checkout-view.tsx`: bổ sung nút "Thử lại" rõ ràng khi fetch lỗi, guard double-click nút voucher/checkout, và thêm Vitest test cho helper cache tag & invoice/alert formatting.

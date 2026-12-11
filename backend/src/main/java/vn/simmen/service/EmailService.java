@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -163,6 +164,48 @@ public class EmailService {
                 "SIMMEN - Yêu cầu đặt lại mật khẩu",
                 null,
                 () -> renderPasswordResetHtml(fullName, username, resetUrl)));
+    }
+
+    public void sendStockAlertNotification(String toEmail,
+                                             Integer productId,
+                                             String productName,
+                                             String size,
+                                             String colorName) {
+        if (toEmail == null || toEmail.isBlank() || productId == null) {
+            return;
+        }
+        String safeProductName = HtmlUtils.htmlEscape(
+                productName != null && !productName.isBlank() ? productName : ("Sản phẩm #" + productId));
+        String variantLabel = buildVariantLabel(size, colorName);
+        String safeVariant = variantLabel.isEmpty() ? "" : " (" + HtmlUtils.htmlEscape(variantLabel) + ")";
+        String productUrl = HtmlUtils.htmlEscape(normalizeBaseUrl() + "/products/" + productId);
+
+        eventPublisher.publishEvent(new TransactionalEmailEvent(
+                toEmail,
+                "SIMMEN - Sản phẩm bạn quan tâm đã có hàng trở lại",
+                null,
+                () -> "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111;\">"
+                        + "<p style=\"letter-spacing:0.2em;font-size:11px;color:#b9975b;text-transform:uppercase;\">SIMMEN MENSWEAR</p>"
+                        + "<h2 style=\"font-weight:600;margin:8px 0;\">Thiết kế bạn chờ đợi đã sẵn sàng</h2>"
+                        + "<p>Mẫu <strong>" + safeProductName + safeVariant + "</strong> vừa được bổ sung tồn kho tại hệ thống SIMMEN.</p>"
+                        + "<p style=\"margin:24px 0;\"><a href=\"" + productUrl
+                        + "\" style=\"background:#111;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:13px;\">Xem thiết kế ngay</a></p>"
+                        + "<p style=\"font-size:12px;color:#666;\">Số lượng có hạn — cảm ơn bạn đã đồng hành cùng SIMMEN.</p>"
+                        + "</div>"));
+    }
+
+    private String buildVariantLabel(String size, String colorName) {
+        StringBuilder sb = new StringBuilder();
+        if (size != null && !size.isBlank()) {
+            sb.append("Size ").append(size.trim());
+        }
+        if (colorName != null && !colorName.isBlank()) {
+            if (!sb.isEmpty()) {
+                sb.append(" • ");
+            }
+            sb.append(colorName.trim());
+        }
+        return sb.toString();
     }
 
     private String normalizeBaseUrl() {
