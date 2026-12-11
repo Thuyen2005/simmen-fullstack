@@ -251,6 +251,36 @@ Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
 
 ---
 
+## Round 9 — Đề Xuất Nâng Cấp Sau Deep-Audit Round 8 (Chờ Duyệt)
+
+Kết quả rà soát 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performance`, `Security`, `Resilience`, `Conversion & Admin DX`, `Production Readiness`) + kiểm tra `D:\SIMMAN\Lỗi giao diện` *(chỉ gồm 18 ảnh chụp ngày 12/8/2026 từ giao diện Thymeleaf `:8080` cũ, không có ảnh lỗi mới; 0 dead link `href="#"`)*:
+- **Điểm mạnh đã đạt**: Hoàn tất Round 7 & Round 8 (`23f2989`), `146/146` Backend tests PASS, `25/25` Frontend Vitest PASS, Next 16 `"use cache"` phủ toàn bộ trang catalog công khai (`/`, `/products`, `/products/[id]`, `/vouchers`, `/cart`), Caddy TLS + `X-Request-Id` observability, CI GitHub Actions & `npm run test:e2e` 6/6 suite PASS.
+- **Khoảng trống thực tế đề xuất nâng cấp ở Round 9**:
+  1. **API Contract (`AGENTS.md` §2)**: Frontend vẫn còn 9 điểm gọi endpoint `/api/**` cũ (`cart`, `cart/add`, `cart/update`, `cart/remove`, `vouchers/validate`, `products/suggest`, `products/{id}/quick-view`, `payments/{orderId}/status`) thay vì chuẩn `/api/v1/**`.
+  2. **Performance & Image Fallback**: 14 vị trí Account & Admin còn dùng thẻ `<img>` thô thay vì `SimmenImage` (chưa hưởng tối ưu AVIF/WebP & fallback ảnh lỗi thống nhất; giữ `<img>` cho CAPTCHA & VietQR).
+  3. **Conversion & Admin DX**: `AdminDashboardDto` & `/admin` chưa hiển thị KPI số lượng yêu cầu chờ báo có hàng (`pendingStockAlertCount`), và khi Admin bấm "Báo có hàng & hoàn tất" chưa gửi thông báo in-app (`NotificationService`) cho thành viên đã đăng nhập.
+  4. **Production Launch Readiness**: Thiếu `manifest.ts` (PWA/brand icons), `opengraph-image.tsx` (ảnh chia sẻ MXH chuẩn Quiet Luxury), `sitemap.ts` mới fetch 1 trang `pageSize=100` thay vì duyệt hết phân trang, và root monorepo chưa có `README.md`.
+
+- [ ] **F9-1 [P0] — Chuyển Đổi 100% Frontend Sang REST `/api/v1/**`**
+  - Backend: bổ sung bộ controller/endpoint chuẩn `/api/v1/cart/**`, `/api/v1/vouchers/validate`, `/api/v1/products/suggest`, `/api/v1/products/{id}/quick-view`, `/api/v1/payments/{orderId}/status` (bọc `ApiResponse<T>` + `ProblemDetail`, giữ nguyên `/api/**` cũ để tương thích ngược) kèm integration test.
+  - Frontend: chuyển `storefront-provider.tsx`, `checkout-view.tsx`, `command-search.tsx`, `quick-view-dialog.tsx`, `payment-view.tsx` và `frontend/scripts/e2e-smoke.mjs` sang `/api/v1/**` đồng bộ TypeScript DTOs.
+  - *Nghiệm thu*: Backend `mvnw test` 100% PASS, Frontend Gate PASS, `npm run test:e2e` PASS 100% không gọi endpoint `/api/**` cũ.
+
+- [ ] **F9-2 [P1] — Chuẩn Hóa 14 Thẻ `<img>` Thô Sang `SimmenImage` & Visual Fallback**
+  - Chuyển toàn bộ ảnh sản phẩm/avatar tại Account (`notifications-view.tsx`, `order-detail-view.tsx`, `verified-review-dialog.tsx`), Tracking (`track-order-view.tsx`) và Admin (`admin-categories-view.tsx`, `admin-dashboard-view.tsx`, `admin-orders-view.tsx`, `admin-product-drawer.tsx`, `admin-products-view.tsx`, `admin-reviews-view.tsx`) sang `SimmenImage` (giữ `<img>` cho CAPTCHA trong `login-form.tsx` và VietQR động trong `checkout-view.tsx`/`payment-view.tsx`).
+  - *Nghiệm thu*: Frontend `Vitest + lint + tsc + build` PASS, E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/account/orders`, `/admin`, `/admin/products`, `/admin/reviews`, `/track-order`) 0 broken image, 0 console/overflow lỗi.
+
+- [ ] **F9-3 [P1] — Admin Operations Intelligence & In-App Restock Notification**
+  - Backend: bổ sung `pendingStockAlertCount` vào `AdminDashboardDto` & `V1AdminDashboardController`; mở rộng `StockAlertService.notifyPendingAlertsForProduct()` tạo thêm thông báo in-app qua `NotificationService` cho các `StockAlert` có `userId != null` kèm test unit/API.
+  - Frontend: hiển thị badge/thẻ KPI "Chờ báo có hàng" trên `/admin` (`admin-dashboard-view.tsx`) liên kết tới `/admin/products` và đồng bộ `AdminDashboardDto` trong `types/admin.ts`.
+  - *Nghiệm thu*: Backend `mvnw test` 100% PASS, Frontend Gate PASS, E2E `/admin` & chuông thông báo thành viên hoạt động trơn tru trên Desktop/Mobile Light/Dark.
+
+- [ ] **F9-4 [P1] — Production Launch Polish (`manifest.ts`, `opengraph-image.tsx`, Paginated `sitemap.ts` & Root `README.md`)**
+  - Bổ sung `frontend/src/app/manifest.ts` (SIMMEN brand theme `#b9975b` / `#0f1014`), `frontend/src/app/opengraph-image.tsx` (OG image editorial chuẩn Quiet Luxury), nâng cấp `frontend/src/app/sitemap.ts` duyệt đầy đủ toàn bộ trang sản phẩm, và viết `README.md` ngắn gọn chuẩn thực tế tại root monorepo.
+  - *Nghiệm thu*: Frontend Gate PASS 100%, kiểm tra trực tiếp `/manifest.webmanifest`, `/opengraph-image`, `/sitemap.xml` trên `:3001` trả HTTP `200` hợp lệ, 0 lỗi console/build.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.
