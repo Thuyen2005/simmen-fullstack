@@ -204,10 +204,10 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
   - Gỡ `unoptimized` mặc định có điều kiện trên `SimmenImage` cho ảnh nội bộ/domain đã whitelist để Next.js tối ưu AVIF/WebP + kích thước responsive, giữ cơ chế fallback an toàn khi lỗi tải ảnh.
   - *Nghiệm thu*: Frontend `Vitest 21/21 + next typegen + lint + tsc + build (39 routes)` PASS; E2E `:8081/:3001` Desktop Light `/` & Mobile `390×844` Dark `/products` 0 console/image/overflow lỗi, `/_next/image` hoạt động, sửa sản phẩm #5 ở `/admin/products?edit=5` cập nhật tức thì trên `/products?q=Oxford`, `/api/internal/revalidate` trả `401` (anon) & `200` (admin).
 
-- [ ] **F7-2 [P1] — CI/CD GitHub Actions & Automated E2E Smoke Suite**
+- [x] **F7-2 [P1] — CI/CD GitHub Actions & Automated E2E Smoke Suite**
   - Tạo `.github/workflows/ci.yml` tự động chạy Backend Maven test/compile, Frontend `npm test + lint + tsc + build`, và kiểm tra `docker compose config` trên mọi push/PR.
   - Chuẩn hóa bộ Playwright smoke suite (`npm run test:e2e` trong `frontend/package.json`) phủ các luồng cốt lõi: guest -> cart -> checkout, merge giỏ khi đăng nhập, tìm kiếm `⌘K`, và Admin CRUD.
-  - *Nghiệm thu*: Workflow YAML hợp lệ & kịch bản E2E chạy PASS 100% trên `:8081/:3001`.
+  - *Nghiệm thu*: `.github/workflows/ci.yml` (`backend-compile`, `frontend-ci`, `docker-validate`) hợp lệ; Frontend `Vitest 21/21 + next typegen + lint + tsc + build` PASS; `E2E_BASE_URL=http://localhost:3001 npm run test:e2e` chạy qua 5 nhóm kịch bản (Health + 8 SSR routes, Catalog/Search, Guest Cart -> Register/Login Merge -> COD Order -> Track -> Cancel, Anonymous 401 guard, Admin CRUD + `/api/internal/revalidate`) PASS 100%.
 
 - [ ] **F7-3 [P1] — Production TLS Reverse Proxy & Structured Observability**
   - Bổ sung `deploy/Caddyfile` tại root và profile `prod-tls` trong `docker-compose.yml` điều phối HTTPS tự động (routing `/api/*`, `/uploads/*`, `/images_simmen/*` về `backend:8080` và traffic web về `frontend:3000`).
