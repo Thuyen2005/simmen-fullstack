@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ProductDetailClient } from "@/components/product-detail/product-detail-client";
 import { BrandLoader } from "@/components/shared/brand-loader";
+import { getCachedProductDetail } from "@/lib/cached-catalog";
 import { resolveAssetUrl } from "@/lib/format";
 import {
   buildBreadcrumbJsonLd,
@@ -11,15 +11,12 @@ import {
   safeJsonLd,
   toAbsoluteUrl,
 } from "@/lib/seo";
-import { serverApiGet } from "@/lib/server-api";
-import type { ProductDetailResponse } from "@/types/api";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  await connection();
   const { id } = await params;
   const numericId = /^\d+$/.test(id) ? Number.parseInt(id, 10) : 0;
 
@@ -30,9 +27,7 @@ export async function generateMetadata({
     };
   }
 
-  const res = await serverApiGet<ProductDetailResponse>(
-    `/api/v1/products/${numericId}?reviewPage=1&reviewSize=1`
-  );
+  const res = await getCachedProductDetail(numericId, 6);
   const product = res.data;
 
   if (!product) {
@@ -81,7 +76,6 @@ async function ProductDetailLoader({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await connection();
   const { id } = await params;
   const numericId = /^\d+$/.test(id) ? Number.parseInt(id, 10) : 0;
 
@@ -89,9 +83,7 @@ async function ProductDetailLoader({
     notFound();
   }
 
-  const res = await serverApiGet<ProductDetailResponse>(
-    `/api/v1/products/${numericId}?reviewPage=1&reviewSize=6`
-  );
+  const res = await getCachedProductDetail(numericId, 6);
 
   if (!res.data) {
     notFound();

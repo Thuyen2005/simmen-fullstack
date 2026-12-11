@@ -221,6 +221,35 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
 
 ---
 
+## Round 8 — Đề Xuất Nâng Cấp Sau Deep-Audit Round 7
+
+Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
+- **Điểm mạnh đã đạt**: `V15__stock_alerts.sql` + API `POST /api/v1/products/{id}/stock-alerts`, `145/145` Backend test PASS, `23/23` Frontend Vitest PASS, Caddy TLS reverse proxy + `X-Request-Id` observability, CI workflow `.github/workflows/ci.yml`, `next/image` AVIF/WebP + `/cart` hydration/prerender sạch.
+- **Khoảng trống thực tế xử lý ở Round 8**:
+  1. `products/[id]/page.tsx` & `vouchers/page.tsx` vẫn dùng `serverApiGet` (`no-store`) thay vì Next 16 `"use cache"` (`cached-catalog.ts`), làm bỏ lỡ deduplicate metadata/page fetch & `revalidateCatalogCache()`.
+  2. `wishlist-view.tsx` còn import tĩnh `ProductQuickViewDialog` và thiếu `useMounted()` hydration guard; `/api/v1/products/*/stock-alerts` đã có bảng `StockAlerts` nhưng Admin chưa có API/UI xem nhu cầu chờ hàng & gửi thông báo khi restock.
+  3. Cần mở rộng `e2e-smoke.mjs` & quét Playwright toàn site (Desktop Light + Mobile Dark) phủ các route mới và luồng Stock Alert end-to-end.
+
+- [x] **F8-1 [P0] — Next 16 `"use cache"` Full Catalog Coverage & Wishlist Hydration Cleanliness**
+  - Mở rộng `cached-catalog.ts` thêm `getCachedPublicVouchers()` (`CATALOG_TAGS.vouchers`) & `getCachedProductDetail(productId, reviewSize)` (`CATALOG_TAGS.products` + tag riêng theo sản phẩm), cập nhật `revalidateCatalogCache()`, chuyển `vouchers/page.tsx` và `products/[id]/page.tsx` sang `"use cache"`.
+  - Sửa `wishlist-view.tsx`: bổ sung `useMounted()` hydration guard trước `if (loadingSession)` và chuyển `ProductQuickViewDialog` sang `next/dynamic(..., { ssr: false })`.
+  - *Nghiệm thu*: Frontend `Vitest 23/23 + next typegen + lint + tsc + build` PASS (39 routes, `/vouchers` & `/products/[id]` chuyển sang `Partial Prerender` dùng `"use cache"`); E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/vouchers`, `/wishlist`, `/products/5`) đạt 0 console/hydration/overflow lỗi.
+
+- [ ] **F8-2 [P1] — Admin Stock Alerts Dashboard & Restock Dispatch Loop**
+  - Backend: mở rộng `StockAlertRepository`, `StockAlertService`, `EmailService` (HTML email báo có hàng thoát XSS an toàn), và thêm `V1AdminStockAlertController` (`GET /api/v1/admin/stock-alerts`, `POST /api/v1/admin/stock-alerts/products/{productId}/notify` đánh dấu `NOTIFIED` + gửi email bất đồng bộ khi `MAIL_ENABLED=true`) kèm `V1AdminStockAlertApiTest`.
+  - Frontend: bổ sung khối "Yêu cầu chờ báo có hàng" (lọc PENDING/NOTIFIED, nút "Báo có hàng & hoàn tất") trên `/admin/products` (hoặc `/admin`) đồng bộ TypeScript DTOs.
+  - *Nghiệm thu*: Backend `mvnw test` 100% PASS, Frontend Gate PASS, E2E Admin xem & kích hoạt notify PASS.
+
+- [ ] **F8-3 [P1] — Storefront Checkout & Error Recovery Hardening**
+  - Nâng cấp resilience ở `wishlist-view.tsx`, `orders-list-view.tsx`, `notifications-view.tsx` & `checkout-view.tsx`: bổ sung nút "Thử lại" rõ ràng khi fetch lỗi, guard double-click nút voucher/checkout, và thêm Vitest test cho helper cache tag & invoice/alert formatting.
+  - *Nghiệm thu*: Frontend Gate + Vitest PASS 100%, E2E `:8081/:3001` 0 console error trên toàn bộ account & checkout views.
+
+- [ ] **F8-4 [P1] — Full-Site Automated E2E Expansion & Production Audit Sweep**
+  - Mở rộng `frontend/scripts/e2e-smoke.mjs` (`npm run test:e2e`) kiểm tra thêm `/api/health?strict=true` + `X-Request-Id`, `POST /api/v1/products/{id}/stock-alerts` (201 + 200 idempotent), Admin `/api/v1/admin/stock-alerts` + notify dispatch, và SSR `/wishlist`, `/products/{id}`.
+  - Chạy trọn bộ `mvnw test`, `npm test + lint + tsc + build`, `npm run test:e2e`, và Playwright Desktop `1440×900` Light / Mobile `390×844` Dark quét sạch 0 console/hydration/image/overflow lỗi.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { VoucherCenterView } from "@/components/vouchers/voucher-center-view";
-import { serverApiGet } from "@/lib/server-api";
-import type { PublicVoucherDto } from "@/types/api";
+import { getCachedPublicVouchers } from "@/lib/cached-catalog";
 
 export const metadata: Metadata = {
   title: "Kho Ưu Đãi & Voucher",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function VoucherCenterContent() {
-  const res = await serverApiGet<PublicVoucherDto[]>("/api/v1/vouchers");
+  const res = await getCachedPublicVouchers();
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
       <header className="mb-10 border-b border-[var(--sm-border)] pb-8">

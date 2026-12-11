@@ -1,19 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Heart, Loader2 } from "lucide-react";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { SheenLink } from "@/components/motion/sheen-button";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductQuickViewDialog } from "@/components/product/quick-view-dialog";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { EmptyState } from "@/components/shared/empty-state";
 import { apiFetch } from "@/lib/api-client";
+import { useMounted } from "@/lib/use-mounted";
 import type { ApiResponse, PageResponse, ProductSummaryDto } from "@/types/api";
 
+const ProductQuickViewDialog = dynamic(
+  () =>
+    import("@/components/product/quick-view-dialog").then(
+      (mod) => mod.ProductQuickViewDialog
+    ),
+  { ssr: false }
+);
+
 export function WishlistView() {
+  const mounted = useMounted();
   const { auth, loadingSession, wishlistIds } = useStorefront();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PageResponse<ProductSummaryDto> | null>(
@@ -63,7 +73,7 @@ export function WishlistView() {
     };
   }, [auth?.authenticated, loadingSession, page]);
 
-  if (loadingSession) {
+  if (!mounted || loadingSession) {
     return <BrandLoader label="Đang kiểm tra tài khoản..." />;
   }
 
