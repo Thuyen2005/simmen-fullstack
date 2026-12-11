@@ -199,10 +199,10 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
   3. Root `docker-compose.yml` chưa kèm profile reverse proxy HTTPS (`Caddyfile` thống nhất `/api/*` -> `backend:8080`, `/*` -> `frontend:3000`).
   4. Thiếu các điểm chạm tăng tỉ lệ quay lại & chuyển đổi thực tế như "Sản phẩm vừa xem", "Nhắc khi có hàng", và đồng bộ hóa đơn in `@media print`.
 
-- [ ] **F7-1 [P0] — On-Demand Cache Revalidation & Next Image Optimization**
+- [x] **F7-1 [P0] — On-Demand Cache Revalidation & Next Image Optimization**
   - Thêm Route Handler bảo mật `/api/internal/revalidate` (xác thực quyền `ADMIN` qua cookie session chuyển tiếp tới `/api/v1/auth/me`) gọi `revalidateCatalogCache()`, và nối trigger sau các mutation Admin Sản phẩm / Danh mục / Voucher.
   - Gỡ `unoptimized` mặc định có điều kiện trên `SimmenImage` cho ảnh nội bộ/domain đã whitelist để Next.js tối ưu AVIF/WebP + kích thước responsive, giữ cơ chế fallback an toàn khi lỗi tải ảnh.
-  - *Nghiệm thu*: Sửa sản phẩm ở Admin thấy cập nhật ngay trên `/` và `/products` không cần chờ hết TTL; E2E 0 broken image.
+  - *Nghiệm thu*: Frontend `Vitest 21/21 + next typegen + lint + tsc + build (39 routes)` PASS; E2E `:8081/:3001` Desktop Light `/` & Mobile `390×844` Dark `/products` 0 console/image/overflow lỗi, `/_next/image` hoạt động, sửa sản phẩm #5 ở `/admin/products?edit=5` cập nhật tức thì trên `/products?q=Oxford`, `/api/internal/revalidate` trả `401` (anon) & `200` (admin).
 
 - [ ] **F7-2 [P1] — CI/CD GitHub Actions & Automated E2E Smoke Suite**
   - Tạo `.github/workflows/ci.yml` tự động chạy Backend Maven test/compile, Frontend `npm test + lint + tsc + build`, và kiểm tra `docker compose config` trên mọi push/PR.

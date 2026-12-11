@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    dangerouslyAllowLocalIP: true,
     localPatterns: [
       { pathname: "/images_simmen/**" },
       { pathname: "/uploads/**" },

@@ -18,6 +18,7 @@ import { AdminProductDrawer } from "@/components/admin/admin-product-drawer";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { formatVnd, resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminProductSummaryDto } from "@/types/admin";
@@ -167,6 +168,7 @@ export function AdminProductsView() {
         method: "PATCH",
       });
       toast.success(res.message);
+      void triggerCatalogRevalidate(product.productId);
       setProductPage((prev) =>
         prev
           ? {

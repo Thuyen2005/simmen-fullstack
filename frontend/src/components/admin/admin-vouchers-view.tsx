@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminVoucherDto } from "@/types/admin";
@@ -209,6 +210,7 @@ export function AdminVouchersView() {
         }),
       });
       toast.success(res.message || "Đã lưu mã giảm giá.");
+      void triggerCatalogRevalidate();
       setFormOpen(false);
       await reload();
     } catch (err) {
@@ -231,6 +233,7 @@ export function AdminVouchersView() {
         { method: "PATCH" }
       );
       toast.success(res.message);
+      void triggerCatalogRevalidate();
       setVoucherPage((prev) =>
         prev
           ? {

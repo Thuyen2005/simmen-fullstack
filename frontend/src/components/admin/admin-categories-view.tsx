@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, CategoryDto, PageResponse } from "@/types/api";
@@ -135,6 +136,7 @@ export function AdminCategoriesView() {
         }),
       });
       toast.success(res.message || "Đã lưu danh mục.");
+      void triggerCatalogRevalidate();
       setFormOpen(false);
       await reload();
     } catch (err) {
@@ -157,6 +159,7 @@ export function AdminCategoriesView() {
         { method: "DELETE" }
       );
       toast.success(res.message || "Đã xóa danh mục.");
+      void triggerCatalogRevalidate();
       setDeleteTarget(null);
       await reload();
     } catch (err) {

@@ -31,6 +31,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { formatVnd, resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
@@ -248,6 +249,7 @@ function AdminProductDrawerInner({
       });
 
       toast.success(res.message || "Đã lưu thông tin sản phẩm.");
+      void triggerCatalogRevalidate(res.data.productId);
       hydrateFromDetail(res.data);
       setLoadedProductId(res.data.productId);
       onSaved();
@@ -310,6 +312,7 @@ function AdminProductDrawerInner({
         };
       }
       setVariantDrafts(nextDrafts);
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(
@@ -351,6 +354,7 @@ function AdminProductDrawerInner({
       setDetail((prev) =>
         prev ? { ...prev, variants: nextVariants, stock: nextStock } : prev
       );
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(
@@ -381,6 +385,7 @@ function AdminProductDrawerInner({
       setDetail((prev) =>
         prev ? { ...prev, variants: nextVariants, stock: nextStock } : prev
       );
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(
@@ -408,6 +413,7 @@ function AdminProductDrawerInner({
       );
       toast.success(res.message || "Đã thêm ảnh thư viện.");
       setDetail((prev) => (prev ? { ...prev, galleryImages: res.data } : prev));
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(
@@ -437,6 +443,7 @@ function AdminProductDrawerInner({
             }
           : prev
       );
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(
@@ -459,6 +466,7 @@ function AdminProductDrawerInner({
       );
       toast.success(res.message || "Đã xóa ảnh khỏi thư viện.");
       setDetail((prev) => (prev ? { ...prev, galleryImages: res.data } : prev));
+      void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
       toast.error(

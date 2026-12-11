@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidatePath, revalidateTag } from "next/cache";
 import { fetchBackendJson, type ServerFetchResult } from "@/lib/server-api";
 import type {
   CategoryDto,
@@ -50,9 +50,16 @@ export async function getCachedProductCatalog(
   return res;
 }
 
-export function revalidateCatalogCache(): void {
-  revalidateTag(CATALOG_TAGS.all, "max");
-  revalidateTag(CATALOG_TAGS.home, "max");
-  revalidateTag(CATALOG_TAGS.categories, "max");
-  revalidateTag(CATALOG_TAGS.products, "max");
+export function revalidateCatalogCache(productId?: number): void {
+  revalidateTag(CATALOG_TAGS.all, { expire: 0 });
+  revalidateTag(CATALOG_TAGS.home, { expire: 0 });
+  revalidateTag(CATALOG_TAGS.categories, { expire: 0 });
+  revalidateTag(CATALOG_TAGS.products, { expire: 0 });
+
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/vouchers");
+  if (productId && Number.isSafeInteger(productId) && productId > 0) {
+    revalidatePath(`/products/${productId}`);
+  }
 }

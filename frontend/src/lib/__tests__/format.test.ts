@@ -5,6 +5,7 @@ import {
   formatVnd,
   resolveAssetUrl,
   resolveNotificationHref,
+  shouldBypassImageOptimization,
 } from "@/lib/format";
 
 describe("format.ts", () => {
@@ -43,5 +44,15 @@ describe("format.ts", () => {
     );
     expect(resolveNotificationHref("https://evil.com")).toBeNull();
     expect(resolveNotificationHref("//evil.com/phish")).toBeNull();
+  });
+
+  it("enables Next image optimization only for whitelisted asset patterns", () => {
+    expect(shouldBypassImageOptimization("/images_simmen/sp01.jpg")).toBe(false);
+    expect(shouldBypassImageOptimization("uploads/gallery-1.webp")).toBe(false);
+    expect(shouldBypassImageOptimization("https://images.pexels.com/photos/1.jpeg")).toBe(false);
+    expect(shouldBypassImageOptimization("https://img.vietqr.io/image/a.png")).toBe(false);
+    expect(shouldBypassImageOptimization("data:image/png;base64,AAA")).toBe(true);
+    expect(shouldBypassImageOptimization("/images_simmen/logo.svg")).toBe(true);
+    expect(shouldBypassImageOptimization("https://untrusted.example.com/a.jpg")).toBe(true);
   });
 });

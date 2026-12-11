@@ -21,6 +21,40 @@ export function resolveAssetUrl(path: string | null | undefined): string {
   return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
 }
 
+export function shouldBypassImageOptimization(
+  src: string | null | undefined
+): boolean {
+  const url = resolveAssetUrl(src);
+  const lower = url.toLowerCase();
+  if (lower.startsWith("data:") || lower.startsWith("blob:")) {
+    return true;
+  }
+  const pathWithoutQuery = lower.split(/[?#]/)[0] || "";
+  if (pathWithoutQuery.endsWith(".svg")) {
+    return true;
+  }
+  if (url.startsWith("/")) {
+    return !(
+      lower.startsWith("/images_simmen/") ||
+      lower.startsWith("/uploads/") ||
+      lower.startsWith("/assets/")
+    );
+  }
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    if (host === "img.vietqr.io") return false;
+    if (host.endsWith(".pexels.com") || host === "pexels.com") return false;
+    if (host.endsWith(".unsplash.com") || host === "unsplash.com") return false;
+    if (host === "localhost" && (parsed.port === "8080" || parsed.port === "8081")) {
+      return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export function resolveNotificationHref(
   linkUrl: string | null | undefined,
   type?: string
