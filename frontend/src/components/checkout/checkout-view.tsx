@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { FREESHIP_THRESHOLD, formatVnd, resolveAssetUrl } from "@/lib/format";
@@ -372,9 +373,15 @@ export function CheckoutView() {
       ) : completedOrder ? (
         /* Step 3: Order Confirmation Card */
         <div
+          data-print-card="true"
           data-testid="checkout-complete"
           className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-6 shadow-sm sm:p-10"
         >
+          <PrintInvoiceHeader
+            subtitle="Phiếu xác nhận đặt hàng"
+            primaryMeta={`Đơn hàng #${completedOrder.orderId}`}
+            secondaryMeta={`${completedOrder.paymentMethod} • ${completedOrder.paymentStatusLabel}`}
+          />
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--sm-border)] pb-6">
             <div className="flex items-start gap-3">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">

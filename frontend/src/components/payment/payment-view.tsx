@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
@@ -271,20 +272,12 @@ export function PaymentView({ orderId }: { orderId: number }) {
       </div>
 
       {/* Print-only Letterhead */}
-      <div className="sm-print-only mb-6 border-b border-zinc-300 pb-4">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <p className="text-xl font-bold tracking-[0.22em]">SIMMEN MENSWEAR</p>
-            <p className="text-xs text-zinc-600">
-              Biên lai xác nhận thanh toán & đơn hàng
-            </p>
-          </div>
-          <div className="text-right text-xs text-zinc-600">
-            <p>Đơn hàng #{paymentInfo.orderId}</p>
-            <p>Mã GD: {paymentInfo.txnRef}</p>
-          </div>
-        </div>
-      </div>
+      <PrintInvoiceHeader
+        subtitle="Biên lai xác nhận thanh toán & đơn hàng"
+        primaryMeta={`Đơn hàng #${paymentInfo.orderId}`}
+        secondaryMeta={`Mã GD: ${paymentInfo.txnRef}`}
+        className="mb-6"
+      />
 
       {isPaid ? (
         /* PAID RECEIPT VIEW */

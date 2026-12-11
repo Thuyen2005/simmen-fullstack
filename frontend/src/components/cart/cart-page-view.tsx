@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -16,19 +17,29 @@ import {
 import { FreeshipProgressBar } from "@/components/cart/freeship-progress-bar";
 import { SheenLink } from "@/components/motion/sheen-button";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductQuickViewDialog } from "@/components/product/quick-view-dialog";
+import { RecentlyViewedStrip } from "@/components/product/recently-viewed-strip";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import type { ProductSummaryDto } from "@/types/api";
+
+const ProductQuickViewDialog = dynamic(
+  () =>
+    import("@/components/product/quick-view-dialog").then(
+      (mod) => mod.ProductQuickViewDialog
+    ),
+  { ssr: false }
+);
 
 interface CartPageViewProps {
   upsellProducts: ProductSummaryDto[];
 }
 
 export function CartPageView({ upsellProducts }: CartPageViewProps) {
+  const mounted = useMounted();
   const {
     cart,
     cartCount,
@@ -52,7 +63,7 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
     .filter((p) => p.inStock && !cartProductIds.has(p.productId))
     .slice(0, 4);
 
-  if (loadingSession && !cart) {
+  if (!mounted || (loadingSession && !cart)) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <BrandLoader label="Đang đồng bộ giỏ hàng..." />
@@ -336,6 +347,8 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
           </div>
         </section>
       ) : null}
+
+      <RecentlyViewedStrip />
 
       <ProductQuickViewDialog
         productId={quickViewId}

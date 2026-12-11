@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { VerifiedReviewDialog } from "@/components/account/verified-review-dialog";
+import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -245,20 +246,11 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
       </div>
 
       {/* Print-only SIMMEN Invoice Letterhead */}
-      <div className="sm-print-only border-b border-zinc-300 pb-4">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <p className="text-xl font-bold tracking-[0.22em]">SIMMEN MENSWEAR</p>
-            <p className="text-xs text-zinc-600">
-              Hóa đơn bán lẻ & Chi tiết đơn hàng
-            </p>
-          </div>
-          <div className="text-right text-xs text-zinc-600">
-            <p>Mã đơn: #{order.orderId}</p>
-            <p>Ngày đặt: {formatOrderDate(order.orderDate)}</p>
-          </div>
-        </div>
-      </div>
+      <PrintInvoiceHeader
+        subtitle="Hóa đơn bán lẻ & Chi tiết đơn hàng"
+        primaryMeta={`Mã đơn: #${order.orderId}`}
+        secondaryMeta={`Ngày đặt: ${formatOrderDate(order.orderDate)}`}
+      />
 
       {/* Main Invoice & Timeline Card */}
       <div

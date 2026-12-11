@@ -37,6 +37,8 @@ import vn.simmen.api.v1.dto.ProductSummaryDto;
 import vn.simmen.api.v1.dto.ProductVariantDto;
 import vn.simmen.api.v1.dto.PublicVoucherDto;
 import vn.simmen.api.v1.dto.RatingStatsDto;
+import vn.simmen.api.v1.dto.StockAlertRequest;
+import vn.simmen.api.v1.dto.StockAlertResponse;
 import vn.simmen.entity.Product;
 import vn.simmen.entity.ProductReview;
 import vn.simmen.security.SimmenUserDetails;
@@ -44,6 +46,7 @@ import vn.simmen.service.CategoryService;
 import vn.simmen.service.OrderService;
 import vn.simmen.service.ProductService;
 import vn.simmen.service.ReviewService;
+import vn.simmen.service.StockAlertService;
 import vn.simmen.service.VoucherService;
 import vn.simmen.util.PaginationUtils;
 import vn.simmen.util.WebAssetUtils;
@@ -61,15 +64,18 @@ public class V1CatalogController {
     private final CategoryService categoryService;
     private final ReviewService reviewService;
     private final VoucherService voucherService;
+    private final StockAlertService stockAlertService;
 
     public V1CatalogController(ProductService productService,
                                CategoryService categoryService,
                                ReviewService reviewService,
-                               VoucherService voucherService) {
+                               VoucherService voucherService,
+                               StockAlertService stockAlertService) {
         this.productService = productService;
         this.categoryService = categoryService;
         this.reviewService = reviewService;
         this.voucherService = voucherService;
+        this.stockAlertService = stockAlertService;
     }
 
     @GetMapping("/home")
@@ -259,6 +265,22 @@ public class V1CatalogController {
                 .body(ApiResponse.ok(
                         "Cảm ơn bạn đã gửi đánh giá sản phẩm.",
                         ProductReviewDto.fromSubmitted(saved, authorName, verified)));
+    }
+
+    @PostMapping("/products/{id}/stock-alerts")
+    public ResponseEntity<ApiResponse<StockAlertResponse>> subscribeStockAlert(
+            @PathVariable("id") Integer id,
+            @Valid @RequestBody StockAlertRequest request,
+            @AuthenticationPrincipal SimmenUserDetails principal) {
+        Integer userId = principal != null ? principal.getUserId() : null;
+        StockAlertResponse dto = stockAlertService.subscribe(id, request, userId);
+        HttpStatus status = dto.alreadySubscribed() ? HttpStatus.OK : HttpStatus.CREATED;
+        String msg = dto.alreadySubscribed()
+                ? "Email của bạn đã nằm trong danh sách chờ thông báo cho phiên bản này."
+                : "SIMMEN đã ghi nhận yêu cầu. Chúng tôi sẽ báo ngay khi có lại hàng.";
+        return ResponseEntity.status(status)
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(msg, dto));
     }
 
     private List<ProductSummaryDto> buildFeaturedList(List<ProductSummaryDto> bestSelling,

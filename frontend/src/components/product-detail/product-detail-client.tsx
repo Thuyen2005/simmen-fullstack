@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
   Check,
   Heart,
   Minus,
@@ -16,17 +17,28 @@ import {
   Truck,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import { ProductShowcaseGrid } from "@/components/home/product-showcase-grid";
 import { SM_SPRING } from "@/components/motion/motion-config";
 import { SheenButton } from "@/components/motion/sheen-button";
+import { RecentlyViewedStrip } from "@/components/product/recently-viewed-strip";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
 import { ProductTabs } from "@/components/product-detail/product-tabs";
 import { SmartSizeModal } from "@/components/product-detail/smart-size-modal";
 import { StickyBuyBar } from "@/components/product-detail/sticky-buy-bar";
 import { useStorefront } from "@/components/providers/storefront-provider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
+import { recordRecentlyViewed } from "@/lib/recently-viewed";
 import { cn } from "@/lib/utils";
-import type { ProductDetailResponse, ProductVariantDto } from "@/types/api";
+import type {
+  ApiResponse,
+  ProductDetailResponse,
+  ProductVariantDto,
+  StockAlertResponse,
+} from "@/types/api";
 
 interface ProductDetailClientProps {
   product: ProductDetailResponse;
@@ -35,7 +47,7 @@ interface ProductDetailClientProps {
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const prefersReduced = useReducedMotion();
-  const { wishlistIds, toggleWishlist, quickAddToCart } = useStorefront();
+  const { auth, wishlistIds, toggleWishlist, quickAddToCart } = useStorefront();
 
   const variants: ProductVariantDto[] = useMemo(
     () => product.variants || [],
@@ -60,8 +72,39 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [sizeModalOpen, setSizeModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [stockEmail, setStockEmail] = useState("");
+  const [stockSubmitting, setStockSubmitting] = useState(false);
+  const [stockSubscribedMsg, setStockSubscribedMsg] = useState<string | null>(
+    null
+  );
+  const [stockError, setStockError] = useState<string | null>(null);
 
   const primaryActionsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    recordRecentlyViewed({
+      productId: product.productId,
+      productName: product.productName,
+      price: product.price,
+      stock: product.stock,
+      sizes: product.sizes || [],
+      image: product.image,
+      categoryId: product.categoryId,
+      categoryName: product.categoryName,
+      inStock: product.inStock,
+      createdAt: "",
+    });
+  }, [
+    product.productId,
+    product.productName,
+    product.price,
+    product.stock,
+    product.sizes,
+    product.image,
+    product.categoryId,
+    product.categoryName,
+    product.inStock,
+  ]);
 
   useEffect(() => {
     const el = primaryActionsRef.current;
@@ -119,6 +162,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       setSelectedVariantId(chosen.variantId);
       setSelectedSize(chosen.size);
       setQuantity(1);
+      setStockSubscribedMsg(null);
+      setStockError(null);
     }
   };
 
@@ -135,6 +180,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       setSelectedVariantId(match.variantId);
     }
     setQuantity(1);
+    setStockSubscribedMsg(null);
+    setStockError(null);
   };
 
   const handleAddToCart = async () => {
@@ -168,6 +215,46 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       }
     } finally {
       setBuyingNow(false);
+    }
+  };
+
+  const resolvedStockEmail = stockEmail || auth?.user?.email || "";
+
+  const handleSubscribeStockAlert = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (stockSubmitting) return;
+    const cleanEmail = resolvedStockEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setStockError("Vui lòng nhập địa chỉ email hợp lệ.");
+      return;
+    }
+
+    setStockSubmitting(true);
+    setStockError(null);
+    try {
+      const res = await apiFetch<ApiResponse<StockAlertResponse>>(
+        `/api/v1/products/${product.productId}/stock-alerts`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: cleanEmail,
+            variantId: activeVariant?.variantId ?? null,
+            size: selectedSize || null,
+            colorName: selectedColorName || null,
+          }),
+        }
+      );
+      setStockSubscribedMsg(res.message);
+      toast.success(res.message);
+    } catch (err) {
+      const msg =
+        err instanceof ApiClientError
+          ? err.message
+          : "Không thể đăng ký thông báo lúc này.";
+      setStockError(msg);
+    } finally {
+      setStockSubmitting(false);
     }
   };
 
@@ -456,6 +543,60 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </SheenButton>
           </div>
 
+          {availableStock <= 0 ? (
+            <form
+              onSubmit={handleSubscribeStockAlert}
+              data-testid="stock-alert-form"
+              className="space-y-3 rounded-2xl border border-[var(--sm-gold)]/35 bg-[var(--sm-surface)] p-4"
+            >
+              <div className="flex items-start gap-2.5">
+                <Bell className="mt-0.5 size-4 shrink-0 text-[var(--sm-gold)]" />
+                <div>
+                  <p className="text-xs font-semibold tracking-wider text-foreground uppercase">
+                    Thông báo khi có size {selectedSize}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[var(--sm-muted)]">
+                    Để lại email để SIMMEN báo ngay khi đợt may tiếp theo về kho.
+                  </p>
+                </div>
+              </div>
+
+              {stockSubscribedMsg ? (
+                <p
+                  data-testid="stock-alert-success"
+                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                >
+                  {stockSubscribedMsg}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    type="email"
+                    value={resolvedStockEmail}
+                    onChange={(e) => {
+                      setStockEmail(e.target.value);
+                      if (stockError) setStockError(null);
+                    }}
+                    placeholder="email@cuaban.vn"
+                    aria-label="Email nhận thông báo khi có hàng"
+                    className="h-10 rounded-full bg-background text-sm"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={stockSubmitting}
+                    className="h-10 shrink-0 rounded-full bg-[var(--sm-gold)] px-5 text-xs font-semibold text-[#0b0d11] hover:opacity-90"
+                  >
+                    {stockSubmitting ? "Đang lưu..." : "Nhận thông báo"}
+                  </Button>
+                </div>
+              )}
+
+              {stockError ? (
+                <p className="text-xs text-destructive">{stockError}</p>
+              ) : null}
+            </form>
+          ) : null}
+
           {/* Service guarantees */}
           <div className="grid gap-3 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-4 text-xs sm:grid-cols-3">
             <div className="flex items-center gap-2.5">
@@ -502,6 +643,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           />
         </div>
       ) : null}
+
+      <RecentlyViewedStrip excludeProductId={product.productId} />
 
       <SmartSizeModal
         open={sizeModalOpen}

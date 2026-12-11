@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/sheet";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd, resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -808,23 +809,11 @@ export function AdminOrdersView() {
           data-print-card="true"
           className="sm-print-only mx-auto max-w-2xl rounded-2xl border p-8 text-black"
         >
-          <div className="flex items-start justify-between border-b pb-4">
-            <div>
-              <h2 className="font-heading text-2xl font-bold tracking-[0.18em]">
-                SIMMEN MENSWEAR
-              </h2>
-              <p className="text-xs text-zinc-600">
-                Phiếu Giao Hàng Chính Thức • Quiet Luxury Menswear
-              </p>
-            </div>
-            <div className="text-right text-xs">
-              <p className="font-bold">Đơn hàng #{detail.orderId}</p>
-              <p>{formatDateTime(detail.orderDate)}</p>
-              <p>
-                {detail.paymentMethod} • {detail.paymentStatusLabel}
-              </p>
-            </div>
-          </div>
+          <PrintInvoiceHeader
+            subtitle="Phiếu Giao Hàng Chính Thức • Quiet Luxury Menswear"
+            primaryMeta={`Đơn hàng #${detail.orderId} • ${formatDateTime(detail.orderDate)}`}
+            secondaryMeta={`${detail.paymentMethod} • ${detail.paymentStatusLabel}`}
+          />
 
           <div className="my-4 grid grid-cols-2 gap-4 text-xs">
             <div>

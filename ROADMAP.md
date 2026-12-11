@@ -189,7 +189,7 @@
 
 ---
 
-## Round 7 — Đề Xuất Nâng Cấp Sau Deep-Audit Round 6 (Chờ Duyệt)
+## Round 7 — Đã Hoàn Tất (`F7-1`..`F7-4`)
 
 Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performance`, `Security`, `Resilience`, `Conversion & Admin DX`, `Production Readiness`) sau khi hoàn tất Round 6:
 - **Điểm mạnh đã đạt**: 14 Flyway migration SQL Server, 140/140 Backend test PASS, 20/20 Frontend Vitest PASS, Dynamic Imports cho MapLibre/Recharts/modals, Next.js 16 `"use cache"` + `cacheLife` + `cacheTag`, 5 Security Headers + CSP, `GET /api/health`, bộ trang tin cậy & JSON-LD SEO đầy đủ.
@@ -214,10 +214,10 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
   - Chuẩn hóa structured logging + Request ID MDC trên Spring Boot profile `prod` và mở rộng `/api/health` kiểm tra latency/trạng thái readiness rõ ràng.
   - *Nghiệm thu*: Backend `143/143 PASS` (thêm 3 test `RequestCorrelationFilterTest`); Frontend `Vitest 21/21 + next typegen + lint + tsc + build` PASS; kiểm chứng live `:8081/:3001` `/api/health?strict=true` trả `200` kèm `checks.backend.latencyMs`, `uptimeSeconds`, và echo `X-Request-Id` trên cả Frontend & Backend.
 
-- [ ] **F7-4 [P1] — Conversion & Retention Polish (Recently Viewed, Stock Notify & Print Invoice)**
+- [x] **F7-4 [P1] — Conversion & Retention Polish (Recently Viewed, Stock Notify & Print Invoice)**
   - Bổ sung dải "Thiết kế vừa xem" (`localStorage` synced an toàn SSR/CSR) trên trang chi tiết sản phẩm & giỏ hàng.
   - Thêm trạng thái UX "Thông báo khi có size" cho biến thể hết hàng (lưu danh sách quan tâm / API thông báo nhẹ) và rà soát đồng nhất mẫu hóa đơn in `@media print` cho cả Khách hàng & Admin.
-  - *Nghiệm thu*: Backend + Frontend build PASS, E2E Desktop `1440×900` & Mobile `390×844` Light/Dark 0 lỗi.
+  - *Nghiệm thu*: Backend `145/145 PASS` (`V15__stock_alerts.sql` + `V1StockAlertApiTest`), Frontend `Vitest 23/23 + next typegen + lint + tsc + build` PASS; E2E `:8081/:3001` Desktop Light (`/products/5` -> `/products/24`, stock-alert `201` + `200` idempotent) & Mobile `390×844` Dark (`/cart` sau khi sửa `getCachedProductCatalog` + `useMounted` hydration guard) đạt 0 console/hydration/image/overflow lỗi.
 
 ---
 

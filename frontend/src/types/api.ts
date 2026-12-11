@@ -433,3 +433,13 @@ export interface AccountReviewsResponse {
   reviews: MyReviewDto[];
   pendingProducts: PendingReviewProductDto[];
 }
+
+export interface StockAlertResponse {
+  alertId: number;
+  productId: number;
+  size: string | null;
+  colorName: string | null;
+  email: string;
+  status: string;
+  alreadySubscribed: boolean;
+}

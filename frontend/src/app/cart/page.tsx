@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CartPageView } from "@/components/cart/cart-page-view";
 import { BrandLoader } from "@/components/shared/brand-loader";
-import { serverApiGet } from "@/lib/server-api";
-import type { ProductCatalogResponse } from "@/types/api";
+import { getCachedProductCatalog } from "@/lib/cached-catalog";
 
 export const metadata: Metadata = {
   title: "Giỏ hàng",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function CartPageContent() {
-  const upsellRes = await serverApiGet<ProductCatalogResponse>(
+  const upsellRes = await getCachedProductCatalog(
     "/api/v1/products?sort=price_asc&page=1&pageSize=6"
   );
   const upsellProducts = upsellRes.data?.products.items ?? [];

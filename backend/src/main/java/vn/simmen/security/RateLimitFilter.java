@@ -179,7 +179,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 || (path.startsWith("/orders/") && path.endsWith("/cancel"))
                 || (path.startsWith("/payment/") && path.endsWith("/sandbox-confirm"))
                 || (path.startsWith("/product-detail/") && path.endsWith("/reviews"))
-                || (path.startsWith("/api/v1/products/") && path.endsWith("/reviews")))) {
+                || (path.startsWith("/api/v1/products/") && (path.endsWith("/reviews") || path.endsWith("/stock-alerts"))))) {
             return "AUTH";
         }
         if (path.startsWith("/api/")

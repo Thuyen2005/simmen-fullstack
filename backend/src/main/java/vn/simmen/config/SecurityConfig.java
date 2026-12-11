@@ -201,7 +201,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/auth/login", "/api/v1/auth/register",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
-                        "/api/v1/auth/reset-password").permitAll()
+                        "/api/v1/auth/reset-password",
+                        "/api/v1/products/*/stock-alerts").permitAll()
                 .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
                         "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",
                         "/api/payments/vnpay-ipn", "/api/payments/vnpay-return",
