@@ -148,7 +148,7 @@
   - Bộ lọc khung thời gian (`7 ngày / 30 ngày / 12 tháng`), KPI Cards (`NumberTicker`), biểu đồ Doanh thu & Doughnut trạng thái đơn bằng `Recharts v3`, widget **Cảnh báo tồn kho thấp (Low-stock Alerts)** bấm mở thẳng sản phẩm, bảng đơn hàng cần xử lý gấp, nút Xuất CSV.
   - *Nghiệm thu*: Frontend build + E2E Admin Dashboard Desktop/Mobile, Light/Dark.
 
-- [ ] **F5-3 [P0] — Admin Quản Lý Sản Phẩm, Biến Thể & Danh Mục (`/admin/products`, `/admin/categories`)**
+- [x] **F5-3 [P0] — Admin Quản Lý Sản Phẩm, Biến Thể & Danh Mục (`/admin/products`, `/admin/categories`)** *(Done: `AdminProductsView`, `AdminProductDrawer` basic + upload validation + color picker + variants + gallery, `AdminCategoriesView` + pagination + EmptyState; `typegen+lint+tsc+build` **0 error**, E2E `:8081/:3001` Desktop/Mobile Light/Dark PASS, đã reset DB sạch)*
   - Bảng sản phẩm có tìm kiếm, lọc danh mục, lọc tồn kho thấp, phân trang, bật/tắt trạng thái kinh doanh.
   - Modal/Drawer tạo & sửa sản phẩm kèm drag-drop upload ảnh preview và bảng chỉnh sửa nhanh biến thể (Size/Màu/SKU/Tồn kho/Giá).
   - CRUD danh mục với kiểm tra ràng buộc sản phẩm đang dùng.
