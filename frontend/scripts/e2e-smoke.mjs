@@ -135,17 +135,29 @@ async function main() {
   console.log(`SIMMEN E2E Smoke Suite against ${BASE_URL}`);
 
   // 1. Health & Public SSR Storefront
-  await step("Health endpoint & Public SSR routes", async () => {
-    const healthRes = await fetch(`${BASE_URL}/api/health`);
-    assert(healthRes.status === 200, `/api/health returned ${healthRes.status}`);
+  await step("Health readiness, X-Request-Id & Public SSR routes", async () => {
+    const reqId = "smoke-req-f84";
+    const healthRes = await fetch(`${BASE_URL}/api/health?strict=true`, {
+      headers: { "X-Request-Id": reqId },
+    });
+    assert(healthRes.status === 200, `/api/health?strict=true returned ${healthRes.status}`);
+    assert(
+      healthRes.headers.get("x-request-id") === reqId,
+      `Expected echoed X-Request-Id=${reqId}, got ${healthRes.headers.get("x-request-id")}`
+    );
     const health = await healthRes.json();
     assert(health.status === "UP", `Expected health status UP, got ${health.status}`);
     assert(health.backend === "UP", `Expected backend UP, got ${health.backend}`);
+    assert(
+      typeof health.checks?.backend?.latencyMs === "number",
+      "Expected numeric checks.backend.latencyMs"
+    );
 
     const publicRoutes = [
       "/",
       "/products",
       "/vouchers",
+      "/wishlist",
       "/showrooms",
       "/about",
       "/policies",
@@ -198,6 +210,53 @@ async function main() {
       }
     }
     assert(targetProductId !== null, "No in-stock variant found for smoke test");
+
+    const ssrDetailRes = await fetch(`${BASE_URL}/products/${targetProductId}`);
+    assert(
+      ssrDetailRes.status === 200,
+      `SSR /products/${targetProductId} returned ${ssrDetailRes.status}`
+    );
+    const ssrDetailHtml = await ssrDetailRes.text();
+    assert(
+      !ssrDetailHtml.includes("__next_error__"),
+      `SSR /products/${targetProductId} rendered Next.js error boundary`
+    );
+  });
+
+  // 2b. Stock Alert subscribe + idempotent duplicate guard
+  const stockAlertEmail = `smoke.alert.${Date.now().toString().slice(-5)}@simmen.test`;
+  await step("Stock alert subscription & idempotent deduplication", async () => {
+    const client = new CookieClient(BASE_URL);
+    const body = JSON.stringify({
+      email: stockAlertEmail,
+      variantId: targetVariantId,
+      size: targetSize,
+    });
+    const first = await client.fetchJson(
+      `/api/v1/products/${targetProductId}/stock-alerts`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }
+    );
+    assert(
+      first.status === 201 && first.data?.data?.alreadySubscribed === false,
+      `Expected 201 + alreadySubscribed=false, got ${first.status}`
+    );
+
+    const second = await client.fetchJson(
+      `/api/v1/products/${targetProductId}/stock-alerts`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }
+    );
+    assert(
+      second.status === 200 && second.data?.data?.alreadySubscribed === true,
+      `Expected 200 + alreadySubscribed=true, got ${second.status}`
+    );
   });
 
   // 3. Guest Cart -> Register & Login Cart Merge -> COD Checkout -> Track -> Cancel
@@ -365,6 +424,34 @@ async function main() {
       { method: "DELETE" }
     );
     assert(deleteRes.ok, `Admin delete category failed (${deleteRes.status})`);
+
+    const alertsRes = await admin.fetchJson(
+      "/api/v1/admin/stock-alerts?status=PENDING&page=1&pageSize=20"
+    );
+    assert(alertsRes.ok, `Admin stock alerts GET failed (${alertsRes.status})`);
+    const pendingItems = alertsRes.data?.data?.items || [];
+    assert(
+      pendingItems.some((item) => item.email === stockAlertEmail),
+      "Expected smoke stock alert in Admin PENDING list"
+    );
+
+    const notifyRes = await admin.fetchJson(
+      `/api/v1/admin/stock-alerts/products/${targetProductId}/notify`,
+      { method: "POST" }
+    );
+    assert(
+      notifyRes.ok && (notifyRes.data?.data?.notifiedCount ?? 0) >= 1,
+      `Expected notifiedCount >= 1, got ${JSON.stringify(notifyRes.data)}`
+    );
+
+    const notifyRepeatRes = await admin.fetchJson(
+      `/api/v1/admin/stock-alerts/products/${targetProductId}/notify`,
+      { method: "POST" }
+    );
+    assert(
+      notifyRepeatRes.ok && notifyRepeatRes.data?.data?.notifiedCount === 0,
+      `Expected notifiedCount === 0 on repeat, got ${JSON.stringify(notifyRepeatRes.data)}`
+    );
   });
 
   console.log("ALL E2E SMOKE CHECKS PASSED!");

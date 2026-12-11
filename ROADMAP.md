@@ -221,7 +221,7 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
 
 ---
 
-## Round 8 — Đề Xuất Nâng Cấp Sau Deep-Audit Round 7
+## Round 8 — Đã Hoàn Tất (`F8-1`..`F8-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
 - **Điểm mạnh đã đạt**: `V15__stock_alerts.sql` + API `POST /api/v1/products/{id}/stock-alerts`, `145/145` Backend test PASS, `23/23` Frontend Vitest PASS, Caddy TLS reverse proxy + `X-Request-Id` observability, CI workflow `.github/workflows/ci.yml`, `next/image` AVIF/WebP + `/cart` hydration/prerender sạch.
@@ -244,9 +244,10 @@ Kết quả rà soát 7 trụ cột sau Round 7 (`F7-1`..`F7-4`):
   - Nâng cấp resilience ở `wishlist-view.tsx`, `orders-list-view.tsx`, `notifications-view.tsx` & `checkout-view.tsx`: bổ sung nút "Thử lại" rõ ràng khi fetch lỗi, guard double-click nút voucher/checkout, và thêm Vitest test cho helper cache tag & invoice/alert formatting.
   - *Nghiệm thu*: Frontend `Vitest 25/25 (8 files) + next typegen + lint + tsc + build` PASS; E2E `:8081/:3001` Desktop Light (`/track-order`) & Mobile `390×844` Dark (`/account/orders`) đạt 0 console/hydration/overflow lỗi.
 
-- [ ] **F8-4 [P1] — Full-Site Automated E2E Expansion & Production Audit Sweep**
+- [x] **F8-4 [P1] — Full-Site Automated E2E Expansion & Production Audit Sweep**
   - Mở rộng `frontend/scripts/e2e-smoke.mjs` (`npm run test:e2e`) kiểm tra thêm `/api/health?strict=true` + `X-Request-Id`, `POST /api/v1/products/{id}/stock-alerts` (201 + 200 idempotent), Admin `/api/v1/admin/stock-alerts` + notify dispatch, và SSR `/wishlist`, `/products/{id}`.
   - Chạy trọn bộ `mvnw test`, `npm test + lint + tsc + build`, `npm run test:e2e`, và Playwright Desktop `1440×900` Light / Mobile `390×844` Dark quét sạch 0 console/hydration/image/overflow lỗi.
+  - *Nghiệm thu*: Backend `146/146 PASS`; Frontend `Vitest 25/25 + next typegen + lint + tsc + build (39 routes)` PASS; `npm run test:e2e` PASS **6/6 suite**; Playwright `/` Desktop Light & `/showrooms` Mobile `390×844` Dark đạt 0 console/overflow/image lỗi; đã tắt `:8081/:3001` & reset DB sạch (`SIMMEN_DB.sql`).
 
 ---
 
