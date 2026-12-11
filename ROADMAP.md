@@ -209,10 +209,10 @@ Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Perf
   - Chuẩn hóa bộ Playwright smoke suite (`npm run test:e2e` trong `frontend/package.json`) phủ các luồng cốt lõi: guest -> cart -> checkout, merge giỏ khi đăng nhập, tìm kiếm `⌘K`, và Admin CRUD.
   - *Nghiệm thu*: `.github/workflows/ci.yml` (`backend-compile`, `frontend-ci`, `docker-validate`) hợp lệ; Frontend `Vitest 21/21 + next typegen + lint + tsc + build` PASS; `E2E_BASE_URL=http://localhost:3001 npm run test:e2e` chạy qua 5 nhóm kịch bản (Health + 8 SSR routes, Catalog/Search, Guest Cart -> Register/Login Merge -> COD Order -> Track -> Cancel, Anonymous 401 guard, Admin CRUD + `/api/internal/revalidate`) PASS 100%.
 
-- [ ] **F7-3 [P1] — Production TLS Reverse Proxy & Structured Observability**
+- [x] **F7-3 [P1] — Production TLS Reverse Proxy & Structured Observability**
   - Bổ sung `deploy/Caddyfile` tại root và profile `prod-tls` trong `docker-compose.yml` điều phối HTTPS tự động (routing `/api/*`, `/uploads/*`, `/images_simmen/*` về `backend:8080` và traffic web về `frontend:3000`).
   - Chuẩn hóa structured logging + Request ID MDC trên Spring Boot profile `prod` và mở rộng `/api/health` kiểm tra latency/trạng thái readiness rõ ràng.
-  - *Nghiệm thu*: Backend tests PASS 100%, `docker-compose.yml` + `Caddyfile` kiểm tra cú pháp hợp lệ.
+  - *Nghiệm thu*: Backend `143/143 PASS` (thêm 3 test `RequestCorrelationFilterTest`); Frontend `Vitest 21/21 + next typegen + lint + tsc + build` PASS; kiểm chứng live `:8081/:3001` `/api/health?strict=true` trả `200` kèm `checks.backend.latencyMs`, `uptimeSeconds`, và echo `X-Request-Id` trên cả Frontend & Backend.
 
 - [ ] **F7-4 [P1] — Conversion & Retention Polish (Recently Viewed, Stock Notify & Print Invoice)**
   - Bổ sung dải "Thiết kế vừa xem" (`localStorage` synced an toàn SSR/CSR) trên trang chi tiết sản phẩm & giỏ hàng.

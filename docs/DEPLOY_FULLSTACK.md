@@ -89,7 +89,8 @@ Tài liệu hướng dẫn vận hành đồng bộ **SQL Server + Spring Boot 4
 
 ## 5. Checklist Go-Live Production
 
-1. **Secrets & HTTPS**: Đặt `DB_SA_PASSWORD` mạnh, `PAYMENT_SANDBOX_CONFIRM=false`, dùng cấu hình merchant thật cho `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET`, chạy qua reverse proxy HTTPS (Nginx/Caddy/Cloudflare) với `NEXT_PUBLIC_SITE_URL=https://simmen.vn` và `ALLOWED_ORIGINS=https://simmen.vn`.
-2. **Media Storage**: Chuyển `STORAGE_PROVIDER=s3` (Cloudflare R2 / AWS S3) thay cho volume cục bộ nếu chạy multi-instance.
-3. **Email**: Đặt `MAIL_ENABLED=true` và cấu hình SMTP thật (Resend / SendGrid / SES).
-4. **Build Frontend Standalone**: `frontend/Dockerfile` tự đặt `DOCKER_BUILD=1` để kích hoạt `output: "standalone"` mà không gây lỗi symlink khi build trực tiếp trên Windows.
+1. **Secrets & HTTPS (`--profile prod-tls`)**: Đặt `DB_SA_PASSWORD` mạnh, `PAYMENT_SANDBOX_CONFIRM=false`, dùng cấu hình merchant thật cho `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET`. Cấu hình `SITE_DOMAIN` + `CADDY_EMAIL` trong `.env` và chạy `docker compose --env-file .env --profile prod-tls up -d --build` để Caddy (`deploy/Caddyfile`) cấp chứng chỉ HTTPS tự động (đẩy `/api/health`, `/api/internal/*`, giao diện web về `frontend:3000`; đẩy `/api/*`, `/uploads/*`, `/images_simmen/*`, `/captcha/*`, `/actuator/health` về `backend:8080`), kèm `NEXT_PUBLIC_SITE_URL=https://simmen.vn` và `ALLOWED_ORIGINS=https://simmen.vn`.
+2. **Observability (`X-Request-Id` & Readiness)**: Backend tự gắn `X-Request-Id` vào MDC log (`[req=%X{requestId:-none}]`) và response header; `/api/health?strict=true` trả `503` nếu Backend chưa sẵn sàng (kèm `checks.backend.latencyMs` & `uptimeSeconds`).
+3. **Media Storage**: Chuyển `STORAGE_PROVIDER=s3` (Cloudflare R2 / AWS S3) thay cho volume cục bộ nếu chạy multi-instance.
+4. **Email**: Đặt `MAIL_ENABLED=true` và cấu hình SMTP thật (Resend / SendGrid / SES).
+5. **Build Frontend Standalone**: `frontend/Dockerfile` tự đặt `DOCKER_BUILD=1` để kích hoạt `output: "standalone"` mà không gây lỗi symlink khi build trực tiếp trên Windows.

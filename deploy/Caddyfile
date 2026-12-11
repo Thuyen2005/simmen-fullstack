@@ -1,0 +1,33 @@
+{
+	email {$CADDY_EMAIL:ops@simmen.vn}
+}
+
+{$SITE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	@frontend_api path /api/health /api/internal/*
+	handle @frontend_api {
+		reverse_proxy frontend:3000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+
+	@backend_routes path /api/* /uploads/* /images_simmen/* /captcha/* /actuator/health
+	handle @backend_routes {
+		reverse_proxy backend:8080 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+}

@@ -120,7 +120,9 @@ public class SecurityConfig {
                 "X-XSRF-TOKEN",
                 "X-CSRF-TOKEN",
                 "X-Requested-With",
+                "X-Request-Id",
                 "Accept"));
+        config.setExposedHeaders(List.of("X-Request-Id"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
