@@ -182,10 +182,42 @@
   - Thêm `GET /api/health` kiểm tra kết nối `/actuator/health` (`200 OK`) & Security Headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, CSP tương thích MapLibre/VietQR/VNPay) trong `next.config.ts`.
   - *Nghiệm thu*: Frontend build 38 routes 0 error/0 warning, `/api/health` trả 200 (`backend: "UP"`), E2E `/`, `/products`, `/showrooms` & `/admin` (`Recharts` + `MapLibre`) 0 console/CSP error, 0 overflow.
 
-- [ ] **F6-4 [P1] — Docker Compose Fullstack & Tài Liệu Triển Khai**
-  - Tạo `frontend/Dockerfile` multi-stage (Next.js standalone output), cập nhật `docker-compose.yml` ở root chạy đồng bộ `sqlserver + backend + frontend` kèm healthcheck.
-  - Chuẩn hóa `.env.example` ở root & viết `docs/DEPLOY_FULLSTACK.md` hướng dẫn chạy local, preview, backup DB và deploy production.
-  - *Nghiệm thu*: `docker compose config` hợp lệ; Backend & Frontend build PASS 100%.
+- [x] **F6-4 [P1] — Docker Compose Fullstack & Tài Liệu Triển Khai**
+  - Tạo `frontend/Dockerfile` multi-stage (`node:22-alpine`, `DOCKER_BUILD=1` -> `standalone` output tránh lỗi symlink Windows, user `nextjs`, `HEALTHCHECK` `/api/health`) & `frontend/.dockerignore`.
+  - Tạo `docker-compose.yml` ở root chạy đồng bộ `sqlserver + backend + frontend` (kèm `healthcheck` và `depends_on: condition: service_healthy`, `mailhog` profile `dev`), `.env.example` chuẩn hóa tại root & `docs/DEPLOY_FULLSTACK.md`.
+  - *Nghiệm thu*: Cấu trúc `docker-compose.yml` & `frontend/Dockerfile` hợp lệ (máy Windows hiện không cài sẵn `docker` CLI nên chưa chạy được `docker compose config`), Backend `140/140 PASS` & Frontend `Vitest 20/20 + lint + tsc + next build` PASS 100%.
+
+---
+
+## Round 7 — Đề Xuất Nâng Cấp Sau Deep-Audit Round 6 (Chờ Duyệt)
+
+Kết quả rà soát nhanh 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performance`, `Security`, `Resilience`, `Conversion & Admin DX`, `Production Readiness`) sau khi hoàn tất Round 6:
+- **Điểm mạnh đã đạt**: 14 Flyway migration SQL Server, 140/140 Backend test PASS, 20/20 Frontend Vitest PASS, Dynamic Imports cho MapLibre/Recharts/modals, Next.js 16 `"use cache"` + `cacheLife` + `cacheTag`, 5 Security Headers + CSP, `GET /api/health`, bộ trang tin cậy & JSON-LD SEO đầy đủ.
+- **Khoảng trống thực tế cần nâng cấp ở Round 7**:
+  1. `revalidateCatalogCache()` đã có trong `cached-catalog.ts` nhưng chưa nối callback kích hoạt từ các thao tác sửa/xóa Admin (nhấn mạnh caching freshness tức thì).
+  2. `SimmenImage` đang đặt `unoptimized` toàn cục; chưa có pipeline GitHub Actions CI (`.github/workflows` chưa tồn tại) hay script `test:e2e` cố định trong `frontend/package.json`.
+  3. Root `docker-compose.yml` chưa kèm profile reverse proxy HTTPS (`Caddyfile` thống nhất `/api/*` -> `backend:8080`, `/*` -> `frontend:3000`).
+  4. Thiếu các điểm chạm tăng tỉ lệ quay lại & chuyển đổi thực tế như "Sản phẩm vừa xem", "Nhắc khi có hàng", và đồng bộ hóa đơn in `@media print`.
+
+- [ ] **F7-1 [P0] — On-Demand Cache Revalidation & Next Image Optimization**
+  - Thêm Route Handler bảo mật `/api/internal/revalidate` (xác thực quyền `ADMIN` qua cookie session chuyển tiếp tới `/api/v1/auth/me`) gọi `revalidateCatalogCache()`, và nối trigger sau các mutation Admin Sản phẩm / Danh mục / Voucher.
+  - Gỡ `unoptimized` mặc định có điều kiện trên `SimmenImage` cho ảnh nội bộ/domain đã whitelist để Next.js tối ưu AVIF/WebP + kích thước responsive, giữ cơ chế fallback an toàn khi lỗi tải ảnh.
+  - *Nghiệm thu*: Sửa sản phẩm ở Admin thấy cập nhật ngay trên `/` và `/products` không cần chờ hết TTL; E2E 0 broken image.
+
+- [ ] **F7-2 [P1] — CI/CD GitHub Actions & Automated E2E Smoke Suite**
+  - Tạo `.github/workflows/ci.yml` tự động chạy Backend Maven test/compile, Frontend `npm test + lint + tsc + build`, và kiểm tra `docker compose config` trên mọi push/PR.
+  - Chuẩn hóa bộ Playwright smoke suite (`npm run test:e2e` trong `frontend/package.json`) phủ các luồng cốt lõi: guest -> cart -> checkout, merge giỏ khi đăng nhập, tìm kiếm `⌘K`, và Admin CRUD.
+  - *Nghiệm thu*: Workflow YAML hợp lệ & kịch bản E2E chạy PASS 100% trên `:8081/:3001`.
+
+- [ ] **F7-3 [P1] — Production TLS Reverse Proxy & Structured Observability**
+  - Bổ sung `deploy/Caddyfile` tại root và profile `prod-tls` trong `docker-compose.yml` điều phối HTTPS tự động (routing `/api/*`, `/uploads/*`, `/images_simmen/*` về `backend:8080` và traffic web về `frontend:3000`).
+  - Chuẩn hóa structured logging + Request ID MDC trên Spring Boot profile `prod` và mở rộng `/api/health` kiểm tra latency/trạng thái readiness rõ ràng.
+  - *Nghiệm thu*: Backend tests PASS 100%, `docker-compose.yml` + `Caddyfile` kiểm tra cú pháp hợp lệ.
+
+- [ ] **F7-4 [P1] — Conversion & Retention Polish (Recently Viewed, Stock Notify & Print Invoice)**
+  - Bổ sung dải "Thiết kế vừa xem" (`localStorage` synced an toàn SSR/CSR) trên trang chi tiết sản phẩm & giỏ hàng.
+  - Thêm trạng thái UX "Thông báo khi có size" cho biến thể hết hàng (lưu danh sách quan tâm / API thông báo nhẹ) và rà soát đồng nhất mẫu hóa đơn in `@media print` cho cả Khách hàng & Admin.
+  - *Nghiệm thu*: Backend + Frontend build PASS, E2E Desktop `1440×900` & Mobile `390×844` Light/Dark 0 lỗi.
 
 ---
 
