@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import { StorefrontChrome } from "@/components/layout/storefront-chrome";
+import { SITE_URL, toAbsoluteUrl } from "@/lib/seo";
 
 const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
@@ -21,12 +22,51 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "SIMMEN — Thời Trang Nam Cao Cấp & Phong Cách Tối Giản",
     template: "%s | SIMMEN Menswear",
   },
   description:
     "Khám phá bộ sưu tập áo Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer chuẩn phom dáng nam giới Việt tại SIMMEN.",
+  keywords: [
+    "SIMMEN",
+    "thời trang nam",
+    "menswear",
+    "áo polo nam",
+    "sơ mi oxford",
+    "quần tây sidetab",
+    "blazer nam",
+  ],
+  authors: [{ name: "SIMMEN Menswear" }],
+  creator: "SIMMEN Menswear",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: "SIMMEN Menswear",
+    title: "SIMMEN — Thời Trang Nam Cao Cấp & Phong Cách Tối Giản",
+    description:
+      "Quiet Luxury Menswear Việt — May đo tinh chuẩn, chất liệu chọn lọc, giao hàng toàn quốc.",
+    url: SITE_URL,
+    images: [
+      {
+        url: toAbsoluteUrl("/images_simmen/banner_1.jpg"),
+        width: 1200,
+        height: 630,
+        alt: "SIMMEN Quiet Luxury Menswear",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SIMMEN — Thời Trang Nam Cao Cấp & Phong Cách Tối Giản",
+    description:
+      "Khám phá bộ sưu tập Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer chuẩn phom dáng nam giới Việt tại SIMMEN.",
+    images: [toAbsoluteUrl("/images_simmen/banner_1.jpg")],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

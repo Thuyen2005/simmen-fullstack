@@ -7,6 +7,11 @@ import { HomeSkeleton } from "@/components/home/home-skeleton";
 import { ProductShowcaseGrid } from "@/components/home/product-showcase-grid";
 import { VoucherStrip } from "@/components/home/voucher-strip";
 import { EmptyState } from "@/components/shared/empty-state";
+import {
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+  safeJsonLd,
+} from "@/lib/seo";
 import { serverApiGet } from "@/lib/server-api";
 import type { HomeCatalogResponse } from "@/types/api";
 
@@ -66,8 +71,19 @@ async function HomeCatalogStream() {
 }
 
 export default function HomePage() {
+  const orgJsonLd = safeJsonLd(buildOrganizationJsonLd());
+  const siteJsonLd = safeJsonLd(buildWebsiteJsonLd());
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: orgJsonLd }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: siteJsonLd }}
+      />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeCatalogStream />
       </Suspense>

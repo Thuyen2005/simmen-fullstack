@@ -6,6 +6,7 @@ import {
   buildCatalogApiPath,
   parseCatalogSearchParams,
 } from "@/lib/catalog-query";
+import { buildBreadcrumbJsonLd, safeJsonLd, toAbsoluteUrl } from "@/lib/seo";
 import { serverApiGet } from "@/lib/server-api";
 import type { CategoryDto, ProductCatalogResponse } from "@/types/api";
 
@@ -13,6 +14,32 @@ export const metadata: Metadata = {
   title: "Bộ sưu tập Sản phẩm",
   description:
     "Khám phá toàn bộ thiết kế Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer SIMMEN với bộ lọc đa chiều theo danh mục, kích cỡ và khoảng giá.",
+  alternates: {
+    canonical: "/products",
+  },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    title: "Bộ sưu tập Sản phẩm | SIMMEN Menswear",
+    description:
+      "Khám phá toàn bộ thiết kế Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer SIMMEN.",
+    url: toAbsoluteUrl("/products"),
+    images: [
+      {
+        url: toAbsoluteUrl("/images_simmen/banner_1.jpg"),
+        width: 1200,
+        height: 630,
+        alt: "Bộ sưu tập SIMMEN Menswear",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bộ sưu tập Sản phẩm | SIMMEN Menswear",
+    description:
+      "Khám phá toàn bộ thiết kế Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer SIMMEN.",
+    images: [toAbsoluteUrl("/images_simmen/banner_1.jpg")],
+  },
 };
 
 async function CatalogContent({
@@ -34,8 +61,27 @@ async function CatalogContent({
       ? categories.find((c) => c.categoryId === filters.categoryId)
       : undefined;
 
+  const breadcrumbs = [
+    { name: "Trang chủ", path: "/" },
+    { name: "Bộ sưu tập", path: "/products" },
+    ...(activeCategory
+      ? [
+          {
+            name: activeCategory.categoryName,
+            path: `/products?category=${activeCategory.categoryId}`,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(buildBreadcrumbJsonLd(breadcrumbs)),
+        }}
+      />
       <header className="mb-10 border-b border-[var(--sm-border)] pb-8">
         <span className="text-xs font-semibold tracking-[0.22em] text-[var(--sm-gold)] uppercase">
           SIMMEN ARCHIVE

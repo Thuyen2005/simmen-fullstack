@@ -165,7 +165,7 @@
 
 ## Round 6 — Production Hardening, SEO, Perf & Deploy
 
-- [ ] **F6-1 [P0] — SEO Động, JSON-LD & Bộ Trang Lỗi Thương Hiệu**
+- [x] **F6-1 [P0] — SEO Động, JSON-LD & Bộ Trang Lỗi Thương Hiệu** *(Done: `next.config.ts` `authInterrupts`, `lib/seo.ts`, OG/Twitter/canonical root + `/products` + dynamic `generateMetadata` `/products/[id]`, JSON-LD `Organization`/`WebSite`/`Product`/`BreadcrumbList`, `robots.ts`, `sitemap.ts` dynamic products, `ErrorView` + `not-found.tsx`/`forbidden.tsx`/`error.tsx`/`global-error.tsx`; `typegen+lint+tsc+build` **0 error**, E2E `:8081/:3001` Light/Dark PASS)*
   - Triển khai `generateMetadata`, OpenGraph, Twitter Card và JSON-LD (`Organization`, `Product`, `BreadcrumbList`) cho `/`, `/products`, `/products/[id]`.
   - Tạo `sitemap.ts` (lấy sản phẩm động từ backend), `robots.ts` (chặn `/admin/**`, `/account/**`, `/checkout`, `/payment/**`).
   - Hoàn thiện bộ trang lỗi thương hiệu `not-found.tsx`, `error.tsx`, `global-error.tsx`, `forbidden.tsx` đồng bộ `DESIGN.md` với SVG editorial + CTA quay về an toàn.
