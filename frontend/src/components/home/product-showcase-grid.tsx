@@ -1,12 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductQuickViewDialog } from "@/components/product/quick-view-dialog";
 import type { ProductSummaryDto } from "@/types/api";
+
+const ProductQuickViewDialog = dynamic(
+  () =>
+    import("@/components/product/quick-view-dialog").then(
+      (mod) => mod.ProductQuickViewDialog
+    ),
+  { ssr: false }
+);
 
 interface ProductShowcaseGridProps {
   id?: string;
@@ -66,13 +74,15 @@ export function ProductShowcaseGrid({
         ))}
       </StaggerGrid>
 
-      <ProductQuickViewDialog
-        productId={quickViewId}
-        open={quickViewId !== null}
-        onOpenChange={(open) => {
-          if (!open) setQuickViewId(null);
-        }}
-      />
+      {quickViewId !== null ? (
+        <ProductQuickViewDialog
+          productId={quickViewId}
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) setQuickViewId(null);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

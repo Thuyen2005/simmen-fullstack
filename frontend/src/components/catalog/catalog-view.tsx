@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowUpDown, Loader2 } from "lucide-react";
 import { ActiveFilterChips } from "@/components/catalog/active-filter-chips";
@@ -11,8 +12,15 @@ import {
 import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductQuickViewDialog } from "@/components/product/quick-view-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+
+const ProductQuickViewDialog = dynamic(
+  () =>
+    import("@/components/product/quick-view-dialog").then(
+      (mod) => mod.ProductQuickViewDialog
+    ),
+  { ssr: false }
+);
 import {
   buildCatalogUrl,
   SORT_OPTIONS,
@@ -175,13 +183,15 @@ export function CatalogView({
         )}
       </div>
 
-      <ProductQuickViewDialog
-        productId={quickViewId}
-        open={quickViewId !== null}
-        onOpenChange={(open) => {
-          if (!open) setQuickViewId(null);
-        }}
-      />
+      {quickViewId !== null ? (
+        <ProductQuickViewDialog
+          productId={quickViewId}
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) setQuickViewId(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

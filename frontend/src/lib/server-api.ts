@@ -1,6 +1,6 @@
 import type { ApiResponse } from "@/types/api";
 
-function getBackendBaseUrl(): string {
+export function getBackendBaseUrl(): string {
   return (
     process.env.BACKEND_INTERNAL_URL || "http://localhost:8080"
   ).replace(/\/+$/, "");
@@ -11,15 +11,19 @@ export interface ServerFetchResult<T> {
   error: string | null;
 }
 
-export async function serverApiGet<T>(
-  path: string
+export async function fetchBackendJson<T>(
+  path: string,
+  init?: RequestInit
 ): Promise<ServerFetchResult<T>> {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   try {
     const res = await fetch(`${getBackendBaseUrl()}${normalizedPath}`, {
       method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
+      ...init,
+      headers: {
+        Accept: "application/json",
+        ...init?.headers,
+      },
     });
 
     if (!res.ok) {
@@ -44,4 +48,10 @@ export async function serverApiGet<T>(
       error: "Không thể kết nối máy chủ dữ liệu SIMMEN.",
     };
   }
+}
+
+export async function serverApiGet<T>(
+  path: string
+): Promise<ServerFetchResult<T>> {
+  return fetchBackendJson<T>(path, { cache: "no-store" });
 }

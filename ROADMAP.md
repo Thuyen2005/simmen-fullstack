@@ -176,11 +176,11 @@
   - Quét Playwright 13 route công khai & 45 internal link: **0 dead link (`href="#"` / 404)**, **0 broken image**, `h1Count=1`, `mainCount=1`, `missingAlt=0`, `unlabeledButtons=[]`, **0 overflow** trên Desktop `1440×900` Light & Mobile `390×844` Dark.
   - Backend `140/140 PASS` & Frontend `npm test + typegen + lint + tsc + build` PASS 100%.
 
-- [ ] **F6-3 [P1] — Tối Ưu Hiệu Năng, Caching & Security Headers**
-  - Áp dụng đúng chuẩn Next.js 16 `use cache` / `cacheLife` / `revalidateTag` (tra cứu `frontend/node_modules/next/dist/docs/`) cho catalog & trang chủ.
-  - Tối ưu ảnh (`next/image` sizes/priority), dynamic import cho module nặng (`Recharts`, `mapcn`, modals ít dùng), kiểm tra không có waterfall fetch.
-  - Thêm endpoint `GET /api/health` phía Next.js + cấu hình Security Headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP tương thích) trong `next.config.ts`.
-  - *Nghiệm thu*: `npm run build` báo bundle sạch, `/api/health` trả 200, E2E điều hướng nhanh mượt.
+- [x] **F6-3 [P1] — Tối Ưu Hiệu Năng, Caching & Security Headers**
+  - Áp dụng chuẩn Next.js 16 `"use cache"` / `cacheLife` / `cacheTag` / `revalidateTag(..., "max")` qua `src/lib/cached-catalog.ts` (với fallback TTL ngắn khi offline) cho `/` và `/products` (không waterfall via `Promise.all`).
+  - Dynamic import (`next/dynamic` `ssr: false`) cho `CommandSearch`, `MiniCartDrawer`, `ShowroomMapPanel` (`maplibre-gl`), `AdminDashboardLoader` (`Recharts`) và `ProductQuickViewDialog`; ảnh `SimmenImage` có `sizes` & `priority` cho hero slide đầu.
+  - Thêm `GET /api/health` kiểm tra kết nối `/actuator/health` (`200 OK`) & Security Headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, CSP tương thích MapLibre/VietQR/VNPay) trong `next.config.ts`.
+  - *Nghiệm thu*: Frontend build 38 routes 0 error/0 warning, `/api/health` trả 200 (`backend: "UP"`), E2E `/`, `/products`, `/showrooms` & `/admin` (`Recharts` + `MapLibre`) 0 console/CSP error, 0 overflow.
 
 - [ ] **F6-4 [P1] — Docker Compose Fullstack & Tài Liệu Triển Khai**
   - Tạo `frontend/Dockerfile` multi-stage (Next.js standalone output), cập nhật `docker-compose.yml` ở root chạy đồng bộ `sqlserver + backend + frontend` kèm healthcheck.

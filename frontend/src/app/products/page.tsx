@@ -6,9 +6,11 @@ import {
   buildCatalogApiPath,
   parseCatalogSearchParams,
 } from "@/lib/catalog-query";
+import {
+  getCachedCategories,
+  getCachedProductCatalog,
+} from "@/lib/cached-catalog";
 import { buildBreadcrumbJsonLd, safeJsonLd, toAbsoluteUrl } from "@/lib/seo";
-import { serverApiGet } from "@/lib/server-api";
-import type { CategoryDto, ProductCatalogResponse } from "@/types/api";
 
 export const metadata: Metadata = {
   title: "Bộ sưu tập Sản phẩm",
@@ -51,8 +53,8 @@ async function CatalogContent({
   const filters = parseCatalogSearchParams(rawParams);
 
   const [catalogRes, categoriesRes] = await Promise.all([
-    serverApiGet<ProductCatalogResponse>(buildCatalogApiPath(filters, 12)),
-    serverApiGet<CategoryDto[]>("/api/v1/categories"),
+    getCachedProductCatalog(buildCatalogApiPath(filters, 12)),
+    getCachedCategories(),
   ]);
 
   const categories = categoriesRes.data ?? [];

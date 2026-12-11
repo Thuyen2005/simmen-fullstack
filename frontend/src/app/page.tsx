@@ -12,11 +12,10 @@ import {
   buildWebsiteJsonLd,
   safeJsonLd,
 } from "@/lib/seo";
-import { serverApiGet } from "@/lib/server-api";
-import type { HomeCatalogResponse } from "@/types/api";
+import { getCachedHomeCatalog } from "@/lib/cached-catalog";
 
 async function HomeCatalogStream() {
-  const { data, error } = await serverApiGet<HomeCatalogResponse>("/api/v1/home");
+  const { data, error } = await getCachedHomeCatalog();
 
   if (!data) {
     return (

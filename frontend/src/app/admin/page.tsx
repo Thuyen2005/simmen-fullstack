@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { AdminDashboardView } from "@/components/admin/admin-dashboard-view";
+import { AdminDashboardLoader } from "@/components/admin/admin-dashboard-loader";
 
 export const metadata: Metadata = {
   title: "Dashboard Tổng quan",
 };
 
 export default function AdminDashboardPage() {
-  return <AdminDashboardView />;
+  return <AdminDashboardLoader />;
 }
