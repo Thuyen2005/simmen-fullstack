@@ -1,15 +1,14 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { RouteShell } from "@/components/shared/section-shell";
+import { AdminOrdersView } from "@/components/admin/admin-orders-view";
+import { BrandLoader } from "@/components/shared/brand-loader";
 
 export const metadata: Metadata = { title: "Quản lý Đơn hàng" };
 
 export default function AdminOrdersPage() {
   return (
-    <RouteShell
-      eyebrow="SIMMEN Admin"
-      title="Quản lý Đơn hàng & Giao vận"
-      description="Lọc đơn hàng, cập nhật trạng thái giao hàng, hoàn kho và in phiếu giao hàng."
-      milestoneRef="F5-4 [P1]"
-    />
+    <Suspense fallback={<BrandLoader label="Đang tải danh sách đơn hàng..." />}>
+      <AdminOrdersView />
+    </Suspense>
   );
 }

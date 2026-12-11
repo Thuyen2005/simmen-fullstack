@@ -154,7 +154,7 @@
   - CRUD danh mục với kiểm tra ràng buộc sản phẩm đang dùng.
   - *Nghiệm thu*: E2E tạo/sửa sản phẩm & danh mục trên `:8081/:3001`; reset DB sau test.
 
-- [ ] **F5-4 [P1] — Admin Đơn Hàng, Khách Hàng, Voucher & Đánh Giá (`/admin/orders`, `/admin/users`, `/admin/vouchers`, `/admin/reviews`)**
+- [x] **F5-4 [P1] — Admin Đơn Hàng, Khách Hàng, Voucher & Đánh Giá (`/admin/orders`, `/admin/users`, `/admin/vouchers`, `/admin/reviews`)** *(Done: `AdminOrdersView` + packing slip `@media print` + CSV export, `AdminUsersView` lock/role Confirm Dialog, `AdminVouchersView` CRUD + toggle, `AdminReviewsView` filter + hide/show/delete; `typegen+lint+tsc+build` **0 error**, E2E `:8081/:3001` Desktop/Mobile Light/Dark PASS, đã reset DB sạch)*
   - Quản lý đơn hàng: lọc trạng thái, mở Drawer xem chi tiết, cập nhật trạng thái (`Xác nhận` → `Đang giao` → `Hoàn tất` / `Hủy hoàn kho`), nút **In phiếu giao hàng (`@media print`)**.
   - Quản lý khách hàng: tìm kiếm, khóa/mở khóa tài khoản (Confirm Dialog).
   - Quản lý Voucher: tạo/sửa/vô hiệu hóa mã giảm giá.
