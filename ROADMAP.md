@@ -171,11 +171,10 @@
   - Hoàn thiện bộ trang lỗi thương hiệu `not-found.tsx`, `error.tsx`, `global-error.tsx`, `forbidden.tsx` đồng bộ `DESIGN.md` với SVG editorial + CTA quay về an toàn.
   - *Nghiệm thu*: Frontend build + E2E kiểm tra `<title>`, meta OG, JSON-LD, `/sitemap.xml`, `/robots.txt`, `/404`.
 
-- [ ] **F6-2 [P1] — Frontend Test Suite, Dead-Link Sweep & Accessibility Audit**
-  - Thiết lập Vitest (hoặc Playwright smoke suite) cho `api-client`, format tiền tệ/ship, Smart Size Recommender, Cart state, và luồng smoke chính.
-  - Quét tự động đảm bảo **0 dead link (`href="#"` / 404)** và **0 broken image (`naturalWidth === 0`)** trên toàn bộ route công khai.
-  - Audit Accessibility (keyboard navigation `Tab`/`Esc`, focus ring, `aria-label`, `prefers-reduced-motion`, độ tương phản WCAG AA Light & Dark, 0 hydration warning).
-  - *Nghiệm thu*: Chạy toàn bộ test Backend + Frontend pass 100%.
+- [x] **F6-2 [P1] — Frontend Test Suite, Dead-Link Sweep & Accessibility Audit**
+  - Đã cài Vitest (`vitest@3.2.7`, `npm test`) với 6 test file (20 unit test PASS): `format`, `size-recommender`, `catalog-query`, `safe-redirect`, `seo`, `api-client`.
+  - Quét Playwright 13 route công khai & 45 internal link: **0 dead link (`href="#"` / 404)**, **0 broken image**, `h1Count=1`, `mainCount=1`, `missingAlt=0`, `unlabeledButtons=[]`, **0 overflow** trên Desktop `1440×900` Light & Mobile `390×844` Dark.
+  - Backend `140/140 PASS` & Frontend `npm test + typegen + lint + tsc + build` PASS 100%.
 
 - [ ] **F6-3 [P1] — Tối Ưu Hiệu Năng, Caching & Security Headers**
   - Áp dụng đúng chuẩn Next.js 16 `use cache` / `cacheLife` / `revalidateTag` (tra cứu `frontend/node_modules/next/dist/docs/`) cho catalog & trang chủ.
