@@ -351,7 +351,7 @@ Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
   - Đăng ký listener ở `storefront-provider.tsx` (dedupe 3s, xóa auth state, toast & redirect route `/account`, `/admin`, `/checkout` về `/login?error=expired|locked&next=...`) và hiển thị banner trên `login-form.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS (Vitest 28/28 + build); Browser E2E `:8081/:3001` kiểm tra `/login?error=expired` & `/login?error=locked` trên Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F12-2 [P0] — Checkout Voucher Deep-Link Auto-Apply (`/checkout?voucher=CODE`) & Resilience**
+- [x] **F12-2 [P0] — Checkout Voucher Deep-Link Auto-Apply (`/checkout?voucher=CODE`) & Resilience** *(Done: thêm `useEffect` StrictMode-safe trong `checkout-view.tsx` tự động gọi `/api/v1/vouchers/validate` & áp dụng mã khi đi từ `/vouchers?` hoặc `?voucher=CODE`, kèm sửa `flex-wrap` stepper & `min-w-0` grid để mobile `390px` 0 overflow. Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**; Browser `/vouchers` -> `"Dùng ngay"` -> `/checkout?voucher=CHAOBAN` (`918.000₫` -> `888.000₫`) Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Tự động gọi `/api/v1/vouchers/validate` trong `checkout-view.tsx` khi đi từ `/vouchers` hoặc notification `?voucher=CODE`, tự áp giảm giá hoặc báo lý do nếu chưa đạt mức tối thiểu.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` đăng nhập `thuyen`, thêm hàng vào giỏ -> `/vouchers` bấm `"Dùng ngay"` -> `/checkout?voucher=...` tự động áp dụng 0 lỗi.
 

@@ -109,6 +109,7 @@ export function CheckoutView() {
   const prefilledRef = useRef(false);
   const submitLockRef = useRef(false);
   const voucherLockRef = useRef(false);
+  const autoAppliedVoucherRef = useRef<string | null>(null);
 
   const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
   const subtotal = cart?.totalAmount ?? 0;
@@ -167,6 +168,52 @@ export function CheckoutView() {
       active = false;
     };
   }, [auth?.user, isAuthenticated]);
+
+  useEffect(() => {
+    const code = initialVoucher.trim().toUpperCase();
+    if (!isAuthenticated || loadingSession || subtotal <= 0 || !code) return;
+    if (autoAppliedVoucherRef.current === code) return;
+
+    let active = true;
+
+    async function autoValidateVoucher() {
+      try {
+        const wrapped = await apiFetch<ApiResponse<VoucherCheckDto>>(
+          `/api/v1/vouchers/validate?code=${encodeURIComponent(code)}&subtotal=${subtotal}`,
+          { method: "GET", cache: "no-store" }
+        );
+        if (!active) return;
+        autoAppliedVoucherRef.current = code;
+        const res = wrapped.data;
+        if (res.valid) {
+          setAppliedVoucher(res);
+          setVoucherInput(res.code);
+          setVoucherError(null);
+          toast.success(
+            `Đã tự động áp dụng mã ${res.code} (-${formatVnd(res.discountAmount)})`
+          );
+        } else {
+          setAppliedVoucher(null);
+          setVoucherError(
+            res.message || "Mã giảm giá chưa đủ điều kiện áp dụng cho đơn hàng hiện tại."
+          );
+        }
+      } catch (err) {
+        if (!active) return;
+        autoAppliedVoucherRef.current = code;
+        setVoucherError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tự động kiểm tra mã giảm giá."
+        );
+      }
+    }
+
+    void autoValidateVoucher();
+    return () => {
+      active = false;
+    };
+  }, [initialVoucher, isAuthenticated, loadingSession, subtotal]);
 
   const effectiveDiscount = useMemo(() => {
     if (!appliedVoucher?.valid) return 0;
@@ -315,7 +362,7 @@ export function CheckoutView() {
           </h1>
         </div>
 
-        <ol className="flex items-center gap-2 text-xs font-medium sm:gap-3">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium sm:gap-3">
           <li className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
             <span className="flex size-6 items-center justify-center rounded-full bg-emerald-500/15">
               <Check className="size-3.5" />
@@ -324,7 +371,7 @@ export function CheckoutView() {
               Giỏ hàng
             </Link>
           </li>
-          <span className="h-px w-5 bg-[var(--sm-border)]" />
+          <span className="hidden h-px w-5 bg-[var(--sm-border)] sm:block" />
           <li
             className={cn(
               "flex items-center gap-1.5",
@@ -345,7 +392,7 @@ export function CheckoutView() {
             </span>
             <span>Thông tin & Thanh toán</span>
           </li>
-          <span className="h-px w-5 bg-[var(--sm-border)]" />
+          <span className="hidden h-px w-5 bg-[var(--sm-border)] sm:block" />
           <li
             className={cn(
               "flex items-center gap-1.5",
@@ -563,7 +610,7 @@ export function CheckoutView() {
       ) : (
         /* Step 2: Shipping, Voucher & Payment Form */
         <form onSubmit={handleSubmitOrder} noValidate className="grid gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {cartSyncNotices.length > 0 ? (
               <div
                 role="status"
@@ -796,7 +843,7 @@ export function CheckoutView() {
           </div>
 
           {/* Right Order Summary + Voucher */}
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <div className="sticky top-24 space-y-5 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-5 shadow-sm sm:p-6">
               <div className="flex items-center justify-between border-b border-[var(--sm-border)] pb-3">
                 <h2 className="font-heading text-xl font-medium text-foreground">
