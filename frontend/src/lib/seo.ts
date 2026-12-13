@@ -17,7 +17,12 @@ export function safeJsonLd(data: unknown): string {
 }
 
 export function buildOrganizationJsonLd() {
-  return {
+  const socialLinks = [
+    process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK?.trim(),
+    process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM?.trim(),
+  ].filter((url): url is string => Boolean(url && /^https?:\/\//i.test(url)));
+
+  const org: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "SIMMEN Menswear",
@@ -25,8 +30,13 @@ export function buildOrganizationJsonLd() {
     logo: toAbsoluteUrl("/images_simmen/banner_1.jpg"),
     description:
       "Thương hiệu thời trang nam thiết kế tối giản chuẩn phom dáng nam giới Việt — Polo, Sơ mi Oxford, Quần Tây Sidetab và Blazer.",
-    sameAs: ["https://www.facebook.com/", "https://www.instagram.com/"],
   };
+
+  if (socialLinks.length > 0) {
+    org.sameAs = socialLinks;
+  }
+
+  return org;
 }
 
 export function buildWebsiteJsonLd() {

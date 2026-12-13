@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildBreadcrumbJsonLd,
+  buildOrganizationJsonLd,
   buildProductJsonLd,
   safeJsonLd,
   toAbsoluteUrl,
@@ -76,5 +77,12 @@ describe("seo.ts", () => {
     ]);
     expect(crumbs.itemListElement).toHaveLength(2);
     expect(crumbs.itemListElement[1].position).toBe(2);
+  });
+
+  it("omits placeholder sameAs links in Organization JSON-LD unless configured", () => {
+    const org = buildOrganizationJsonLd();
+    expect(org["@type"]).toBe("Organization");
+    expect(org.name).toBe("SIMMEN Menswear");
+    expect(org.sameAs).toBeUndefined();
   });
 });

@@ -296,7 +296,7 @@ Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
   - Tinh chỉnh responsive thanh lọc `/admin/products` trên `390px`, căn dọc `#catalog-sort` ở `/products`, và thêm `pb-20` cho `AdminProductDrawer`.
   - *Nghiệm thu*: Frontend Gate PASS; E2E `:8081/:3001` set 1 size về `0` (các size khác còn hàng) -> chọn được size hết để hiện form Stock Alert & quay lại size còn hàng; Mobile `390×844` Dark 0 overflow/console lỗi; reset DB sạch.
 
-- [ ] **F10-2 [P1] — Brand App Icons (`icon.tsx`, `apple-icon.tsx`), Starter Asset Cleanup & SEO Schema Polish**
+- [x] **F10-2 [P1] — Brand App Icons (`icon.tsx`, `apple-icon.tsx`), Starter Asset Cleanup & SEO Schema Polish** *(Done: `icon.tsx` 32×32 + `apple-icon.tsx` 180×180 `#0b0d11`/`#b8924a`, cập nhật `manifest.ts`, xóa 5 SVG starter thừa trong `frontend/public/`, bỏ `sameAs` giả trong `buildOrganizationJsonLd()` + test `seo.test.ts`; Frontend `Vitest 26/26 + typegen + lint + tsc + build` **0 error (43 routes)**, `/icon` `200` + `/apple-icon` `200`, Browser Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Thêm `frontend/src/app/icon.tsx` (`32×32`) & `frontend/src/app/apple-icon.tsx` (`180×180`) theo gu Quiet Luxury (`#0b0d11` + `#b8924a`), cập nhật `manifest.ts`, dọn 5 file SVG starter thừa trong `frontend/public/`, và dùng env cho `sameAs` trong `buildOrganizationJsonLd()` kèm test `seo.test.ts`.
   - *Nghiệm thu*: Frontend Gate PASS (build lộ rõ `/icon` & `/apple-icon`); E2E `:8081/:3001` kiểm tra HTTP `200`, `<link rel="icon">` / `<link rel="apple-touch-icon">` & Desktop Light / Mobile Dark 0 lỗi.
 
