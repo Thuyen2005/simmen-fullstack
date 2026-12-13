@@ -61,10 +61,10 @@ export function SmartSizeModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-6 sm:max-w-xl">
-        <DialogHeader>
+      <DialogContent className="max-h-[90dvh] max-w-xl overflow-x-hidden overflow-y-auto p-5 sm:max-w-xl sm:p-6">
+        <DialogHeader className="min-w-0 pr-8">
           <DialogTitle className="font-heading flex items-center gap-2 text-xl">
-            <Ruler className="size-5 text-[var(--sm-gold)]" />
+            <Ruler className="size-5 shrink-0 text-[var(--sm-gold)]" />
             <span>Tư vấn &amp; Bảng thông số Size SIMMEN</span>
           </DialogTitle>
           <DialogDescription>
@@ -73,7 +73,7 @@ export function SmartSizeModal({
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="recommend" className="mt-2">
+        <Tabs defaultValue="recommend" className="mt-2 min-w-0">
           <TabsList className="w-full">
             <TabsTrigger value="recommend" className="flex-1">
               <Sparkles className="size-3.5" />
@@ -211,8 +211,8 @@ export function SmartSizeModal({
             </div>
           </TabsContent>
 
-          <TabsContent value="guide" className="mt-4">
-            <div className="overflow-hidden rounded-xl border border-[var(--sm-border)]">
+          <TabsContent value="guide" className="mt-4 min-w-0">
+            <div className="w-full overflow-x-auto rounded-xl border border-[var(--sm-border)]">
               <Table>
                 <TableHeader>
                   <TableRow>

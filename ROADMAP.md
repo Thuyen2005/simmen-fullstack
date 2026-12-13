@@ -432,7 +432,7 @@ Kết quả rà soát 7 trụ cột sau Round 14 (`F14-1`..`F14-4`):
   - Thêm `loadedProductId` + `retryTick` chống nháy dữ liệu cũ giữa 2 sản phẩm và hiện nút `"Thử lại"`, đổi `DialogContent` sang `max-h-[90dvh] overflow-y-auto` & khung ảnh mobile `aspect-[4/3]` trên `quick-view-dialog.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` kiểm tra mở Quick View 2 sản phẩm liên tiếp trên Desktop Light & narrow/mobile Dark 0 lỗi.
 
-- [ ] **F15-2 [P1] — PDP Mobile `TabsList` Wrapping Fix, `SmartSizeModal` Scroll Safety & Canonical Breadcrumb JSON-LD**
+- [x] **F15-2 [P1] — PDP Mobile `TabsList` Wrapping Fix, `SmartSizeModal` Scroll Safety & Canonical Breadcrumb JSON-LD** *(Done: thêm `h-auto group-data-horizontal/tabs:h-auto` cho `TabsList` ở `product-tabs.tsx`, `max-h-[90dvh] overflow-y-auto overflow-x-hidden` + `min-w-0` + `overflow-x-auto` bảng size cho `smart-size-modal.tsx`, `min-w-0` trên 2 cột grid ở `product-detail-client.tsx`, và chuẩn hóa `?categoryId=` trong `BreadcrumbList` tại `products/[id]/page.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/products/5` Desktop Light & Mobile `390×844` Dark (`TabsList` `343×92px`, `SmartSizeModal` `375×519px` 0 clipping) **0 lỗi**, đã tắt `:8081/:3001`)*
   - Thêm `h-auto group-data-horizontal/tabs:h-auto` cho `TabsList` ở `product-tabs.tsx`, `max-h-[90dvh] overflow-y-auto` cho `smart-size-modal.tsx`, `min-w-0` trên 2 cột grid ở `product-detail-client.tsx`, và chuẩn hóa `?categoryId=` trong `BreadcrumbList` tại `products/[id]/page.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/products/5` Desktop Light & Mobile `390×844` Dark kiểm tra `TabsList` & `SmartSizeModal` 0 overlap, 0 overflow, 0 lỗi.
 

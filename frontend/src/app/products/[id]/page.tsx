@@ -97,7 +97,7 @@ async function ProductDetailLoader({
       ? [
           {
             name: product.categoryName,
-            path: `/products?category=${product.categoryId}`,
+            path: `/products?categoryId=${product.categoryId}`,
           },
         ]
       : []),

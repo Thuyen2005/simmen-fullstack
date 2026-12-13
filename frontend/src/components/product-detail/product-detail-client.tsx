@@ -299,7 +299,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       {/* Main 12-col Grid */}
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Gallery */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <ProductGallery
             images={product.galleryImages}
             productName={product.productName}
@@ -307,7 +307,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         </div>
 
         {/* Right: Purchase Panel */}
-        <div className="space-y-6 lg:col-span-6">
+        <div className="min-w-0 space-y-6 lg:col-span-6">
           <div className="border-b border-[var(--sm-border)] pb-5">
             <span className="text-xs font-semibold tracking-[0.2em] text-[var(--sm-gold)] uppercase">
               {product.categoryName}

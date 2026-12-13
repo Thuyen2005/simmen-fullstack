@@ -175,7 +175,7 @@ export function ProductTabs({
       >
         <TabsList
           variant="line"
-          className="mb-6 flex w-full flex-wrap justify-start gap-2 border-b border-[var(--sm-border)] pb-1"
+          className="mb-6 flex h-auto w-full flex-wrap justify-start gap-2 border-b border-[var(--sm-border)] pb-1 group-data-horizontal/tabs:h-auto"
         >
           <TabsTrigger value="description" className="px-4 py-2 text-sm">
             Mô tả thiết kế
