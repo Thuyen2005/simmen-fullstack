@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Loader2,
   PackageSearch,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useStorefront } from "@/components/providers/storefront-provider";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
@@ -34,19 +36,25 @@ function formatOrderDate(raw: string): string {
 export function TrackOrderView() {
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get("orderId") || "";
+  const { auth } = useStorefront();
 
   const [orderIdInput, setOrderIdInput] = useState(initialOrderId);
   const [contactInput, setContactInput] = useState("");
+  const [contactTouched, setContactTouched] = useState(false);
   const [result, setResult] = useState<OrderTrackDto | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+
+  const effectiveContact = contactTouched
+    ? contactInput
+    : contactInput || auth?.user?.phone || auth?.user?.email || "";
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (searching) return;
 
     const cleanId = orderIdInput.trim().replace(/^#/, "");
-    const cleanContact = contactInput.trim();
+    const cleanContact = effectiveContact.trim();
     if (!/^\d+$/.test(cleanId)) {
       setErrorMsg("Vui lòng nhập mã đơn hàng hợp lệ (chỉ gồm chữ số).");
       return;
@@ -124,8 +132,11 @@ export function TrackOrderView() {
             </label>
             <Input
               id="track-contact"
-              value={contactInput}
-              onChange={(e) => setContactInput(e.target.value)}
+              value={effectiveContact}
+              onChange={(e) => {
+                setContactTouched(true);
+                setContactInput(e.target.value);
+              }}
               placeholder="0901234567 hoặc email@simmen.vn"
               className="h-11 rounded-xl"
             />
@@ -153,12 +164,25 @@ export function TrackOrderView() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 text-xs text-[var(--sm-muted)]">
-          <ShieldCheck className="size-4 shrink-0 text-[var(--sm-gold)]" />
-          <span>
-            Thông tin người nhận được che một phần tự động để bảo vệ quyền riêng
-            tư khách hàng.
-          </span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--sm-muted)]">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="size-4 shrink-0 text-[var(--sm-gold)]" />
+            <span>
+              Thông tin người nhận được che một phần tự động để bảo vệ quyền
+              riêng tư khách hàng.
+            </span>
+          </div>
+
+          {auth?.authenticated ? (
+            <Link
+              href="/account/orders"
+              data-testid="track-account-orders-link"
+              className="inline-flex items-center gap-1 font-medium text-[var(--sm-gold)] hover:underline"
+            >
+              <span>Xem toàn bộ đơn hàng của bạn</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          ) : null}
         </div>
       </form>
 

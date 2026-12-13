@@ -383,7 +383,7 @@ Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
   - Thêm `visibilitychange` instant poll, tự refresh khi countdown về `00:00`, ẩn spinner polling khi đã hủy/hết hạn, và `min-w-0` + `break-all` cho thẻ chuyển khoản trên `payment-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E tạo đơn VietQR trên Desktop Light & Mobile `390px` Dark, xác nhận QR/countdown/0 tràn ngang 0 lỗi rồi reset DB sạch.
 
-- [ ] **F13-3 [P1] — Frictionless Order Tracking for Signed-In Members (`/track-order?orderId=`)**
+- [x] **F13-3 [P1] — Frictionless Order Tracking for Signed-In Members (`/track-order?orderId=`)** *(Done: tự prefill derived SĐT/Email cho thành viên đang đăng nhập (`effectiveContact`, giữ trống với khách) và thêm link tắt `/account/orders` trong `track-order-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser guest vs `thuyen` trên `/track-order?orderId=1` Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Tự prefill derived SĐT/Email cho thành viên đang đăng nhập (giữ trống với khách) và thêm link tắt `/account/orders` trong `track-order-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E guest vs `thuyen` trên `/track-order?orderId=1` Desktop Light & Mobile Dark 0 lỗi.
 
