@@ -282,8 +282,12 @@ export function AdminOrdersView() {
     }
   }
 
+  const csvParams = new URLSearchParams();
+  if (statusFilter) csvParams.set("status", statusFilter);
+  if (submittedQ) csvParams.set("q", submittedQ);
+  const csvQuery = csvParams.toString();
   const csvUrl = `/api/v1/admin/orders/export.csv${
-    statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : ""
+    csvQuery ? `?${csvQuery}` : ""
   }`;
 
   return (

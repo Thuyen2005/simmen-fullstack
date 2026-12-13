@@ -594,24 +594,24 @@ function AdminProductDrawerInner({
                           />
                         </div>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div>
-                            <label className="mb-1 block text-xs font-medium">
-                              Danh mục *
-                            </label>
-                            <select
-                              value={effectiveCategoryId}
-                              onChange={(e) => setCategoryId(e.target.value)}
-                              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-normal outline-none focus:border-[var(--sm-gold)]"
-                            >
-                              {categories.map((c) => (
-                                <option key={c.categoryId} value={c.categoryId}>
-                                  {c.categoryName}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium">
+                            Danh mục *
+                          </label>
+                          <select
+                            value={effectiveCategoryId}
+                            onChange={(e) => setCategoryId(e.target.value)}
+                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-normal outline-none focus:border-[var(--sm-gold)]"
+                          >
+                            {categories.map((c) => (
+                              <option key={c.categoryId} value={c.categoryId}>
+                                {c.categoryName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
+                        <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <label className="mb-1 block text-xs font-medium">
                               Giá bán (VNĐ) *
@@ -626,9 +626,7 @@ function AdminProductDrawerInner({
                               placeholder="590000"
                             />
                           </div>
-                        </div>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
                           <div>
                             <label className="mb-1 block text-xs font-medium">
                               Tồn kho tổng
@@ -641,16 +639,17 @@ function AdminProductDrawerInner({
                               data-testid="admin-product-stock-input"
                             />
                           </div>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium">
-                              Danh sách Size
-                            </label>
-                            <Input
-                              value={sizeList}
-                              onChange={(e) => setSizeList(e.target.value)}
-                              placeholder="M,L,XL,XXL"
-                            />
-                          </div>
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-xs font-medium">
+                            Danh sách Size
+                          </label>
+                          <Input
+                            value={sizeList}
+                            onChange={(e) => setSizeList(e.target.value)}
+                            placeholder="M,L,XL,XXL"
+                          />
                         </div>
 
                         <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs font-medium">

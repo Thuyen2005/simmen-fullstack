@@ -339,6 +339,32 @@ class V1AdminApiTest {
         }
     }
 
+    @Test
+    void adminOrdersCsvExportShouldFilterBySearchKeyword() throws Exception {
+        SimmenUserDetails admin = adminPrincipal();
+
+        MvcResult allRes = mockMvc.perform(get("/api/v1/admin/orders/export.csv")
+                        .with(user(admin)))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, org.hamcrest.Matchers.containsString("text/csv")))
+                .andReturn();
+        String allCsv = new String(allRes.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+        assertTrue(allCsv.startsWith("\uFEFFOrderId,OrderDate,ReceiverName"),
+                "CSV should start with UTF-8 BOM and header row");
+        String[] allLines = allCsv.trim().split("\\R");
+        assertTrue(allLines.length > 1, "Unfiltered CSV export should include seeded order rows");
+
+        MvcResult emptyRes = mockMvc.perform(get("/api/v1/admin/orders/export.csv")
+                        .param("q", "SIMMEN_NO_MATCH_999999")
+                        .with(user(admin)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String emptyCsv = new String(emptyRes.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+        assertTrue(emptyCsv.startsWith("\uFEFFOrderId,OrderDate,ReceiverName"));
+        String[] emptyLines = emptyCsv.trim().split("\\R");
+        assertEquals(1, emptyLines.length, "Non-matching ?q filter should export header row only");
+    }
+
     private static Integer extractFirstId(String json, Pattern pattern) {
         Matcher matcher = pattern.matcher(json);
         return matcher.find() ? Integer.valueOf(matcher.group(1)) : null;

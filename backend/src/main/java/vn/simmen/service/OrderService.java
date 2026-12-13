@@ -469,13 +469,19 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<Order> getOrdersForCsvExport(Integer statusFilter, int maxRows) {
+        return getOrdersForCsvExport(statusFilter, null, maxRows);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Order> getOrdersForCsvExport(Integer statusFilter, String keyword, int maxRows) {
         int safeLimit = Math.max(1, Math.min(maxRows, 10_000));
         Integer normalizedStatus = (statusFilter != null && statusFilter >= Order.STATUS_PENDING
                 && statusFilter <= Order.STATUS_CANCELLED) ? statusFilter : null;
+        String pattern = PaginationUtils.escapeLikePattern(keyword);
         Sort sort = Sort.by(Sort.Order.desc("orderDate"), Sort.Order.desc("orderId"));
         return orderRepository.searchAdminOrders(
                 normalizedStatus,
-                null,
+                pattern,
                 org.springframework.data.domain.PageRequest.of(0, safeLimit, sort)).getContent();
     }
 

@@ -355,7 +355,7 @@ Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
   - Tự động gọi `/api/v1/vouchers/validate` trong `checkout-view.tsx` khi đi từ `/vouchers` hoặc notification `?voucher=CODE`, tự áp giảm giá hoặc báo lý do nếu chưa đạt mức tối thiểu.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` đăng nhập `thuyen`, thêm hàng vào giỏ -> `/vouchers` bấm `"Dùng ngay"` -> `/checkout?voucher=...` tự động áp dụng 0 lỗi.
 
-- [ ] **F12-3 [P1] — Filtered Admin CSV Export (`status` + `q`), Track-Order Rate-Limit Hardening & Product Drawer Layout**
+- [x] **F12-3 [P1] — Filtered Admin CSV Export (`status` + `q`), Track-Order Rate-Limit Hardening & Product Drawer Layout** *(Done: thêm lọc `?q=` cho `V1AdminOrderController.exportCsv` & `OrderService.getOrdersForCsvExport`, đưa `GET /api/v1/orders/track` vào bucket `"AUTH"` ở `RateLimitFilter.java` + test `V1AdminApiTest` & `SecurityRedTeamTest`; truyền `statusFilter` + `submittedQ` vào `csvUrl` ở `admin-orders-view.tsx` và tách `<select>` Danh mục full-width ở `admin-product-drawer.tsx`. Backend `153/153 PASS`, Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Backend: hỗ trợ `?q=` cho `V1AdminOrderController.exportCsv` + `OrderService.getOrdersForCsvExport`, đưa `GET /api/v1/orders/track` vào bucket `"AUTH"` trong `RateLimitFilter.java`, bổ sung test backend.
   - Frontend: truyền `statusFilter` + `submittedQ` vào `csvUrl` ở `admin-orders-view.tsx` và tách `<select>` Danh mục thành full-width trong `admin-product-drawer.tsx`.
   - *Nghiệm thu*: Backend Gate PASS; Frontend Gate PASS; Browser E2E `/admin/orders` & `/admin/products?edit=5` Desktop Light & Mobile Dark 0 lỗi.

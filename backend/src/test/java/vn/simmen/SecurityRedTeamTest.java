@@ -241,4 +241,27 @@ class SecurityRedTeamTest {
         assertEquals(302, res2.getStatus());
         assertEquals("/login?error=captcha", res2.getRedirectedUrl());
     }
+
+    @Test
+    void trackOrderEndpointShouldUseStrictAuthRateLimitBucket() throws Exception {
+        var filter = new vn.simmen.security.RateLimitFilter(true, 60, 2, 10);
+
+        for (int i = 0; i < 2; i++) {
+            var req = new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/orders/track");
+            req.setRemoteAddr("198.51.100.77");
+            var res = new org.springframework.mock.web.MockHttpServletResponse();
+            filter.doFilter(req, res, new org.springframework.mock.web.MockFilterChain());
+            assertEquals(200, res.getStatus());
+        }
+
+        var blockedReq = new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/orders/track");
+        blockedReq.setRemoteAddr("198.51.100.77");
+        var blockedRes = new org.springframework.mock.web.MockHttpServletResponse();
+        filter.doFilter(blockedReq, blockedRes, new org.springframework.mock.web.MockFilterChain());
+
+        assertEquals(429, blockedRes.getStatus());
+        org.junit.jupiter.api.Assertions.assertTrue(
+                blockedRes.getContentType() != null && blockedRes.getContentType().contains("application/problem+json"));
+        org.junit.jupiter.api.Assertions.assertTrue(blockedRes.getContentAsString().contains("TOO_MANY_REQUESTS"));
+    }
 }

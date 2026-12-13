@@ -70,9 +70,11 @@ public class V1AdminOrderController {
 
     @GetMapping("/export.csv")
     public ResponseEntity<byte[]> exportCsv(
-            @RequestParam(name = "status", required = false) String statusParam) {
+            @RequestParam(name = "status", required = false) String statusParam,
+            @RequestParam(name = "q", required = false) String qParam) {
         Integer statusFilter = parseStatusFilter(statusParam);
-        List<Order> orders = orderService.getOrdersForCsvExport(statusFilter, MAX_CSV_EXPORT_ROWS);
+        String cleanKeyword = PaginationUtils.clampKeyword(qParam, 100);
+        List<Order> orders = orderService.getOrdersForCsvExport(statusFilter, cleanKeyword, MAX_CSV_EXPORT_ROWS);
         StringBuilder sb = new StringBuilder();
         sb.append("OrderId,OrderDate,ReceiverName,ReceiverPhone,ShippingAddress,VoucherCode,DiscountAmount,ShippingFee,TotalAmount,PaymentMethod,Status\r\n");
         for (Order o : orders) {

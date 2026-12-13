@@ -158,28 +158,29 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/payments/vnpay-ipn")) {
             return null;
         }
-        if ("POST".equalsIgnoreCase(method) && (
-                "/login".equals(path)
-                || "/register".equals(path)
-                || "/forgot-password".equals(path)
-                || "/reset-password".equals(path)
-                || "/api/v1/auth/login".equals(path)
-                || "/api/v1/auth/register".equals(path)
-                || "/api/v1/auth/forgot-password".equals(path)
-                || "/api/v1/auth/reset-password".equals(path)
-                || "/checkout".equals(path)
-                || "/api/v1/orders".equals(path)
-                || (path.startsWith("/api/v1/orders/") && path.endsWith("/cancel"))
-                || (path.startsWith("/api/v1/payments/") && path.endsWith("/sandbox-confirm"))
-                || "/api/v1/account/password".equals(path)
-                || "/api/v1/account/loyalty/redeem".equals(path)
-                || "/profile/password".equals(path)
-                || "/profile/info".equals(path)
-                || "/profile/loyalty/redeem".equals(path)
-                || (path.startsWith("/orders/") && path.endsWith("/cancel"))
-                || (path.startsWith("/payment/") && path.endsWith("/sandbox-confirm"))
-                || (path.startsWith("/product-detail/") && path.endsWith("/reviews"))
-                || (path.startsWith("/api/v1/products/") && (path.endsWith("/reviews") || path.endsWith("/stock-alerts"))))) {
+        if (("GET".equalsIgnoreCase(method) && "/api/v1/orders/track".equals(path))
+                || ("POST".equalsIgnoreCase(method) && (
+                        "/login".equals(path)
+                        || "/register".equals(path)
+                        || "/forgot-password".equals(path)
+                        || "/reset-password".equals(path)
+                        || "/api/v1/auth/login".equals(path)
+                        || "/api/v1/auth/register".equals(path)
+                        || "/api/v1/auth/forgot-password".equals(path)
+                        || "/api/v1/auth/reset-password".equals(path)
+                        || "/checkout".equals(path)
+                        || "/api/v1/orders".equals(path)
+                        || (path.startsWith("/api/v1/orders/") && path.endsWith("/cancel"))
+                        || (path.startsWith("/api/v1/payments/") && path.endsWith("/sandbox-confirm"))
+                        || "/api/v1/account/password".equals(path)
+                        || "/api/v1/account/loyalty/redeem".equals(path)
+                        || "/profile/password".equals(path)
+                        || "/profile/info".equals(path)
+                        || "/profile/loyalty/redeem".equals(path)
+                        || (path.startsWith("/orders/") && path.endsWith("/cancel"))
+                        || (path.startsWith("/payment/") && path.endsWith("/sandbox-confirm"))
+                        || (path.startsWith("/product-detail/") && path.endsWith("/reviews"))
+                        || (path.startsWith("/api/v1/products/") && (path.endsWith("/reviews") || path.endsWith("/stock-alerts")))))) {
             return "AUTH";
         }
         if (path.startsWith("/api/")
