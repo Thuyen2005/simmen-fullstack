@@ -392,7 +392,7 @@ Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
 
 ---
 
-## Round 14 — Account Hub Error Recovery, ⌘K Search Resilience & Wishlist Edge Cases
+## Round 14 — Đã Hoàn Tất (`F14-1`..`F14-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, `SheetContent` width override chuẩn, Payment instant tab-return/expiry polling & Member track-order prefill hoàn chỉnh.
@@ -414,7 +414,7 @@ Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
   - Phân tách nhánh `page > 1 && wishlistIds.length > 0` ("Quay lại trang trước") và `wishlistIds.length > 0` ("Tải lại danh sách") khỏi nhánh trống hoàn toàn trong `wishlist-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/wishlist` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F14-4 [P1] — Round 14 Full Regression Sweep & Verification**
+- [x] **F14-4 [P1] — Round 14 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop Light & Mobile Dark (`/`, `/account/loyalty`, `/wishlist`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
