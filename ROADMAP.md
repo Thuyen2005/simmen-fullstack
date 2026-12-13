@@ -321,7 +321,7 @@ Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
   - Bổ sung integration test trong `V1AuthApiTest.java` kiểm chứng cả `SESSION_EXPIRED` (user active hết phiên) và `ACCOUNT_LOCKED` (user bị khóa).
   - *Nghiệm thu*: Backend `.\mvnw.cmd test` 100% PASS.
 
-- [ ] **F11-2 [P0] — Full Cart Lifecycle: `POST /api/v1/cart/clear` & Confirm Clear Cart Dialog**
+- [x] **F11-2 [P0] — Full Cart Lifecycle: `POST /api/v1/cart/clear` & Confirm Clear Cart Dialog** *(Done: thêm `POST /api/v1/cart/clear` trong `V1CartController.java` + `SecurityConfig.java` + test `V1StorefrontMigrationApiTest`, `clearCart()` Optimistic UI trong `storefront-provider.tsx` & nút "Xóa tất cả" kèm Confirm `<Dialog>` trên `cart-page-view.tsx`; Backend `151/151 PASS`, Frontend `26/26 + build` **0 error**, Browser E2E Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Backend: thêm `@PostMapping("/clear")` trong `V1CartController.java` + mở `permitAll()` trong `SecurityConfig.java` (vẫn bắt buộc CSRF) + test trong `V1StorefrontMigrationApiTest.java`.
   - Frontend: bổ sung `clearCart()` (Optimistic UI + rollback) trong `storefront-provider.tsx` và nút `"Xóa tất cả"` kèm Confirm `<Dialog>` trên `/cart` (`cart-page-view.tsx`).
   - *Nghiệm thu*: Backend & Frontend Gate PASS; Browser E2E `:8081/:3001` Desktop Light & Mobile Dark hủy rồi xác nhận xóa sạch giỏ hàng 0 lỗi.

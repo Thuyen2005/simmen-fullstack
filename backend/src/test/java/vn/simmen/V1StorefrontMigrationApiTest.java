@@ -139,6 +139,27 @@ class V1StorefrontMigrationApiTest {
                         .content("{\"key\":\"" + key + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalItems").value(0));
+
+        // Re-add item then test clear cart (403 without CSRF, 200 with CSRF)
+        mockMvc.perform(post("/api/v1/cart/add")
+                        .session(session)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":1,\"size\":\"XL\",\"quantity\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalItems").value(1));
+
+        mockMvc.perform(post("/api/v1/cart/clear").session(session))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/v1/cart/clear")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.status").value("CLEARED"))
+                .andExpect(jsonPath("$.data.totalItems").value(0))
+                .andExpect(jsonPath("$.data.items", hasSize(0)));
     }
 
     @Test

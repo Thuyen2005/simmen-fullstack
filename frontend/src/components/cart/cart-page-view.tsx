@@ -22,6 +22,15 @@ import { useStorefront } from "@/components/providers/storefront-provider";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimmenImage } from "@/components/shared/simmen-image";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatVnd } from "@/lib/format";
 import { useMounted } from "@/lib/use-mounted";
 import type { ProductSummaryDto } from "@/types/api";
@@ -49,8 +58,22 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
     mutatingCartKeys,
     updateCartItem,
     removeCartItem,
+    clearCart,
   } = useStorefront();
   const [quickViewId, setQuickViewId] = useState<number | null>(null);
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [clearingCart, setClearingCart] = useState(false);
+
+  async function handleConfirmClearCart() {
+    if (clearingCart) return;
+    setClearingCart(true);
+    try {
+      await clearCart();
+      setClearDialogOpen(false);
+    } finally {
+      setClearingCart(false);
+    }
+  }
 
   const items = cart?.items ?? [];
   const totalAmount = cart?.totalAmount ?? 0;
@@ -84,18 +107,34 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
         <span className="font-medium text-foreground">Giỏ hàng</span>
       </nav>
 
-      <header className="mb-8 border-b border-[var(--sm-border)] pb-6">
-        <span className="text-xs font-semibold tracking-[0.2em] text-[var(--sm-gold)] uppercase">
-          SIMMEN SHOPPING BAG
-        </span>
-        <h1 className="font-heading mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Giỏ hàng của bạn{" "}
-          {cartCount > 0 ? (
-            <span className="sm-tabular text-xl font-normal text-[var(--sm-muted)]">
-              ({cartCount} sản phẩm)
-            </span>
-          ) : null}
-        </h1>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--sm-border)] pb-6">
+        <div>
+          <span className="text-xs font-semibold tracking-[0.2em] text-[var(--sm-gold)] uppercase">
+            SIMMEN SHOPPING BAG
+          </span>
+          <h1 className="font-heading mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Giỏ hàng của bạn{" "}
+            {cartCount > 0 ? (
+              <span className="sm-tabular text-xl font-normal text-[var(--sm-muted)]">
+                ({cartCount} sản phẩm)
+              </span>
+            ) : null}
+          </h1>
+        </div>
+
+        {items.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="cart-clear-trigger"
+            onClick={() => setClearDialogOpen(true)}
+            className="rounded-full text-xs text-[var(--sm-muted)] hover:border-[var(--sm-crimson)]/50 hover:text-[var(--sm-crimson)]"
+          >
+            <Trash2 className="size-3.5" />
+            <span>Xóa tất cả</span>
+          </Button>
+        ) : null}
       </header>
 
       {cartSyncNotices.length > 0 ? (
@@ -357,6 +396,41 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
           if (!open) setQuickViewId(null);
         }}
       />
+
+      <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-xl">
+              Xóa toàn bộ giỏ hàng?
+            </DialogTitle>
+            <DialogDescription>
+              Thao tác này sẽ gỡ bỏ toàn bộ {cartCount} sản phẩm hiện có trong
+              giỏ hàng của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={clearingCart}
+              onClick={() => setClearDialogOpen(false)}
+              className="rounded-full"
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={clearingCart}
+              data-testid="cart-clear-confirm"
+              onClick={() => void handleConfirmClearCart()}
+              className="rounded-full"
+            >
+              {clearingCart ? "Đang xóa..." : "Xóa tất cả"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

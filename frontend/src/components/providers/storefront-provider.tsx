@@ -52,6 +52,7 @@ interface StorefrontContextValue {
   ) => Promise<boolean>;
   updateCartItem: (key: string, quantity: number) => Promise<void>;
   removeCartItem: (key: string) => Promise<void>;
+  clearCart: () => Promise<void>;
   toggleWishlist: (productId: number) => Promise<void>;
 }
 
@@ -325,6 +326,33 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     [applyCartPayload, cart]
   );
 
+  const clearCart = useCallback(async () => {
+    const snapshot = cart;
+    if (snapshot) {
+      setCart(computeOptimisticCart(snapshot, []));
+    }
+
+    try {
+      const res = await apiFetch<ApiResponse<CartPayload>>("/api/v1/cart/clear", {
+        method: "POST",
+      });
+      const payload = res.data;
+      applyCartPayload(payload);
+      toast.success(
+        payload.message || "Đã xóa toàn bộ sản phẩm trong giỏ hàng."
+      );
+    } catch (err) {
+      if (snapshot) {
+        setCart(snapshot);
+      }
+      const msg =
+        err instanceof ApiClientError
+          ? err.message
+          : "Không thể xóa toàn bộ giỏ hàng.";
+      toast.error(msg);
+    }
+  }, [applyCartPayload, cart]);
+
   const toggleWishlist = useCallback(
     async (productId: number) => {
       if (!auth?.authenticated) {
@@ -438,6 +466,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         quickAddToCart,
         updateCartItem,
         removeCartItem,
+        clearCart,
         toggleWishlist,
       }}
     >

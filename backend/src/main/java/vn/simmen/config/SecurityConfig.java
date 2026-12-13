@@ -218,7 +218,7 @@ public class SecurityConfig {
                         "/api/v1/auth/login", "/api/v1/auth/register",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
                         "/api/v1/auth/reset-password",
-                        "/api/v1/cart/add", "/api/v1/cart/update", "/api/v1/cart/remove",
+                        "/api/v1/cart/add", "/api/v1/cart/update", "/api/v1/cart/remove", "/api/v1/cart/clear",
                         "/api/v1/products/*/stock-alerts").permitAll()
                 .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
                         "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",

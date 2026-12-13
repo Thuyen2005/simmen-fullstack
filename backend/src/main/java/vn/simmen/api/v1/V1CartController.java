@@ -97,6 +97,17 @@ public class V1CartController {
                 .body(ApiResponse.ok(msg, payload));
     }
 
+    @PostMapping("/clear")
+    public ResponseEntity<ApiResponse<CartPayloadDto>> clearCart(HttpSession session) {
+        cartService.clear(session);
+        ShoppingCart cart = cartService.getCart(session, false);
+        String msg = "Đã xóa toàn bộ sản phẩm trong giỏ hàng.";
+        CartPayloadDto payload = buildCartPayload("CLEARED", msg, cart, session);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(msg, payload));
+    }
+
     private CartPayloadDto buildCartPayload(String status, String message, ShoppingCart cart, HttpSession session) {
         long total = cart.getTotalAmount();
         OrderService.ShippingSummary shipping = orderService.calculateShippingSummary(total);
