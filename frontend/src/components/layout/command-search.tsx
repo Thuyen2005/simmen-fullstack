@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Clock, Search, Tag } from "lucide-react";
+import { ArrowRight, Clock, Search, Tag, Trash2 } from "lucide-react";
 import {
   Command,
   CommandDialog,
@@ -58,7 +58,20 @@ export function CommandSearch() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductSuggestDto[]>([]);
   const [loading, setLoading] = useState(false);
+  const [settledQuery, setSettledQuery] = useState("");
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+
+  const clearRecentSearches = () => {
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(RECENT_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setRecentSearches([]);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -88,6 +101,7 @@ export function CommandSearch() {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
+      setSearchError(null);
       try {
         const res = await fetch(
           `/api/v1/products/suggest?q=${encodeURIComponent(trimmed)}`,
@@ -96,10 +110,21 @@ export function CommandSearch() {
         if (res.ok) {
           const json = (await res.json()) as ApiResponse<ProductSuggestDto[]>;
           setResults(Array.isArray(json.data) ? json.data : []);
+          setSearchError(null);
+        } else {
+          setResults([]);
+          setSearchError(
+            res.status === 429
+              ? "Bạn tìm kiếm hơi nhanh, vui lòng thử lại sau vài giây."
+              : "Không thể tải gợi ý sản phẩm lúc này."
+          );
         }
+        setSettledQuery(trimmed);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setResults([]);
+          setSearchError("Mất kết nối máy chủ khi tìm kiếm.");
+          setSettledQuery(trimmed);
         }
       } finally {
         setLoading(false);
@@ -130,6 +155,7 @@ export function CommandSearch() {
   };
 
   const hasQuery = query.trim().length > 0;
+  const isSearching = hasQuery && (loading || query.trim() !== settledQuery);
   const visibleResults = hasQuery ? results : [];
 
   return (
@@ -140,6 +166,8 @@ export function CommandSearch() {
         if (!open) {
           setQuery("");
           setResults([]);
+          setSettledQuery("");
+          setSearchError(null);
         }
       }}
       title="Tìm kiếm sản phẩm SIMMEN"
@@ -154,6 +182,8 @@ export function CommandSearch() {
             if (!val.trim()) {
               setResults([]);
               setLoading(false);
+              setSettledQuery("");
+              setSearchError(null);
             }
           }}
           placeholder="Tìm áo Polo, Sơ mi Oxford, Quần tây Sidetab..."
@@ -162,18 +192,32 @@ export function CommandSearch() {
           {!hasQuery ? (
             <>
               {recentSearches.length > 0 ? (
-                <CommandGroup heading="Tìm kiếm gần đây">
-                  {recentSearches.map((term) => (
-                    <CommandItem
-                      key={term}
-                      value={`recent-${term}`}
-                      onSelect={() => navigateToSearch(term)}
+                <div className="p-1">
+                  <div className="flex items-center justify-between px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                    <span>Tìm kiếm gần đây</span>
+                    <button
+                      type="button"
+                      onClick={clearRecentSearches}
+                      data-testid="search-clear-history"
+                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[var(--sm-muted)] transition-colors hover:text-[var(--sm-gold)]"
                     >
-                      <Clock className="size-4 text-[var(--sm-muted)]" />
-                      <span>{term}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
+                      <Trash2 className="size-3" />
+                      Xóa lịch sử
+                    </button>
+                  </div>
+                  <CommandGroup>
+                    {recentSearches.map((term) => (
+                      <CommandItem
+                        key={term}
+                        value={`recent-${term}`}
+                        onSelect={() => navigateToSearch(term)}
+                      >
+                        <Clock className="size-4 text-[var(--sm-muted)]" />
+                        <span>{term}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </div>
               ) : null}
               <CommandGroup heading="Gợi ý nổi bật">
                 {QUICK_TAGS.map((tag) => (
@@ -188,9 +232,16 @@ export function CommandSearch() {
                 ))}
               </CommandGroup>
             </>
-          ) : loading ? (
+          ) : isSearching ? (
             <div className="py-8 text-center text-sm text-[var(--sm-muted)]">
               Đang tìm kiếm tinh hoa SIMMEN...
+            </div>
+          ) : searchError ? (
+            <div
+              role="alert"
+              className="px-4 py-8 text-center text-sm text-destructive"
+            >
+              {searchError}
             </div>
           ) : visibleResults.length === 0 ? (
             <CommandEmpty>

@@ -406,7 +406,7 @@ Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
   - Bổ sung `loadError` + `EmptyState` (hoặc inline notice) có nút `"Thử lại"` cho `loyalty-view.tsx`, `addresses-view.tsx`, `profile-view.tsx` và `account-overview-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `:8081/:3001` kiểm tra `/account`, `/account/loyalty`, `/account/addresses`, `/account/profile` trên Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F14-2 [P1] — `⌘K` Command Search Resilience: Debounce Settled State, Error Feedback & Clear Recent Searches**
+- [x] **F14-2 [P1] — `⌘K` Command Search Resilience: Debounce Settled State, Error Feedback & Clear Recent Searches** *(Done: theo dõi `settledQuery` tránh nháy `"Không tìm thấy"` trong 220ms debounce, hiển thị `searchError` khi lỗi/429, và thêm nút `"Xóa lịch sử"` (`[data-testid="search-clear-history"]`) trong `command-search.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `⌘K` `"Oxford"`, lưu/xóa lịch sử gần đây & `"Polo"` Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Theo dõi `settledQuery` tránh nháy `"Không tìm thấy"` trong lúc debounce 220ms, hiển thị `searchError` khi lỗi/429, và thêm nút `"Xóa lịch sử"` ở `command-search.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` tìm `"Oxford"`, mở lại xem lịch sử gần đây & xóa sạch bằng `[data-testid="search-clear-history"]`, Desktop Light & Mobile Dark 0 lỗi.
 
