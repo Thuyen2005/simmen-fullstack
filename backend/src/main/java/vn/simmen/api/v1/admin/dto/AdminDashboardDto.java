@@ -17,6 +17,7 @@ public record AdminDashboardDto(
         long totalProducts,
         long totalCustomers,
         long lowStockCount,
+        long pendingStockAlertCount,
         long totalReviewsCount,
         long hiddenReviewsCount,
         List<RevenuePoint> revenueSeries,

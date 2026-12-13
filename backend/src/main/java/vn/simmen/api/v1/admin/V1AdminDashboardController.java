@@ -20,6 +20,7 @@ import vn.simmen.service.OrderService.AdminOrderPage;
 import vn.simmen.service.ReviewService;
 import vn.simmen.service.StatsService;
 import vn.simmen.service.StatsService.RevenuePoint;
+import vn.simmen.service.StockAlertService;
 
 @RestController
 @RequestMapping("/api/v1/admin/dashboard")
@@ -28,13 +29,16 @@ public class V1AdminDashboardController {
     private final StatsService statsService;
     private final OrderService orderService;
     private final ReviewService reviewService;
+    private final StockAlertService stockAlertService;
 
     public V1AdminDashboardController(StatsService statsService,
                                       OrderService orderService,
-                                      ReviewService reviewService) {
+                                      ReviewService reviewService,
+                                      StockAlertService stockAlertService) {
         this.statsService = statsService;
         this.orderService = orderService;
         this.reviewService = reviewService;
+        this.stockAlertService = stockAlertService;
     }
 
     @GetMapping
@@ -78,6 +82,7 @@ public class V1AdminDashboardController {
                 stats.totalProducts(),
                 stats.totalCustomers(),
                 stats.lowStockCount(),
+                stockAlertService.countPendingAlerts(),
                 reviewService.countAllReviews(),
                 reviewService.countHiddenReviews(),
                 series,

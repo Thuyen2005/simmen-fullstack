@@ -107,6 +107,7 @@ export interface AdminDashboardDto {
   totalProducts: number;
   totalCustomers: number;
   lowStockCount: number;
+  pendingStockAlertCount: number;
   totalReviewsCount: number;
   hiddenReviewsCount: number;
   revenueSeries: RevenuePoint[];

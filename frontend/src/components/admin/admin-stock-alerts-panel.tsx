@@ -93,8 +93,9 @@ export function AdminStockAlertsPanel() {
 
   return (
     <section
+      id="stock-alerts"
       data-testid="admin-stock-alerts-panel"
-      className="space-y-4 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-5"
+      className="scroll-mt-24 space-y-4 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">

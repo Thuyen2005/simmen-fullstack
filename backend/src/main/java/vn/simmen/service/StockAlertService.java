@@ -2,6 +2,7 @@ package vn.simmen.service;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,6 +20,7 @@ import vn.simmen.api.v1.common.ApiResourceNotFoundException;
 import vn.simmen.api.v1.common.PageResponse;
 import vn.simmen.api.v1.dto.StockAlertRequest;
 import vn.simmen.api.v1.dto.StockAlertResponse;
+import vn.simmen.entity.Notification;
 import vn.simmen.entity.Product;
 import vn.simmen.entity.StockAlert;
 import vn.simmen.repository.ProductRepository;
@@ -33,13 +35,21 @@ public class StockAlertService {
     private final StockAlertRepository stockAlertRepository;
     private final ProductRepository productRepository;
     private final EmailService emailService;
+    private final NotificationService notificationService;
 
     public StockAlertService(StockAlertRepository stockAlertRepository,
                              ProductRepository productRepository,
-                             EmailService emailService) {
+                             EmailService emailService,
+                             NotificationService notificationService) {
         this.stockAlertRepository = stockAlertRepository;
         this.productRepository = productRepository;
         this.emailService = emailService;
+        this.notificationService = notificationService;
+    }
+
+    @Transactional(readOnly = true)
+    public long countPendingAlerts() {
+        return stockAlertRepository.countByStatus(STATUS_PENDING);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -126,6 +136,7 @@ public class StockAlertService {
         stockAlertRepository.saveAll(pending);
 
         String productName = product.getProductName();
+        Set<Integer> notifiedUserIds = new LinkedHashSet<>();
         for (StockAlert alert : pending) {
             emailService.sendStockAlertNotification(
                     alert.getEmail(),
@@ -133,8 +144,36 @@ public class StockAlertService {
                     productName,
                     alert.getSize(),
                     alert.getColorName());
+            if (alert.getUserId() != null) {
+                notifiedUserIds.add(alert.getUserId());
+            }
+        }
+        if (!notifiedUserIds.isEmpty()) {
+            String safeName = productName != null && !productName.isBlank()
+                    ? productName.trim()
+                    : "Sản phẩm #" + productId;
+            String title = clampText("Sản phẩm bạn quan tâm đã có lại hàng", 120);
+            String message = clampText(
+                    "Thiết kế " + safeName + " đã bổ sung tồn kho. Đặt mua ngay trước khi hết size.",
+                    300);
+            String linkUrl = "/products/" + productId;
+            for (Integer userId : notifiedUserIds) {
+                notificationService.createNotification(
+                        userId,
+                        title,
+                        message,
+                        Notification.TYPE_PROMO,
+                        linkUrl);
+            }
         }
         return pending.size();
+    }
+
+    private String clampText(String raw, int maxLen) {
+        if (raw == null || raw.length() <= maxLen) {
+            return raw;
+        }
+        return raw.substring(0, Math.max(0, maxLen - 1)) + "…";
     }
 
     private String normalizeOptional(String raw) {

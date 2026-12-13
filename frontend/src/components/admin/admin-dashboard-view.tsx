@@ -7,6 +7,7 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  BellRing,
   Download,
   Package,
   RefreshCw,
@@ -311,6 +312,42 @@ export function AdminDashboardView() {
           </p>
         </Link>
       </div>
+
+      {/* Pending Stock Alerts Strip */}
+      <Link
+        href="/admin/products#stock-alerts"
+        data-testid="admin-stock-alerts-kpi"
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 transition-colors",
+          data.pendingStockAlertCount > 0
+            ? "border-[var(--sm-gold)] bg-[var(--sm-gold-soft)]/50 hover:bg-[var(--sm-gold-soft)]"
+            : "border-[var(--sm-border)] bg-[var(--sm-surface)] hover:border-[var(--sm-gold)]"
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sm-gold-soft)] text-[var(--sm-gold)]">
+            <BellRing className="size-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">
+              Yêu cầu chờ báo có hàng:{" "}
+              <span className="sm-tabular font-semibold text-[var(--sm-gold)]">
+                {data.pendingStockAlertCount}
+              </span>{" "}
+              lượt đăng ký
+            </p>
+            <p className="text-xs text-[var(--sm-muted)]">
+              {data.pendingStockAlertCount > 0
+                ? "Có khách hàng đang chờ thông báo khi sản phẩm bổ sung tồn kho."
+                : "Hiện chưa có yêu cầu chờ thông báo restock mới."}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--sm-gold)]">
+          <span>Quản lý báo có hàng</span>
+          <ArrowRight className="size-3.5" />
+        </span>
+      </Link>
 
       {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-12">
