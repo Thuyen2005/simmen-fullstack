@@ -116,6 +116,26 @@ export function WishlistView() {
   const items = rawItems.filter((item) => wishlistIds.includes(item.productId));
 
   if (items.length === 0) {
+    if (page > 1 && wishlistIds.length > 0) {
+      return (
+        <EmptyState
+          title="Trang hiện tại không còn sản phẩm"
+          description="Các thiết kế trên trang này đã được gỡ khỏi danh sách yêu thích."
+          actionLabel="Quay lại trang trước"
+          onRetry={() => setPage((p) => Math.max(1, p - 1))}
+        />
+      );
+    }
+    if (wishlistIds.length > 0) {
+      return (
+        <EmptyState
+          title="Danh sách yêu thích đang đồng bộ"
+          description="Tải lại để hiển thị đầy đủ các thiết kế bạn đã lưu."
+          actionLabel="Tải lại danh sách"
+          onRetry={() => void loadWishlist(1)}
+        />
+      );
+    }
     return (
       <EmptyState
         title="Danh sách yêu thích đang trống"

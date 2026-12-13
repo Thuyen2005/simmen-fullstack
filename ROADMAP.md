@@ -410,7 +410,7 @@ Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
   - Theo dõi `settledQuery` tránh nháy `"Không tìm thấy"` trong lúc debounce 220ms, hiển thị `searchError` khi lỗi/429, và thêm nút `"Xóa lịch sử"` ở `command-search.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` tìm `"Oxford"`, mở lại xem lịch sử gần đây & xóa sạch bằng `[data-testid="search-clear-history"]`, Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F14-3 [P1] — Wishlist Pagination Edge-Case Recovery (`wishlist-view.tsx`)**
+- [x] **F14-3 [P1] — Wishlist Pagination Edge-Case Recovery (`wishlist-view.tsx`)** *(Done: phân tách nhánh `page > 1 && wishlistIds.length > 0` ("Quay lại trang trước") và `wishlistIds.length > 0` ("Tải lại danh sách") khỏi nhánh trống hoàn toàn trong `wishlist-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/wishlist` Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Phân tách nhánh `page > 1 && wishlistIds.length > 0` ("Quay lại trang trước") và `wishlistIds.length > 0` ("Tải lại danh sách") khỏi nhánh trống hoàn toàn trong `wishlist-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/wishlist` Desktop Light & Mobile Dark 0 lỗi.
 
