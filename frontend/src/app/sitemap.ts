@@ -3,6 +3,9 @@ import { connection } from "next/server";
 import { SITE_URL, toAbsoluteUrl } from "@/lib/seo";
 import type { ApiResponse, ProductCatalogResponse } from "@/types/api";
 
+const SITEMAP_PAGE_SIZE = 48;
+const MAX_SITEMAP_PAGES = 50;
+
 const STATIC_ROUTES: {
   path: string;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -32,21 +35,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     process.env.BACKEND_INTERNAL_URL || "http://localhost:8080"
   ).replace(/\/+$/, "");
 
+  const seenProductIds = new Set<number>();
+
   try {
-    const res = await fetch(
-      `${backendUrl}/api/v1/products?page=1&pageSize=100`,
-      {
-        method: "GET",
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal: AbortSignal.timeout(3000),
+    let page = 1;
+    let totalPages = 1;
+
+    while (page <= totalPages && page <= MAX_SITEMAP_PAGES) {
+      const res = await fetch(
+        `${backendUrl}/api/v1/products?page=${page}&pageSize=${SITEMAP_PAGE_SIZE}`,
+        {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (!res.ok) {
+        break;
       }
-    );
-    if (res.ok) {
+
       const payload =
         (await res.json()) as ApiResponse<ProductCatalogResponse>;
-      const items = payload?.data?.products?.items ?? [];
+      const paged = payload?.data?.products;
+      const items = paged?.items ?? [];
+
       for (const p of items) {
+        if (seenProductIds.has(p.productId)) {
+          continue;
+        }
+        seenProductIds.add(p.productId);
         const modified = p.createdAt ? new Date(p.createdAt) : now;
         entries.push({
           url: toAbsoluteUrl(`/products/${p.productId}`),
@@ -55,6 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.8,
         });
       }
+
+      totalPages = Math.max(1, paged?.totalPages ?? 1);
+      if (!paged?.hasNext || items.length === 0) {
+        break;
+      }
+      page += 1;
     }
   } catch {
     // Graceful fallback when backend is offline
