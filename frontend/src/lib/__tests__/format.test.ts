@@ -31,6 +31,9 @@ describe("format.ts", () => {
     expect(resolveAssetUrl("https://img.vietqr.io/sample.png")).toBe(
       "https://img.vietqr.io/sample.png"
     );
+    expect(resolveAssetUrl("blob:http://localhost:3000/abc-123")).toBe(
+      "blob:http://localhost:3000/abc-123"
+    );
   });
 
   it("maps legacy notification URLs and blocks open redirects", () => {
@@ -52,6 +55,7 @@ describe("format.ts", () => {
     expect(shouldBypassImageOptimization("https://images.pexels.com/photos/1.jpeg")).toBe(false);
     expect(shouldBypassImageOptimization("https://img.vietqr.io/image/a.png")).toBe(false);
     expect(shouldBypassImageOptimization("data:image/png;base64,AAA")).toBe(true);
+    expect(shouldBypassImageOptimization("blob:http://localhost:3000/abc-123")).toBe(true);
     expect(shouldBypassImageOptimization("/images_simmen/logo.svg")).toBe(true);
     expect(shouldBypassImageOptimization("https://untrusted.example.com/a.jpg")).toBe(true);
   });

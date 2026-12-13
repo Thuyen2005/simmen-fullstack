@@ -13,8 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, ProductReviewDto } from "@/types/api";
 
@@ -95,12 +95,13 @@ export function VerifiedReviewDialog({
         {product ? (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex items-center gap-3 rounded-xl border border-[var(--sm-border)] bg-background/60 p-3">
-              <div className="size-12 shrink-0 overflow-hidden rounded-lg border border-[var(--sm-border)] bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={resolveAssetUrl(product.productImage)}
+              <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-[var(--sm-border)] bg-muted">
+                <SimmenImage
+                  src={product.productImage}
                   alt={product.productName}
-                  className="size-full object-cover"
+                  fill
+                  sizes="48px"
+                  className="object-cover"
                 />
               </div>
               <div className="min-w-0 flex-1">

@@ -25,8 +25,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminReviewDto } from "@/types/admin";
 import type { ApiResponse, PageResponse } from "@/types/api";
@@ -325,15 +325,13 @@ export function AdminReviewsView() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveAssetUrl(r.productImage)}
+                  <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                    <SimmenImage
+                      src={r.productImage}
                       alt={r.productName}
-                      onError={(e) => {
-                        e.currentTarget.src = resolveAssetUrl(null);
-                      }}
-                      className="size-full object-cover"
+                      fill
+                      sizes="48px"
+                      className="object-cover"
                     />
                   </div>
                   <div className="min-w-0 flex-1">

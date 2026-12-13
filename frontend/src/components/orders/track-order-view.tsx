@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, OrderTrackDto } from "@/types/api";
 
@@ -272,12 +273,13 @@ export function TrackOrderView() {
                 className="flex items-center justify-between gap-3 p-3.5"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveAssetUrl(item.image)}
+                  <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                    <SimmenImage
+                      src={item.image}
                       alt={item.productName}
-                      className="size-full object-cover"
+                      fill
+                      sizes="48px"
+                      className="object-cover"
                     />
                   </div>
                   <div className="min-w-0">

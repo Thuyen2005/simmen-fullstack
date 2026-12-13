@@ -18,11 +18,12 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { VerifiedReviewDialog } from "@/components/account/verified-review-dialog";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { SM_SPRING } from "@/components/motion/motion-config";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { resolveAssetUrl, resolveNotificationHref } from "@/lib/format";
+import { resolveNotificationHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
   AccountReviewsResponse,
@@ -598,12 +599,13 @@ export function NotificationsView() {
                         className="flex flex-wrap items-center justify-between gap-3 p-4"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={resolveAssetUrl(item.productImage)}
+                          <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                            <SimmenImage
+                              src={item.productImage}
                               alt={item.productName}
-                              className="size-full object-cover"
+                              fill
+                              sizes="48px"
+                              className="object-cover"
                             />
                           </div>
                           <div className="min-w-0">
@@ -668,12 +670,13 @@ export function NotificationsView() {
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={resolveAssetUrl(rev.productImage)}
+                            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                              <SimmenImage
+                                src={rev.productImage}
                                 alt={rev.productName}
-                                className="size-full object-cover"
+                                fill
+                                sizes="48px"
+                                className="object-cover"
                               />
                             </div>
                             <div className="min-w-0">

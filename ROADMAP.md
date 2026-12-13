@@ -266,7 +266,7 @@ Kết quả rà soát 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performanc
   - Frontend: chuyển `storefront-provider.tsx`, `checkout-view.tsx`, `command-search.tsx`, `quick-view-dialog.tsx`, `payment-view.tsx` và `frontend/scripts/e2e-smoke.mjs` sang `/api/v1/**` đồng bộ TypeScript DTOs.
   - *Nghiệm thu*: Backend `mvnw test` 100% PASS, Frontend Gate PASS, `npm run test:e2e` PASS 100% không gọi endpoint `/api/**` cũ.
 
-- [ ] **F9-2 [P1] — Chuẩn Hóa 14 Thẻ `<img>` Thô Sang `SimmenImage` & Visual Fallback**
+- [x] **F9-2 [P1] — Chuẩn Hóa 14 Thẻ `<img>` Thô Sang `SimmenImage` & Visual Fallback** *(Done: hỗ trợ `blob:` trong `format.ts` + `format.test.ts`, chuẩn hóa 14 thẻ `<img>` ở Account/Checkout/Track/Admin sang `SimmenImage` tối ưu AVIF/WebP + fallback, chỉ giữ `<img>` cho CAPTCHA & VietQR; Frontend `Vitest 25/25 + typegen + lint + tsc + build` **0 error**, Browser E2E `:8081/:3001` Desktop Light & Mobile Dark **0 broken-image/console/overflow**, đã tắt `:8081/:3001`)*
   - Chuyển toàn bộ ảnh sản phẩm/avatar tại Account (`notifications-view.tsx`, `order-detail-view.tsx`, `verified-review-dialog.tsx`), Tracking (`track-order-view.tsx`) và Admin (`admin-categories-view.tsx`, `admin-dashboard-view.tsx`, `admin-orders-view.tsx`, `admin-product-drawer.tsx`, `admin-products-view.tsx`, `admin-reviews-view.tsx`) sang `SimmenImage` (giữ `<img>` cho CAPTCHA trong `login-form.tsx` và VietQR động trong `checkout-view.tsx`/`payment-view.tsx`).
   - *Nghiệm thu*: Frontend `Vitest + lint + tsc + build` PASS, E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark (`/account/orders`, `/admin`, `/admin/products`, `/admin/reviews`, `/track-order`) 0 broken image, 0 console/overflow lỗi.
 

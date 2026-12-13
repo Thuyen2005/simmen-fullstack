@@ -18,9 +18,10 @@ import { AdminProductDrawer } from "@/components/admin/admin-product-drawer";
 import { AdminStockAlertsPanel } from "@/components/admin/admin-stock-alerts-panel";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { triggerCatalogRevalidate } from "@/lib/admin-cache";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AdminProductSummaryDto } from "@/types/admin";
 import type { ApiResponse, CategoryDto, PageResponse } from "@/types/api";
@@ -348,15 +349,13 @@ export function AdminProductsView() {
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveAssetUrl(p.image)}
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                          <SimmenImage
+                            src={p.image}
                             alt={p.productName}
-                            onError={(e) => {
-                              e.currentTarget.src = resolveAssetUrl(null);
-                            }}
-                            className="size-full object-cover"
+                            fill
+                            sizes="48px"
+                            className="object-cover"
                           />
                         </div>
                         <div className="min-w-0">

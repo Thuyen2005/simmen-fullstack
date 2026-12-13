@@ -34,8 +34,9 @@ import {
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
   AdminOrderDetailDto,
@@ -650,15 +651,14 @@ export function AdminOrdersView() {
                       className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveAssetUrl(item.image)}
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                          <SimmenImage
+                            src={item.image}
                             alt={item.productName}
-                            onError={(e) => {
-                              e.currentTarget.src = resolveAssetUrl(null);
-                            }}
-                            className="size-full object-cover"
+                            fill
+                            sizes="48px"
+                            loading="eager"
+                            className="object-cover"
                           />
                         </div>
                         <div className="min-w-0">

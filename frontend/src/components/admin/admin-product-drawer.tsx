@@ -30,9 +30,10 @@ import {
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { triggerCatalogRevalidate } from "@/lib/admin-cache";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
   AdminProductDetailDto,
@@ -477,7 +478,7 @@ function AdminProductDrawerInner({
     }
   }
 
-  const displayedImage = previewUrl || resolveAssetUrl(detail?.image);
+  const displayedImage = previewUrl || detail?.image || null;
 
   return (
     <>
@@ -553,14 +554,12 @@ function AdminProductDrawerInner({
                               : "border-[var(--sm-border)] hover:border-[var(--sm-gold)]"
                           )}
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <SimmenImage
                             src={displayedImage}
                             alt="Xem trước ảnh sản phẩm"
-                            onError={(e) => {
-                              e.currentTarget.src = resolveAssetUrl(null);
-                            }}
-                            className="size-full object-cover"
+                            fill
+                            sizes="(max-width: 640px) 100vw, 220px"
+                            className="object-cover"
                           />
                           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-3 text-center text-white opacity-0 transition-opacity group-hover:opacity-100">
                             <Upload className="size-5" />
@@ -944,14 +943,12 @@ function AdminProductDrawerInner({
                         className="overflow-hidden rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)]"
                       >
                         <div className="relative aspect-[4/5] bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveAssetUrl(img.imageUrl)}
+                          <SimmenImage
+                            src={img.imageUrl}
                             alt={img.altText}
-                            onError={(e) => {
-                              e.currentTarget.src = resolveAssetUrl(null);
-                            }}
-                            className="size-full object-cover"
+                            fill
+                            sizes="(max-width: 640px) 50vw, 200px"
+                            className="object-cover"
                           />
                           {img.primary ? (
                             <span className="absolute top-2 left-2 rounded-full bg-[var(--sm-gold)] px-2 py-0.5 text-[10px] font-bold text-[#0b0d11]">

@@ -16,9 +16,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { triggerCatalogRevalidate } from "@/lib/admin-cache";
-import { resolveAssetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, CategoryDto, PageResponse } from "@/types/api";
 
@@ -296,15 +296,13 @@ export function AdminCategoriesView() {
                   >
                     <td className="min-w-[200px] px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveAssetUrl(cat.coverImage)}
+                        <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                          <SimmenImage
+                            src={cat.coverImage}
                             alt={cat.categoryName}
-                            onError={(e) => {
-                              e.currentTarget.src = resolveAssetUrl(null);
-                            }}
-                            className="size-full object-cover"
+                            fill
+                            sizes="44px"
+                            className="object-cover"
                           />
                         </div>
                         <div className="min-w-0">

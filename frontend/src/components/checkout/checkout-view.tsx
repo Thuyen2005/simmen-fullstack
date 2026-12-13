@@ -27,9 +27,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { FREESHIP_THRESHOLD, formatVnd, resolveAssetUrl } from "@/lib/format";
+import { FREESHIP_THRESHOLD, formatVnd } from "@/lib/format";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type {
@@ -814,11 +815,12 @@ export function CheckoutView() {
                 {cart.items.map((item) => (
                   <div key={item.key} className="flex items-center gap-3">
                     <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={resolveAssetUrl(item.image)}
+                      <SimmenImage
+                        src={item.image}
                         alt={item.productName}
-                        className="size-full object-cover"
+                        fill
+                        sizes="56px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="min-w-0 flex-1">

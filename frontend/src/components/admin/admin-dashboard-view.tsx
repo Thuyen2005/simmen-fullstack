@@ -30,8 +30,9 @@ import { Button } from "@/components/ui/button";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { SM_SPRING } from "@/components/motion/motion-config";
 import { useStorefront } from "@/components/providers/storefront-provider";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { AdminDashboardDto, AdminRange } from "@/types/admin";
@@ -498,12 +499,13 @@ export function AdminDashboardView() {
                   className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-muted/40"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={resolveAssetUrl(p.image)}
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                      <SimmenImage
+                        src={p.image}
                         alt={p.productName}
-                        className="size-full object-cover"
+                        fill
+                        sizes="44px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="min-w-0">
@@ -553,12 +555,13 @@ export function AdminDashboardView() {
                     <span className="sm-tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--sm-gold-soft)] text-xs font-bold text-[var(--sm-gold)]">
                       {idx + 1}
                     </span>
-                    <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={resolveAssetUrl(p.image)}
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                      <SimmenImage
+                        src={p.image}
                         alt={p.productName}
-                        className="size-full object-cover"
+                        fill
+                        sizes="44px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="min-w-0">

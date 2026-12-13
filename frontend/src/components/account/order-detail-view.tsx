@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { VerifiedReviewDialog } from "@/components/account/verified-review-dialog";
 import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
+import { SimmenImage } from "@/components/shared/simmen-image";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,7 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
-import { formatVnd, resolveAssetUrl } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
   ApiResponse,
@@ -359,12 +360,14 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
               className="flex items-center justify-between gap-4 p-4"
             >
               <div className="flex min-w-0 items-center gap-3.5">
-                <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={resolveAssetUrl(item.image)}
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
+                  <SimmenImage
+                    src={item.image}
                     alt={item.productName}
-                    className="size-full object-cover"
+                    fill
+                    sizes="56px"
+                    loading="eager"
+                    className="object-cover"
                   />
                 </div>
                 <div className="min-w-0">
