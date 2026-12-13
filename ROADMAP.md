@@ -419,6 +419,28 @@ Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
 
 ---
 
+## Round 15 — Quick View Scroll/Retry, PDP Mobile Tabs Wrap & Breadcrumb Canonical Alignment
+
+Kết quả rà soát 7 trụ cột sau Round 14 (`F14-1`..`F14-4`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, Account Hub error recovery, `⌘K` search settled query & Wishlist pagination fallback hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 15**:
+  1. **Resilience & Mobile Dialogs (`quick-view-dialog.tsx`)**: Modal xem nhanh dùng `overflow-hidden` không có `max-h-[90dvh] overflow-y-auto`, dễ kẹt cuộn trên màn nhỏ; khi đổi từ sản phẩm A sang B có thể nháy nhanh dữ liệu cũ của A trước khi tải xong B; chưa có nút `"Thử lại"` khi lỗi fetch.
+  2. **Luxury UI & SEO Consistency (`product-tabs.tsx`, `smart-size-modal.tsx`, `product-detail-client.tsx`, `products/[id]/page.tsx`)**: `<TabsList variant="line">` trên PDP cũng kế thừa `group-data-horizontal/tabs:h-8` nên bị bó `32px` khi tab rớt 2 hàng ở `390px`; `SmartSizeModal` cần `max-h-[90dvh] overflow-y-auto`; cột grid PDP cần `min-w-0`; và JSON-LD `BreadcrumbList` đang dùng `?category=` thay vì `?categoryId=`.
+  3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F15-1 [P0] — Quick View Dialog Mobile Scrollability, Stale-Product Flash Prevention & Error Retry** *(Done: thêm `loadedProductId` + `retryTick` chống nháy dữ liệu cũ giữa 2 sản phẩm và hiện nút `"Thử lại"`, đổi `DialogContent` sang `max-h-[90dvh] overflow-y-auto` & ảnh mobile `aspect-[4/3]` trên `quick-view-dialog.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser mở Quick View 2 sản phẩm liên tiếp trên Desktop Light & `768×640` Dark (`436px <= 90dvh`) + Mobile `390×844` Dark `/products` **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Thêm `loadedProductId` + `retryTick` chống nháy dữ liệu cũ giữa 2 sản phẩm và hiện nút `"Thử lại"`, đổi `DialogContent` sang `max-h-[90dvh] overflow-y-auto` & khung ảnh mobile `aspect-[4/3]` trên `quick-view-dialog.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` kiểm tra mở Quick View 2 sản phẩm liên tiếp trên Desktop Light & narrow/mobile Dark 0 lỗi.
+
+- [ ] **F15-2 [P1] — PDP Mobile `TabsList` Wrapping Fix, `SmartSizeModal` Scroll Safety & Canonical Breadcrumb JSON-LD**
+  - Thêm `h-auto group-data-horizontal/tabs:h-auto` cho `TabsList` ở `product-tabs.tsx`, `max-h-[90dvh] overflow-y-auto` cho `smart-size-modal.tsx`, `min-w-0` trên 2 cột grid ở `product-detail-client.tsx`, và chuẩn hóa `?categoryId=` trong `BreadcrumbList` tại `products/[id]/page.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/products/5` Desktop Light & Mobile `390×844` Dark kiểm tra `TabsList` & `SmartSizeModal` 0 overlap, 0 overflow, 0 lỗi.
+
+- [ ] **F15-3 [P1] — Round 15 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

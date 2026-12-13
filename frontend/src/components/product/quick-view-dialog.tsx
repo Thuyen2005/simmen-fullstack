@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus, RefreshCw, ShoppingBag } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -34,8 +35,10 @@ export function ProductQuickViewDialog({
 }: QuickViewDialogProps) {
   const { quickAddToCart } = useStorefront();
   const [data, setData] = useState<ProductQuickViewDto | null>(null);
+  const [loadedProductId, setLoadedProductId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
     null
   );
@@ -62,6 +65,7 @@ export function ProductQuickViewDialog({
         const wrapped = (await res.json()) as ApiResponse<ProductQuickViewDto>;
         const json = wrapped.data;
         setData(json);
+        setLoadedProductId(productId);
         const variants = json.variants || [];
         const firstInStock =
           variants.find((v) => v.stock > 0) || variants[0] || null;
@@ -72,6 +76,7 @@ export function ProductQuickViewDialog({
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setError("Không thể tải xem nhanh sản phẩm. Vui lòng thử lại.");
+          setLoadedProductId(productId);
         }
       } finally {
         setLoading(false);
@@ -79,9 +84,12 @@ export function ProductQuickViewDialog({
     }
     void load();
     return () => controller.abort();
-  }, [open, productId]);
+  }, [open, productId, retryTick]);
 
-  const variants: ProductVariantDto[] = data?.variants || [];
+  const isStaleProduct = productId !== null && loadedProductId !== productId;
+  const activeData = !isStaleProduct ? data : null;
+
+  const variants: ProductVariantDto[] = activeData?.variants || [];
   const activeVariant =
     variants.find((v) => v.variantId === selectedVariantId) ||
     variants.find(
@@ -89,8 +97,8 @@ export function ProductQuickViewDialog({
     ) ||
     null;
 
-  const displayPrice = activeVariant?.effectivePrice ?? data?.price ?? 0;
-  const availableStock = activeVariant ? activeVariant.stock : data?.stock ?? 0;
+  const displayPrice = activeVariant?.effectivePrice ?? activeData?.price ?? 0;
+  const availableStock = activeVariant ? activeVariant.stock : activeData?.stock ?? 0;
 
   const distinctColors = Array.from(
     new Map(
@@ -136,11 +144,11 @@ export function ProductQuickViewDialog({
   };
 
   const handleAdd = async () => {
-    if (!data || availableStock <= 0) return;
+    if (!activeData || availableStock <= 0) return;
     setSubmitting(true);
     try {
       const ok = await quickAddToCart(
-        data.productId,
+        activeData.productId,
         selectedSize,
         activeVariant?.variantId ?? null,
         quantity
@@ -154,38 +162,53 @@ export function ProductQuickViewDialog({
   };
 
   const sizeList =
-    data?.sizes && data.sizes.length > 0
-      ? data.sizes
+    activeData?.sizes && activeData.sizes.length > 0
+      ? activeData.sizes
       : ["M", "L", "XL", "XXL"];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl overflow-hidden p-0 sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto p-0 sm:max-w-2xl">
         <DialogHeader className="sr-only">
           <DialogTitle>
-            {data ? data.productName : "Xem nhanh sản phẩm"}
+            {activeData ? activeData.productName : "Xem nhanh sản phẩm"}
           </DialogTitle>
           <DialogDescription>
             Chọn màu sắc, kích cỡ và thêm nhanh vào giỏ hàng SIMMEN
           </DialogDescription>
         </DialogHeader>
 
-        {loading ? (
+        {(loading || isStaleProduct) && !error ? (
           <div className="p-10">
             <BrandLoader label="Đang tải thông tin sản phẩm..." />
           </div>
-        ) : error || !data ? (
+        ) : error || !activeData ? (
           <div className="p-8 text-center">
             <p className="text-sm text-[var(--sm-crimson)]">
               {error || "Không tìm thấy sản phẩm."}
             </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="quick-view-retry"
+              onClick={() => {
+                setError(null);
+                setLoadedProductId(null);
+                setRetryTick((n) => n + 1);
+              }}
+              className="mt-4 rounded-full"
+            >
+              <RefreshCw className="size-3.5" />
+              Thử lại
+            </Button>
           </div>
         ) : (
           <div className="grid sm:grid-cols-12">
-            <div className="relative aspect-[4/5] bg-muted sm:col-span-5 sm:aspect-auto sm:min-h-[380px]">
+            <div className="relative aspect-[4/3] bg-muted sm:col-span-5 sm:aspect-auto sm:min-h-[380px]">
               <SimmenImage
-                src={data.image}
-                alt={data.productName}
+                src={activeData.image}
+                alt={activeData.productName}
                 fill
                 sizes="(max-width: 640px) 100vw, 280px"
                 className="object-cover"
@@ -196,19 +219,19 @@ export function ProductQuickViewDialog({
               <div className="space-y-4">
                 <div>
                   <span className="text-[11px] font-medium tracking-[0.18em] text-[var(--sm-gold)] uppercase">
-                    {data.categoryName}
+                    {activeData.categoryName}
                   </span>
                   <h3 className="font-heading mt-1 text-xl font-semibold leading-snug text-foreground">
-                    {data.productName}
+                    {activeData.productName}
                   </h3>
                   <p className="sm-price mt-2 text-xl font-bold">
                     {formatVnd(displayPrice)}
                   </p>
                 </div>
 
-                {data.description ? (
+                {activeData.description ? (
                   <p className="line-clamp-3 text-sm leading-relaxed text-[var(--sm-muted)]">
-                    {data.description}
+                    {activeData.description}
                   </p>
                 ) : null}
 
@@ -368,7 +391,7 @@ export function ProductQuickViewDialog({
                 </SheenButton>
 
                 <Link
-                  href={`/products/${data.productId}`}
+                  href={`/products/${activeData.productId}`}
                   onClick={() => onOpenChange(false)}
                   className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-[var(--sm-muted)] transition-colors hover:text-[var(--sm-gold)]"
                 >
