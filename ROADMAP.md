@@ -306,7 +306,7 @@ Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
 
 ---
 
-## Round 11 — Session Security API Contract, Cart Clear Lifecycle, A11y & Route Skeletons
+## Round 11 — Đã Hoàn Tất (`F11-1`..`F11-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
 - **Điểm mạnh đã đạt**: `150/150` Backend test PASS, `26/26` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, per-variant OOS selection & brand app icons hoàn chỉnh.
@@ -331,7 +331,7 @@ Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
   - Thêm WCAG skip link (`#main-content`) ở `storefront-chrome.tsx` + `id="main-content"` ở `admin-shell.tsx`, và tạo `loading.tsx` cho `/products/[id]` & `/vouchers`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` kiểm tra Tab skip link, `<select>` Admin, Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F11-4 [P1] — Round 11 Automated E2E Smoke Coverage & Final Regression Sweep**
+- [x] **F11-4 [P1] — Round 11 Automated E2E Smoke Coverage & Final Regression Sweep** *(Done: mở rộng `e2e-smoke.mjs` kiểm chứng `POST /api/v1/cart/clear` -> re-add -> merge; Backend `mvnw test` **151/151 PASS**, Frontend `Vitest 26/26 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser Desktop Light & Mobile Dark (`/` & `/cart`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Mở rộng `frontend/scripts/e2e-smoke.mjs` kiểm tra `POST /api/v1/cart/clear`, chạy trọn bộ `mvnw test`, Frontend Gate, `npm run test:e2e`, quét Browser Desktop Light & Mobile Dark, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---

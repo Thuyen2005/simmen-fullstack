@@ -326,20 +326,48 @@ async function main() {
     async () => {
       const guest = new CookieClient(BASE_URL);
 
+      const addPayload = {
+        productId: targetProductId,
+        size: targetSize,
+        quantity: 1,
+        ...(targetVariantId ? { variantId: targetVariantId } : {}),
+      };
+
       const addRes = await guest.fetchJson("/api/v1/cart/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId: targetProductId,
-          size: targetSize,
-          quantity: 1,
-          ...(targetVariantId ? { variantId: targetVariantId } : {}),
-        }),
+        body: JSON.stringify(addPayload),
       });
       assert(addRes.ok, `Guest /api/v1/cart/add failed (${addRes.status})`);
       assert(
         (addRes.data?.data?.totalItems ?? 0) >= 1,
         "Expected guest cart totalItems >= 1"
+      );
+
+      const clearRes = await guest.fetchJson("/api/v1/cart/clear", {
+        method: "POST",
+      });
+      assert(clearRes.ok, `Guest /api/v1/cart/clear failed (${clearRes.status})`);
+      assert(
+        clearRes.data?.data?.status === "CLEARED",
+        `Expected cart/clear status CLEARED, got ${clearRes.data?.data?.status}`
+      );
+      assert(
+        clearRes.data?.data?.totalItems === 0 &&
+          Array.isArray(clearRes.data?.data?.items) &&
+          clearRes.data.data.items.length === 0,
+        "Expected empty cart payload after /api/v1/cart/clear"
+      );
+
+      const reAddRes = await guest.fetchJson("/api/v1/cart/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(addPayload),
+      });
+      assert(reAddRes.ok, `Guest re-add /api/v1/cart/add failed (${reAddRes.status})`);
+      assert(
+        (reAddRes.data?.data?.totalItems ?? 0) >= 1,
+        "Expected guest cart totalItems >= 1 after re-add"
       );
 
       const suffix = Date.now().toString().slice(-6);
