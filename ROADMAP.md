@@ -306,6 +306,36 @@ Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
 
 ---
 
+## Round 11 — Session Security API Contract, Cart Clear Lifecycle, A11y & Route Skeletons
+
+Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
+- **Điểm mạnh đã đạt**: `150/150` Backend test PASS, `26/26` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, per-variant OOS selection & brand app icons hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 11**:
+  1. **Security & API Contract (`SecurityConfig.java`)**: `SessionInformationExpiredStrategy` vẫn đang `sendRedirect("/login?error=...")` ngay cả khi request gọi `/api/**`, làm `api-client.ts` nhận 302 HTML thay vì `401 ProblemDetail` khi Admin khóa tài khoản hoặc hết phiên đồng thời.
+  2. **Cart Lifecycle (`V1CartController` + `/cart`)**: Backend đã có `CartService.clear(session)` nhưng `/api/v1/cart/clear` & nút "Xóa tất cả" (kèm Confirm Dialog) trên `/cart` chưa được mở.
+  3. **Admin DX & Accessibility**: 3 thẻ `<select>` còn lại ở Admin (`admin-product-drawer.tsx`, `admin-reviews-view.tsx`, `admin-vouchers-view.tsx`) vẫn giữ chiều cao cố định `h-9`/`h-8` dễ lệch chữ trên Windows Chromium; Storefront thiếu link WCAG `"Chuyển đến nội dung chính"` (`#main-content`) và thiếu `loading.tsx` skeleton cho `/products/[id]` & `/vouchers`.
+  4. **E2E Regression Coverage**: `e2e-smoke.mjs` cần kiểm chứng thêm `POST /api/v1/cart/clear` trong luồng giỏ hàng.
+
+- [x] **F11-1 [P0] — Backend API Expired/Locked Session JSON `ProblemDetail`** *(Done: cập nhật `SessionInformationExpiredStrategy` trong `SecurityConfig.java` trả HTTP `401` `application/problem+json` (`SESSION_EXPIRED` / `ACCOUNT_LOCKED`) cho `/api/**` + test `V1AuthApiTest`; `mvnw test` **151/151 PASS**)*
+  - Cập nhật `SessionInformationExpiredStrategy` trong `SecurityConfig.java` trả về HTTP `401` `application/problem+json` (`SESSION_EXPIRED` / `ACCOUNT_LOCKED`) cho mọi request `/api/**`, giữ redirect `/login?error=...` cho trang web thường.
+  - Bổ sung integration test trong `V1AuthApiTest.java` kiểm chứng cả `SESSION_EXPIRED` (user active hết phiên) và `ACCOUNT_LOCKED` (user bị khóa).
+  - *Nghiệm thu*: Backend `.\mvnw.cmd test` 100% PASS.
+
+- [ ] **F11-2 [P0] — Full Cart Lifecycle: `POST /api/v1/cart/clear` & Confirm Clear Cart Dialog**
+  - Backend: thêm `@PostMapping("/clear")` trong `V1CartController.java` + mở `permitAll()` trong `SecurityConfig.java` (vẫn bắt buộc CSRF) + test trong `V1StorefrontMigrationApiTest.java`.
+  - Frontend: bổ sung `clearCart()` (Optimistic UI + rollback) trong `storefront-provider.tsx` và nút `"Xóa tất cả"` kèm Confirm `<Dialog>` trên `/cart` (`cart-page-view.tsx`).
+  - *Nghiệm thu*: Backend & Frontend Gate PASS; Browser E2E `:8081/:3001` Desktop Light & Mobile Dark hủy rồi xác nhận xóa sạch giỏ hàng 0 lỗi.
+
+- [ ] **F11-3 [P1] — Remaining Admin `<select>` Vertical Alignment, WCAG Skip-to-Content & Editorial Route Skeletons**
+  - Sửa 3 `<select>` ở `admin-product-drawer.tsx`, `admin-reviews-view.tsx`, `admin-vouchers-view.tsx` sang `py-2 leading-normal` / `py-1.5 leading-normal`.
+  - Thêm WCAG skip link (`#main-content`) ở `storefront-chrome.tsx` + `id="main-content"` ở `admin-shell.tsx`, và tạo `loading.tsx` cho `/products/[id]` & `/vouchers`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` kiểm tra Tab skip link, `<select>` Admin, Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F11-4 [P1] — Round 11 Automated E2E Smoke Coverage & Final Regression Sweep**
+  - Mở rộng `frontend/scripts/e2e-smoke.mjs` kiểm tra `POST /api/v1/cart/clear`, chạy trọn bộ `mvnw test`, Frontend Gate, `npm run test:e2e`, quét Browser Desktop Light & Mobile Dark, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

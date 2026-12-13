@@ -25,6 +25,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -34,6 +35,7 @@ import vn.simmen.entity.User;
 import vn.simmen.repository.UserRepository;
 import vn.simmen.security.LoginAttemptTracker;
 import vn.simmen.security.RateLimitFilter;
+import vn.simmen.security.SimmenUserDetails;
 import vn.simmen.service.PasswordResetService;
 
 @SpringBootTest
@@ -56,6 +58,9 @@ class V1AuthApiTest {
 
     @Autowired
     private PasswordResetService passwordResetService;
+
+    @Autowired
+    private SessionRegistry sessionRegistry;
 
     private MockMvc mockMvc;
 
@@ -296,6 +301,41 @@ class V1AuthApiTest {
                     "DELETE FROM PasswordResetTokens WHERE userId IN (SELECT userId FROM Users WHERE username = ?)",
                     testUser);
             jdbcTemplate.update("DELETE FROM Users WHERE username = ?", testUser);
+        }
+    }
+
+    @Test
+    void expiredAndLockedApiSessionsShouldReturn401ProblemDetailInsteadOfRedirect() throws Exception {
+        User activeUser = userRepository.findByUsername("thuyen")
+                .orElseThrow(() -> new IllegalStateException("Seed user 'thuyen' missing"));
+        MockHttpSession expiredSession = new MockHttpSession();
+        sessionRegistry.registerNewSession(expiredSession.getId(), new SimmenUserDetails(activeUser));
+        sessionRegistry.getSessionInformation(expiredSession.getId()).expireNow();
+
+        try {
+            mockMvc.perform(get("/api/v1/account/profile").session(expiredSession))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.error").value("SESSION_EXPIRED"));
+        } finally {
+            sessionRegistry.removeSessionInformation(expiredSession.getId());
+        }
+
+        User lockedUser = userRepository.findByUsername("khachkhoa")
+                .orElseThrow(() -> new IllegalStateException("Seed user 'khachkhoa' missing"));
+        MockHttpSession lockedSession = new MockHttpSession();
+        sessionRegistry.registerNewSession(lockedSession.getId(), new SimmenUserDetails(lockedUser));
+        sessionRegistry.getSessionInformation(lockedSession.getId()).expireNow();
+
+        try {
+            mockMvc.perform(get("/api/v1/account/profile").session(lockedSession))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.error").value("ACCOUNT_LOCKED"));
+        } finally {
+            sessionRegistry.removeSessionInformation(lockedSession.getId());
         }
     }
 }

@@ -171,18 +171,33 @@ public class SecurityConfig {
         RequestMatcher apiMatcher = request -> isApiRequest(request);
         DefaultRedirectStrategy expiredRedirect = new DefaultRedirectStrategy();
         SessionInformationExpiredStrategy expiredStrategy = event -> {
-            String ctx = event.getRequest().getContextPath();
-            String base = (ctx != null ? ctx : "") + "/login?error=";
-            String errorKey = "session_expired";
+            HttpServletRequest req = event.getRequest();
+            HttpServletResponse res = event.getResponse();
+            boolean locked = false;
             if (event.getSessionInformation().getPrincipal() instanceof SimmenUserDetails details) {
                 boolean active = userRepository.findById(details.getUserId())
                         .map(u -> Boolean.TRUE.equals(u.getActive()))
                         .orElse(false);
                 if (!active) {
-                    errorKey = "locked";
+                    locked = true;
                 }
             }
-            expiredRedirect.sendRedirect(event.getRequest(), event.getResponse(), base + errorKey);
+            if (isApiRequest(req)) {
+                res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                res.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                res.setContentType("application/problem+json;charset=UTF-8");
+                if (locked) {
+                    res.getWriter().write(
+                            "{\"type\":\"urn:simmen:problem:account_locked\",\"title\":\"Account Locked\",\"status\":401,\"detail\":\"Tài khoản của bạn đã bị khóa bởi quản trị viên.\",\"error\":\"ACCOUNT_LOCKED\",\"message\":\"Tài khoản của bạn đã bị khóa bởi quản trị viên.\"}");
+                } else {
+                    res.getWriter().write(
+                            "{\"type\":\"urn:simmen:problem:session_expired\",\"title\":\"Session Expired\",\"status\":401,\"detail\":\"Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.\",\"error\":\"SESSION_EXPIRED\",\"message\":\"Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.\"}");
+                }
+                return;
+            }
+            String ctx = req.getContextPath();
+            String base = (ctx != null ? ctx : "") + "/login?error=";
+            expiredRedirect.sendRedirect(req, res, base + (locked ? "locked" : "session_expired"));
         };
 
         http
