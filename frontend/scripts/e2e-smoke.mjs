@@ -187,6 +187,15 @@ async function main() {
     const items = listRes.data?.data?.products?.items || [];
     assert(items.length > 0, "Expected at least 1 product in catalog");
 
+    const suggestRes = await client.fetchJson(
+      `/api/v1/products/suggest?q=${encodeURIComponent("Polo")}`
+    );
+    assert(suggestRes.ok, `Suggest v1 API failed (${suggestRes.status})`);
+    assert(
+      Array.isArray(suggestRes.data?.data),
+      "Expected suggest v1 response data array"
+    );
+
     const searchRes = await client.fetchJson(
       `/api/v1/products?q=${encodeURIComponent("Blazer")}&pageSize=6`
     );
@@ -210,6 +219,23 @@ async function main() {
       }
     }
     assert(targetProductId !== null, "No in-stock variant found for smoke test");
+
+    const quickViewRes = await client.fetchJson(
+      `/api/v1/products/${targetProductId}/quick-view`
+    );
+    assert(quickViewRes.ok, `Quick-view v1 API failed (${quickViewRes.status})`);
+    assert(
+      quickViewRes.data?.data?.productId === targetProductId,
+      "Expected matching productId from v1 quick-view"
+    );
+
+    const voucherCheckRes = await client.fetchJson(
+      "/api/v1/vouchers/validate?code=INVALID999&subtotal=400000"
+    );
+    assert(
+      voucherCheckRes.ok && voucherCheckRes.data?.data?.valid === false,
+      "Expected v1 voucher validation response"
+    );
 
     const ssrDetailRes = await fetch(`${BASE_URL}/products/${targetProductId}`);
     assert(
@@ -265,22 +291,19 @@ async function main() {
     async () => {
       const guest = new CookieClient(BASE_URL);
 
-      const addBody = new URLSearchParams({
-        productId: String(targetProductId),
-        size: targetSize,
-        quantity: "1",
-      });
-      if (targetVariantId) {
-        addBody.set("variantId", String(targetVariantId));
-      }
-      const addRes = await guest.fetchJson("/api/cart/add", {
+      const addRes = await guest.fetchJson("/api/v1/cart/add", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: addBody.toString(),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: targetProductId,
+          size: targetSize,
+          quantity: 1,
+          ...(targetVariantId ? { variantId: targetVariantId } : {}),
+        }),
       });
-      assert(addRes.ok, `Guest /api/cart/add failed (${addRes.status})`);
+      assert(addRes.ok, `Guest /api/v1/cart/add failed (${addRes.status})`);
       assert(
-        (addRes.data?.totalItems ?? 0) >= 1,
+        (addRes.data?.data?.totalItems ?? 0) >= 1,
         "Expected guest cart totalItems >= 1"
       );
 
@@ -317,10 +340,10 @@ async function main() {
       );
       guest.csrf = null; // session rotated on login
 
-      const mergedCart = await guest.fetchJson("/api/cart");
-      assert(mergedCart.ok, `GET /api/cart failed (${mergedCart.status})`);
+      const mergedCart = await guest.fetchJson("/api/v1/cart");
+      assert(mergedCart.ok, `GET /api/v1/cart failed (${mergedCart.status})`);
       assert(
-        (mergedCart.data?.totalItems ?? 0) >= 1,
+        (mergedCart.data?.data?.totalItems ?? 0) >= 1,
         "Guest cart item did not merge into logged-in user session"
       );
 

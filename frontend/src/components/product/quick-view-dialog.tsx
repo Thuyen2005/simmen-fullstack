@@ -15,7 +15,11 @@ import { useStorefront } from "@/components/providers/storefront-provider";
 import { BrandLoader } from "@/components/shared/brand-loader";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { formatVnd } from "@/lib/format";
-import type { ProductQuickViewDto, ProductVariantDto } from "@/types/api";
+import type {
+  ApiResponse,
+  ProductQuickViewDto,
+  ProductVariantDto,
+} from "@/types/api";
 
 interface QuickViewDialogProps {
   productId: number | null;
@@ -49,13 +53,14 @@ export function ProductQuickViewDialog({
       setError(null);
       setQuantity(1);
       try {
-        const res = await fetch(`/api/products/${productId}/quick-view`, {
+        const res = await fetch(`/api/v1/products/${productId}/quick-view`, {
           signal: controller.signal,
         });
         if (!res.ok) {
           throw new Error("Không thể tải thông tin sản phẩm.");
         }
-        const json = (await res.json()) as ProductQuickViewDto;
+        const wrapped = (await res.json()) as ApiResponse<ProductQuickViewDto>;
+        const json = wrapped.data;
         setData(json);
         const variants = json.variants || [];
         const firstInStock =

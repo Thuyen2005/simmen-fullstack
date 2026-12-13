@@ -190,10 +190,11 @@ export function CheckoutView() {
     setVoucherLoading(true);
     setVoucherError(null);
     try {
-      const res = await apiFetch<VoucherCheckDto>(
-        `/api/vouchers/validate?code=${encodeURIComponent(clean)}&subtotal=${subtotal}`,
+      const wrapped = await apiFetch<ApiResponse<VoucherCheckDto>>(
+        `/api/v1/vouchers/validate?code=${encodeURIComponent(clean)}&subtotal=${subtotal}`,
         { method: "GET", cache: "no-store" }
       );
+      const res = wrapped.data;
       if (res.valid) {
         setAppliedVoucher(res);
         setVoucherInput(res.code);

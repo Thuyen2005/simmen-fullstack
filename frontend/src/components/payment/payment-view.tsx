@@ -125,10 +125,11 @@ export function PaymentView({ orderId }: { orderId: number }) {
     const intervalId = window.setInterval(async () => {
       if (typeof document !== "undefined" && document.hidden) return;
       try {
-        const poll = await apiFetch<PaymentStatusPollDto>(
-          `/api/payments/${orderId}/status`,
+        const wrapped = await apiFetch<ApiResponse<PaymentStatusPollDto>>(
+          `/api/v1/payments/${orderId}/status`,
           { method: "GET", cache: "no-store" }
         );
+        const poll = wrapped.data;
         if (poll.paymentStatus !== "PENDING") {
           setRefreshTick((prev) => prev + 1);
         }

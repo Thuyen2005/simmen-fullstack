@@ -194,7 +194,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,
                         "/api/v1/auth/csrf", "/api/v1/auth/me",
                         "/api/v1/home", "/api/v1/categories",
-                        "/api/v1/vouchers",
+                        "/api/v1/vouchers", "/api/v1/vouchers/validate",
+                        "/api/v1/cart",
                         "/api/v1/products", "/api/v1/products/**",
                         "/api/v1/orders/track",
                         "/api/v1/payments/vnpay-verify").permitAll()
@@ -202,6 +203,7 @@ public class SecurityConfig {
                         "/api/v1/auth/login", "/api/v1/auth/register",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
                         "/api/v1/auth/reset-password",
+                        "/api/v1/cart/add", "/api/v1/cart/update", "/api/v1/cart/remove",
                         "/api/v1/products/*/stock-alerts").permitAll()
                 .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
                         "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",

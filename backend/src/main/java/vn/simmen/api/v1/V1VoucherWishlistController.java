@@ -16,13 +16,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpSession;
 import vn.simmen.api.v1.common.ApiResponse;
 import vn.simmen.api.v1.common.PageResponse;
 import vn.simmen.api.v1.dto.ProductSummaryDto;
 import vn.simmen.api.v1.dto.PublicVoucherDto;
+import vn.simmen.api.v1.dto.VoucherCheckDto;
 import vn.simmen.entity.Wishlist;
 import vn.simmen.security.SimmenUserDetails;
+import vn.simmen.service.CartService;
+import vn.simmen.service.OrderService;
 import vn.simmen.service.VoucherService;
+import vn.simmen.service.VoucherService.VoucherValidationResult;
 import vn.simmen.service.WishlistService;
 import vn.simmen.util.PaginationUtils;
 
@@ -35,11 +40,17 @@ public class V1VoucherWishlistController {
 
     private final VoucherService voucherService;
     private final WishlistService wishlistService;
+    private final CartService cartService;
+    private final OrderService orderService;
 
     public V1VoucherWishlistController(VoucherService voucherService,
-                                       WishlistService wishlistService) {
+                                       WishlistService wishlistService,
+                                       CartService cartService,
+                                       OrderService orderService) {
         this.voucherService = voucherService;
         this.wishlistService = wishlistService;
+        this.cartService = cartService;
+        this.orderService = orderService;
     }
 
     public record WishlistToggleResponse(
@@ -56,6 +67,35 @@ public class V1VoucherWishlistController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic())
                 .body(ApiResponse.ok(vouchers));
+    }
+
+    @GetMapping("/vouchers/validate")
+    public ResponseEntity<ApiResponse<VoucherCheckDto>> validateVoucher(
+            @RequestParam(name = "code", required = false) String code,
+            @RequestParam(name = "subtotal", required = false, defaultValue = "0") long subtotal,
+            HttpSession session) {
+        String safeCode = code != null ? code.trim() : null;
+        if (safeCode != null && safeCode.length() > 30) {
+            safeCode = safeCode.substring(0, 30);
+        }
+        long clampedSubtotal = subtotal > 1_000_000_000_000L ? 1_000_000_000_000L : subtotal;
+        long effectiveSubtotal = clampedSubtotal > 0
+                ? clampedSubtotal
+                : cartService.syncCartWithDatabase(session).getTotalAmount();
+        long shippingFee = orderService.calculateShippingFee(effectiveSubtotal);
+        VoucherValidationResult res = voucherService.validateAndCalculate(safeCode, effectiveSubtotal);
+        long discount = res.valid() ? res.discountAmount() : 0L;
+        long finalTotal = Math.max(0L, effectiveSubtotal - discount + shippingFee);
+        VoucherCheckDto dto = new VoucherCheckDto(
+                res.valid(),
+                res.code(),
+                discount,
+                shippingFee,
+                finalTotal,
+                res.message());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(res.message(), dto));
     }
 
     @GetMapping("/wishlist")

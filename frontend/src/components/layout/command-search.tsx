@@ -16,7 +16,7 @@ import {
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { formatVnd } from "@/lib/format";
-import type { ProductSuggestDto } from "@/types/api";
+import type { ApiResponse, ProductSuggestDto } from "@/types/api";
 
 const RECENT_STORAGE_KEY = "sm_recent_searches";
 const QUICK_TAGS = ["Áo Polo", "Sơ mi Oxford", "Quần Tây", "Blazer"];
@@ -90,12 +90,12 @@ export function CommandSearch() {
       setLoading(true);
       try {
         const res = await fetch(
-          `/api/products/suggest?q=${encodeURIComponent(trimmed)}`,
+          `/api/v1/products/suggest?q=${encodeURIComponent(trimmed)}`,
           { signal: controller.signal }
         );
         if (res.ok) {
-          const data = (await res.json()) as ProductSuggestDto[];
-          setResults(Array.isArray(data) ? data : []);
+          const json = (await res.json()) as ApiResponse<ProductSuggestDto[]>;
+          setResults(Array.isArray(json.data) ? json.data : []);
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {

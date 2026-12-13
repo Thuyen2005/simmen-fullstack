@@ -19,6 +19,7 @@ import vn.simmen.api.v1.common.ApiConflictException;
 import vn.simmen.api.v1.common.ApiResourceNotFoundException;
 import vn.simmen.api.v1.common.ApiResponse;
 import vn.simmen.api.v1.dto.PaymentInfoDto;
+import vn.simmen.api.v1.dto.PaymentStatusPollDto;
 import vn.simmen.api.v1.dto.VnpayVerifyDto;
 import vn.simmen.entity.Order;
 import vn.simmen.entity.PaymentTransaction;
@@ -70,6 +71,25 @@ public class V1PaymentController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(ApiResponse.ok(buildPaymentInfo(order, tx, request)));
+    }
+
+    @GetMapping("/{orderId}/status")
+    public ResponseEntity<ApiResponse<PaymentStatusPollDto>> getPaymentStatus(
+            @PathVariable("orderId") Integer orderId,
+            @AuthenticationPrincipal SimmenUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        OrderDetailData detailData = orderService.getCustomerOrderDetail(orderId, principal.getUserId());
+        Order order = detailData.order();
+        PaymentStatusPollDto dto = new PaymentStatusPollDto(
+                orderId,
+                order.getStatus(),
+                order.getPaymentStatus(),
+                order.getPaymentStatusLabel());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(dto));
     }
 
     @PostMapping("/{orderId}/sandbox-confirm")

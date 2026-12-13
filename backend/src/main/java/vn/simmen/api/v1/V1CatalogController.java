@@ -32,7 +32,9 @@ import vn.simmen.api.v1.dto.HomeCatalogResponse;
 import vn.simmen.api.v1.dto.ProductCatalogResponse;
 import vn.simmen.api.v1.dto.ProductDetailResponse;
 import vn.simmen.api.v1.dto.ProductImageDto;
+import vn.simmen.api.v1.dto.ProductQuickViewDto;
 import vn.simmen.api.v1.dto.ProductReviewDto;
+import vn.simmen.api.v1.dto.ProductSuggestDto;
 import vn.simmen.api.v1.dto.ProductSummaryDto;
 import vn.simmen.api.v1.dto.ProductVariantDto;
 import vn.simmen.api.v1.dto.PublicVoucherDto;
@@ -59,6 +61,7 @@ public class V1CatalogController {
     private static final int MAX_PAGE_SIZE = 48;
     private static final int DEFAULT_REVIEW_SIZE = 6;
     private static final int MAX_REVIEW_SIZE = 30;
+    private static final int MAX_SUGGEST_QUERY_LENGTH = 100;
 
     private final ProductService productService;
     private final CategoryService categoryService;
@@ -149,6 +152,36 @@ public class V1CatalogController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofSeconds(30)).cachePublic())
                 .body(ApiResponse.ok(payload));
+    }
+
+    @GetMapping("/products/suggest")
+    public ResponseEntity<ApiResponse<List<ProductSuggestDto>>> suggestProducts(
+            @RequestParam(name = "q", required = false) String query) {
+        CacheControl cache = CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic();
+        String trimmed = PaginationUtils.clampKeyword(query, MAX_SUGGEST_QUERY_LENGTH);
+        if (trimmed.isEmpty()) {
+            return ResponseEntity.ok().cacheControl(cache).body(ApiResponse.ok(List.of()));
+        }
+        List<ProductSuggestDto> results = productService.searchProducts(null, trimmed, "newest", 1, 6)
+                .getContent()
+                .stream()
+                .map(ProductSuggestDto::from)
+                .toList();
+        return ResponseEntity.ok().cacheControl(cache).body(ApiResponse.ok(results));
+    }
+
+    @GetMapping("/products/{id}/quick-view")
+    public ResponseEntity<ApiResponse<ProductQuickViewDto>> getProductQuickView(
+            @PathVariable("id") Integer id) {
+        Product product = productService.getActiveProductById(id)
+                .orElseThrow(() -> new ApiResourceNotFoundException("Không tìm thấy sản phẩm với mã #" + id + "."));
+        List<ProductVariantDto> variants = productService.getActiveVariants(product.getProductId()).stream()
+                .map(v -> ProductVariantDto.from(v, product))
+                .toList();
+        ProductQuickViewDto dto = ProductQuickViewDto.from(product, variants);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic())
+                .body(ApiResponse.ok(dto));
     }
 
     @GetMapping("/products/{id}")

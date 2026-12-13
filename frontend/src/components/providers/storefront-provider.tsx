@@ -115,11 +115,11 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
 
   const refreshCart = useCallback(async () => {
     try {
-      const payload = await apiFetch<CartPayload>("/api/cart", {
+      const res = await apiFetch<ApiResponse<CartPayload>>("/api/v1/cart", {
         method: "GET",
         cache: "no-store",
       });
-      applyCartPayload(payload);
+      applyCartPayload(res.data);
     } catch {
       // Keep existing state if backend temporarily unreachable
     }
@@ -158,7 +158,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
             method: "GET",
             cache: "no-store",
           }),
-          apiFetch<CartPayload>("/api/cart", {
+          apiFetch<ApiResponse<CartPayload>>("/api/v1/cart", {
             method: "GET",
             cache: "no-store",
           }),
@@ -170,7 +170,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
           setUnreadCountState(meRes.value.data.unreadNotificationCount ?? 0);
         }
         if (cartRes.status === "fulfilled") {
-          applyCartPayload(cartRes.value);
+          applyCartPayload(cartRes.value.data);
         }
       } finally {
         if (active) setLoadingSession(false);
@@ -192,17 +192,17 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     ): Promise<boolean> => {
       const shouldOpenDrawer = options?.openDrawer ?? true;
       try {
-        const params = new URLSearchParams();
-        params.set("productId", String(productId));
-        params.set("quantity", String(quantity));
-        if (size) params.set("size", size);
-        if (variantId) params.set("variantId", String(variantId));
-
-        const payload = await apiFetch<CartPayload>("/api/cart/add", {
+        const res = await apiFetch<ApiResponse<CartPayload>>("/api/v1/cart/add", {
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: params.toString(),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId,
+            quantity,
+            ...(size ? { size } : {}),
+            ...(variantId ? { variantId } : {}),
+          }),
         });
+        const payload = res.data;
         applyCartPayload(payload);
 
         if (payload.status === "OUT_OF_STOCK") {
@@ -253,14 +253,15 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       );
 
       try {
-        const params = new URLSearchParams();
-        params.set("key", key);
-        params.set("quantity", String(quantity));
-        const payload = await apiFetch<CartPayload>("/api/cart/update", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: params.toString(),
-        });
+        const res = await apiFetch<ApiResponse<CartPayload>>(
+          "/api/v1/cart/update",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key, quantity }),
+          }
+        );
+        const payload = res.data;
         applyCartPayload(payload);
 
         if (payload.status === "CAPPED_TO_STOCK") {
@@ -297,13 +298,15 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       );
 
       try {
-        const params = new URLSearchParams();
-        params.set("key", key);
-        const payload = await apiFetch<CartPayload>("/api/cart/remove", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: params.toString(),
-        });
+        const res = await apiFetch<ApiResponse<CartPayload>>(
+          "/api/v1/cart/remove",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key }),
+          }
+        );
+        const payload = res.data;
         applyCartPayload(payload);
         toast.success(payload.message || "Đã xóa sản phẩm khỏi giỏ hàng.");
       } catch (err) {
