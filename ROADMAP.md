@@ -379,7 +379,7 @@ Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
   - Chuyển `data-[side=*]` sang nhánh `sideClasses` trong `sheet.tsx` để `w-full`/`sm:max-w-md`/`sm:max-w-2xl` override chuẩn qua `tailwind-merge`; thêm `pr-12` ở `SheetHeader` và `flex-wrap` ở `TabsList` trong `admin-product-drawer.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `:8081/:3001` kiểm tra Mini Cart Drawer (~448px), Admin Product/Order Drawer (~672px Desktop & `w-full` 0 scroll ngang Mobile `390px` Dark).
 
-- [ ] **F13-2 [P0] — Payment Workspace Resilience: Instant Expiry/Tab-Return Poll, Expired State Cleanup & Mobile `390px` Fit**
+- [x] **F13-2 [P0] — Payment Workspace Resilience: Instant Expiry/Tab-Return Poll, Expired State Cleanup & Mobile `390px` Fit** *(Done: thêm `visibilitychange` instant poll + tự refresh khi countdown chạm `00:00`, ẩn spinner polling khi đơn hủy/hết hạn kèm nút điều hướng, và `min-w-0` + `break-all` cho thẻ chuyển khoản trong `payment-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser tạo đơn VietQR -> `/payment/7` -> sandbox confirm PAID Desktop Light & Mobile `390×844` Dark **0 overflow, 0 lỗi**, đã tắt `:8081/:3001` & reset DB sạch)*
   - Thêm `visibilitychange` instant poll, tự refresh khi countdown về `00:00`, ẩn spinner polling khi đã hủy/hết hạn, và `min-w-0` + `break-all` cho thẻ chuyển khoản trên `payment-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E tạo đơn VietQR trên Desktop Light & Mobile `390px` Dark, xác nhận QR/countdown/0 tràn ngang 0 lỗi rồi reset DB sạch.
 

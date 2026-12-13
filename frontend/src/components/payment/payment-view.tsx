@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -48,6 +48,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [confirmingSandbox, setConfirmingSandbox] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  const expiryTriggeredRef = useRef(false);
 
   const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
 
@@ -81,6 +82,9 @@ export function PaymentView({ orderId }: { orderId: number }) {
           0,
           Math.floor((payRes.data.expiresAtEpochMs - Date.now()) / 1000)
         );
+        if (payRes.data.paymentStatus === "PENDING" && secs > 0) {
+          expiryTriggeredRef.current = false;
+        }
         setRemainingSeconds(secs);
       } catch (err) {
         if (!active) return;
@@ -107,11 +111,15 @@ export function PaymentView({ orderId }: { orderId: number }) {
     const timer = window.setInterval(() => {
       const next = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
       setRemainingSeconds(next);
+      if (next === 0 && !expiryTriggeredRef.current) {
+        expiryTriggeredRef.current = true;
+        setRefreshTick((prev) => prev + 1);
+      }
     }, 1000);
     return () => window.clearInterval(timer);
   }, [paymentInfo]);
 
-  // Smart auto-polling every 4 seconds while payment is PENDING
+  // Smart auto-polling every 4 seconds + instant check when user returns to tab
   useEffect(() => {
     if (
       !isAuthenticated ||
@@ -122,7 +130,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
       return;
     }
 
-    const intervalId = window.setInterval(async () => {
+    async function pollStatus() {
       if (typeof document !== "undefined" && document.hidden) return;
       try {
         const wrapped = await apiFetch<ApiResponse<PaymentStatusPollDto>>(
@@ -136,9 +144,23 @@ export function PaymentView({ orderId }: { orderId: number }) {
       } catch {
         // Silent retry on transient poll failure
       }
-    }, 4000);
+    }
 
-    return () => window.clearInterval(intervalId);
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        void pollStatus();
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void pollStatus();
+    }, 4000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [isAuthenticated, orderId, paymentInfo]);
 
   async function copyValue(label: string, value: string) {
@@ -398,7 +420,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
         /* PENDING / EXPIRED / CANCELLED PAYMENT WORKSPACE */
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left: QR / VNPay Card */}
-          <div className="space-y-5 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-6 shadow-sm lg:col-span-6">
+          <div className="min-w-0 space-y-5 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-6 shadow-sm lg:col-span-6">
             <div className="flex items-center justify-between border-b border-[var(--sm-border)] pb-4">
               <div>
                 <p className="text-xs font-semibold tracking-[0.2em] text-[var(--sm-gold)] uppercase">
@@ -462,23 +484,40 @@ export function PaymentView({ orderId }: { orderId: number }) {
               </>
             )}
 
-            <div className="flex items-center justify-between rounded-2xl border border-[var(--sm-border)] bg-background/60 px-4 py-3 text-xs text-[var(--sm-muted)]">
-              <span className="flex items-center gap-2">
-                <Loader2 className="size-3.5 animate-spin text-[var(--sm-gold)]" />
-                Hệ thống tự động kiểm tra trạng thái mỗi 4 giây...
-              </span>
-              <button
-                type="button"
-                onClick={triggerReload}
-                className="font-semibold text-[var(--sm-gold)] hover:underline"
-              >
-                Làm mới
-              </button>
-            </div>
+            {isExpiredOrCancelled ? (
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <Link
+                  href={`/account/orders/${paymentInfo.orderId}`}
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-[var(--sm-obsidian)] px-5 text-xs font-medium text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+                >
+                  Xem đơn hàng #{paymentInfo.orderId}
+                </Link>
+                <Link
+                  href="/products"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-xs font-medium text-foreground hover:border-[var(--sm-gold)]"
+                >
+                  Tiếp tục mua sắm
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sm-border)] bg-background/60 px-4 py-3 text-xs text-[var(--sm-muted)]">
+                <span className="flex items-center gap-2">
+                  <Loader2 className="size-3.5 shrink-0 animate-spin text-[var(--sm-gold)]" />
+                  Hệ thống tự động kiểm tra trạng thái mỗi 4 giây...
+                </span>
+                <button
+                  type="button"
+                  onClick={triggerReload}
+                  className="shrink-0 font-semibold text-[var(--sm-gold)] hover:underline"
+                >
+                  Làm mới
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Right: Bank Transfer Details & Sandbox Confirm */}
-          <div className="space-y-5 lg:col-span-6">
+          <div className="min-w-0 space-y-5 lg:col-span-6">
             <div className="space-y-4 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-6 shadow-sm">
               <h2 className="border-b border-[var(--sm-border)] pb-3 font-heading text-xl font-medium text-foreground">
                 Thông tin chuyển khoản thủ công
@@ -497,11 +536,11 @@ export function PaymentView({ orderId }: { orderId: number }) {
                 </div>
 
                 <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--sm-border)] bg-background/60 px-4 py-3">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-[11px] text-[var(--sm-muted)] uppercase">
                       Số tài khoản
                     </p>
-                    <p className="font-mono text-base font-semibold text-foreground">
+                    <p className="font-mono text-base font-semibold break-all text-foreground">
                       {paymentInfo.vietqrAccountNo}
                     </p>
                   </div>
@@ -512,7 +551,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
                     onClick={() =>
                       void copyValue("số tài khoản", paymentInfo.vietqrAccountNo)
                     }
-                    className="rounded-full"
+                    className="shrink-0 rounded-full"
                   >
                     <Copy className="size-3.5" />
                     Sao chép
@@ -543,11 +582,11 @@ export function PaymentView({ orderId }: { orderId: number }) {
                 </div>
 
                 <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--sm-border)] bg-background/60 px-4 py-3">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-[11px] text-[var(--sm-muted)] uppercase">
                       Nội dung chuyển khoản (bắt buộc đúng)
                     </p>
-                    <p className="font-mono text-sm font-semibold text-[var(--sm-gold)]">
+                    <p className="font-mono text-sm font-semibold break-all text-[var(--sm-gold)]">
                       {paymentInfo.txnRef}
                     </p>
                   </div>
@@ -558,7 +597,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
                     onClick={() =>
                       void copyValue("nội dung chuyển khoản", paymentInfo.txnRef)
                     }
-                    className="rounded-full"
+                    className="shrink-0 rounded-full"
                   >
                     <Copy className="size-3.5" />
                     Sao chép
