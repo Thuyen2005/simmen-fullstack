@@ -26,6 +26,45 @@ export class ApiClientError extends Error {
 let cachedCsrf: CsrfTokenResponse | null = null;
 let csrfInflight: Promise<CsrfTokenResponse> | null = null;
 
+export type SessionInvalidatedCode = "SESSION_EXPIRED" | "ACCOUNT_LOCKED";
+
+export interface SessionInvalidatedEvent {
+  code: SessionInvalidatedCode;
+  message: string;
+}
+
+type SessionInvalidatedListener = (event: SessionInvalidatedEvent) => void;
+
+const sessionListeners = new Set<SessionInvalidatedListener>();
+
+export function onSessionInvalidated(
+  listener: SessionInvalidatedListener
+): () => void {
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+}
+
+function handleUnauthorizedError(err: ApiClientError): void {
+  if (err.status !== 401) return;
+  clearCsrfCache();
+  if (err.code !== "SESSION_EXPIRED" && err.code !== "ACCOUNT_LOCKED") {
+    return;
+  }
+  const payload: SessionInvalidatedEvent = {
+    code: err.code,
+    message: err.message,
+  };
+  for (const listener of sessionListeners) {
+    try {
+      listener(payload);
+    } catch {
+      // Isolate listener errors so other subscribers still receive session updates
+    }
+  }
+}
+
 export function clearCsrfCache(): void {
   cachedCsrf = null;
 }
@@ -124,13 +163,17 @@ export async function apiFetch<T>(
       credentials: "include",
     });
     if (!retryRes.ok) {
-      throw await parseErrorResponse(retryRes);
+      const err = await parseErrorResponse(retryRes);
+      handleUnauthorizedError(err);
+      throw err;
     }
     return (await retryRes.json()) as T;
   }
 
   if (!res.ok) {
-    throw await parseErrorResponse(res);
+    const err = await parseErrorResponse(res);
+    handleUnauthorizedError(err);
+    throw err;
   }
 
   return (await res.json()) as T;

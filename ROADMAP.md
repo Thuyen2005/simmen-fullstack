@@ -336,6 +336,35 @@ Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
 
 ---
 
+## Round 12 — Global Session Recovery, Voucher Auto-Apply, Filtered CSV & Rate-Limit Hardening
+
+Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
+- **Điểm mạnh đã đạt**: `151/151` Backend test PASS, `26/26` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, RFC 7807 `401` cho `/api/**` khi hết phiên/khóa tài khoản, full cart clear lifecycle & WCAG skip link.
+- **Khoảng trống thực tế xử lý ở Round 12**:
+  1. **Resilience & Security Contract (`api-client.ts` + `storefront-provider.tsx` + `login-form.tsx`)**: Backend đã trả `401 SESSION_EXPIRED` / `ACCOUNT_LOCKED`, nhưng frontend chưa xóa cache CSRF/session toàn cục, chưa điều hướng tự động từ route bảo vệ về `/login?error=...`, và `/login` chưa hiển thị banner cảnh báo theo query `?error=expired|locked`.
+  2. **E-commerce Conversion (`/checkout?voucher=CODE`)**: Trang `/vouchers` dẫn sang `/checkout?voucher=...` và `checkout-view.tsx` mới điền sẵn text input chứ chưa tự động gọi `/api/v1/vouchers/validate` để áp dụng mã ngay khi đủ điều kiện.
+  3. **Admin DX & Security (`V1AdminOrderController` + `RateLimitFilter` + `admin-product-drawer`)**: `GET /api/v1/admin/orders/export.csv` mới lọc theo `status` mà chưa lọc theo `q`; `GET /api/v1/orders/track` chưa vào bucket `"AUTH"` chống brute-force; `<select>` Danh mục trong product drawer cần hàng riêng rộng rãi hơn.
+  4. **E2E Regression Coverage**: Mở rộng `e2e-smoke.mjs` kiểm chứng `/login?error=...` và CSV export lọc `?q=`.
+
+- [x] **F12-1 [P0] — Global 401 `SESSION_EXPIRED` / `ACCOUNT_LOCKED` Frontend Recovery & `/login?error=` Banners** *(Done: thêm `onSessionInvalidated` + `clearCsrfCache()` on `401` trong `api-client.ts` + 2 unit test `api-client.test.ts`; listener trong `storefront-provider.tsx` xóa auth state, dedupe toast 3s & redirect `/account`, `/admin`, `/checkout` sang `/login?error=expired|locked`; banner cảnh báo ở `login-form.tsx`. Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**; Browser `/login?error=expired|locked` Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Bổ sung event bus `onSessionInvalidated` + `clearCsrfCache()` khi gặp `401` trong `api-client.ts` kèm unit test `api-client.test.ts`.
+  - Đăng ký listener ở `storefront-provider.tsx` (dedupe 3s, xóa auth state, toast & redirect route `/account`, `/admin`, `/checkout` về `/login?error=expired|locked&next=...`) và hiển thị banner trên `login-form.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS (Vitest 28/28 + build); Browser E2E `:8081/:3001` kiểm tra `/login?error=expired` & `/login?error=locked` trên Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F12-2 [P0] — Checkout Voucher Deep-Link Auto-Apply (`/checkout?voucher=CODE`) & Resilience**
+  - Tự động gọi `/api/v1/vouchers/validate` trong `checkout-view.tsx` khi đi từ `/vouchers` hoặc notification `?voucher=CODE`, tự áp giảm giá hoặc báo lý do nếu chưa đạt mức tối thiểu.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` đăng nhập `thuyen`, thêm hàng vào giỏ -> `/vouchers` bấm `"Dùng ngay"` -> `/checkout?voucher=...` tự động áp dụng 0 lỗi.
+
+- [ ] **F12-3 [P1] — Filtered Admin CSV Export (`status` + `q`), Track-Order Rate-Limit Hardening & Product Drawer Layout**
+  - Backend: hỗ trợ `?q=` cho `V1AdminOrderController.exportCsv` + `OrderService.getOrdersForCsvExport`, đưa `GET /api/v1/orders/track` vào bucket `"AUTH"` trong `RateLimitFilter.java`, bổ sung test backend.
+  - Frontend: truyền `statusFilter` + `submittedQ` vào `csvUrl` ở `admin-orders-view.tsx` và tách `<select>` Danh mục thành full-width trong `admin-product-drawer.tsx`.
+  - *Nghiệm thu*: Backend Gate PASS; Frontend Gate PASS; Browser E2E `/admin/orders` & `/admin/products?edit=5` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F12-4 [P1] — Round 12 Automated E2E Smoke Coverage & Final Regression Sweep**
+  - Mở rộng `frontend/scripts/e2e-smoke.mjs` kiểm chứng `/login?error=expired|locked` và `GET /api/v1/admin/orders/export.csv?q=...`, chạy trọn bộ `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

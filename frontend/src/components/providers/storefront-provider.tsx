@@ -5,12 +5,18 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ApiClientError, apiFetch, clearCsrfCache } from "@/lib/api-client";
+import {
+  ApiClientError,
+  apiFetch,
+  clearCsrfCache,
+  onSessionInvalidated,
+} from "@/lib/api-client";
 import { FREESHIP_THRESHOLD } from "@/lib/format";
 import type {
   ApiResponse,
@@ -102,6 +108,41 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
   const [cartSyncNotices, setCartSyncNotices] = useState<string[]>([]);
   const [mutatingCartKeys, setMutatingCartKeys] = useState<string[]>([]);
+  const lastSessionToastAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    return onSessionInvalidated((event) => {
+      setAuth({
+        authenticated: false,
+        user: null,
+        cartItemCount: 0,
+        captchaRequired: false,
+        wishlistProductIds: [],
+        unreadNotificationCount: 0,
+      });
+      setWishlistIds([]);
+      setUnreadCountState(0);
+
+      const now = Date.now();
+      if (now - lastSessionToastAtRef.current > 3000) {
+        lastSessionToastAtRef.current = now;
+        toast.error(event.message);
+        const currentPath = window.location.pathname;
+        if (
+          currentPath.startsWith("/account") ||
+          currentPath.startsWith("/admin") ||
+          currentPath.startsWith("/checkout")
+        ) {
+          const reason =
+            event.code === "ACCOUNT_LOCKED" ? "locked" : "expired";
+          const next = `${currentPath}${window.location.search}`;
+          router.replace(
+            `/login?error=${reason}&next=${encodeURIComponent(next)}`
+          );
+        }
+      }
+    });
+  }, [router]);
 
   const applyCartPayload = useCallback((payload: CartPayload) => {
     setCart(payload);

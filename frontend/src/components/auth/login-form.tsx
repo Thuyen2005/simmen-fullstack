@@ -31,6 +31,13 @@ export function LoginForm() {
   const nextPath = sanitizeNextPath(searchParams.get("next"), "/");
   const registeredFlag = searchParams.get("registered") === "1";
   const resetFlag = searchParams.get("reset") === "1";
+  const errorParam = (searchParams.get("error") || "").trim().toLowerCase();
+  const sessionBanner =
+    errorParam === "locked" || errorParam === "account_locked"
+      ? "Tài khoản của bạn đã bị khóa bởi quản trị viên. Vui lòng liên hệ SIMMEN để được hỗ trợ."
+      : errorParam === "expired" || errorParam === "session_expired"
+        ? "Phiên đăng nhập đã hết hạn hoặc tài khoản vừa đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại."
+        : null;
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -179,6 +186,17 @@ export function LoginForm() {
           <span>
             Mật khẩu đã được cập nhật. Bạn có thể đăng nhập bằng mật khẩu mới ngay.
           </span>
+        </div>
+      ) : null}
+
+      {sessionBanner && !errorMsg ? (
+        <div
+          role="alert"
+          data-testid="login-session-banner"
+          className="flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+        >
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+          <span>{sessionBanner}</span>
         </div>
       ) : null}
 
