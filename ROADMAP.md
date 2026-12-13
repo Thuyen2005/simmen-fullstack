@@ -326,7 +326,7 @@ Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
   - Frontend: bổ sung `clearCart()` (Optimistic UI + rollback) trong `storefront-provider.tsx` và nút `"Xóa tất cả"` kèm Confirm `<Dialog>` trên `/cart` (`cart-page-view.tsx`).
   - *Nghiệm thu*: Backend & Frontend Gate PASS; Browser E2E `:8081/:3001` Desktop Light & Mobile Dark hủy rồi xác nhận xóa sạch giỏ hàng 0 lỗi.
 
-- [ ] **F11-3 [P1] — Remaining Admin `<select>` Vertical Alignment, WCAG Skip-to-Content & Editorial Route Skeletons**
+- [x] **F11-3 [P1] — Remaining Admin `<select>` Vertical Alignment, WCAG Skip-to-Content & Editorial Route Skeletons** *(Done: sửa `<select>` ở `admin-product-drawer.tsx`, `admin-reviews-view.tsx`, `admin-vouchers-view.tsx` sang `py-2 leading-normal` / `py-1.5 leading-normal`; thêm WCAG skip link `"Chuyển đến nội dung chính"` tới `#main-content` ở `storefront-chrome.tsx` & `id="main-content"` ở `admin-shell.tsx`; thêm `loading.tsx` cho `/products/[id]` & `/vouchers`. Frontend `26/26 + lint + tsc + build` **0 error (43 routes)**; Browser E2E Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Sửa 3 `<select>` ở `admin-product-drawer.tsx`, `admin-reviews-view.tsx`, `admin-vouchers-view.tsx` sang `py-2 leading-normal` / `py-1.5 leading-normal`.
   - Thêm WCAG skip link (`#main-content`) ở `storefront-chrome.tsx` + `id="main-content"` ở `admin-shell.tsx`, và tạo `loading.tsx` cho `/products/[id]` & `/vouchers`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` kiểm tra Tab skip link, `<select>` Admin, Desktop Light & Mobile Dark 0 lỗi.

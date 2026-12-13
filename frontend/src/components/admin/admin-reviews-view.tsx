@@ -245,7 +245,7 @@ export function AdminReviewsView() {
               setPage(1);
             }}
             aria-label="Lọc theo số sao"
-            className="h-8 rounded-full border border-input bg-background px-3 text-xs outline-none focus:border-[var(--sm-gold)]"
+            className="rounded-full border border-input bg-background px-3 py-1.5 text-xs leading-normal outline-none focus:border-[var(--sm-gold)]"
           >
             <option value="">Tất cả số sao</option>
             <option value="5">5 sao</option>

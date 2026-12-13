@@ -34,6 +34,12 @@ export function StorefrontChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-[var(--sm-obsidian)] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#faf9f6] focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--sm-gold)] dark:focus:bg-[var(--sm-gold)] dark:focus:text-[#0b0d11]"
+      >
+        Chuyển đến nội dung chính
+      </a>
       <AnnouncementBar />
       <Suspense
         fallback={
@@ -42,7 +48,9 @@ export function StorefrontChrome({ children }: { children: ReactNode }) {
       >
         <Navbar />
       </Suspense>
-      <main className="flex-1 pb-16 md:pb-0">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 pb-16 outline-none md:pb-0">
+        {children}
+      </main>
       <Footer />
       <Suspense fallback={null}>
         <MobileBottomNav />

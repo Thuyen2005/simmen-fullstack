@@ -602,7 +602,7 @@ function AdminProductDrawerInner({
                             <select
                               value={effectiveCategoryId}
                               onChange={(e) => setCategoryId(e.target.value)}
-                              className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-[var(--sm-gold)]"
+                              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-normal outline-none focus:border-[var(--sm-gold)]"
                             >
                               {categories.map((c) => (
                                 <option key={c.categoryId} value={c.categoryId}>
