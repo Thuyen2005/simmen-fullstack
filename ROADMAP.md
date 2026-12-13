@@ -336,7 +336,7 @@ Kết quả rà soát 7 trụ cột sau Round 10 (`F10-1`..`F10-3`):
 
 ---
 
-## Round 12 — Global Session Recovery, Voucher Auto-Apply, Filtered CSV & Rate-Limit Hardening
+## Round 12 — Đã Hoàn Tất (`F12-1`..`F12-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
 - **Điểm mạnh đã đạt**: `151/151` Backend test PASS, `26/26` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, RFC 7807 `401` cho `/api/**` khi hết phiên/khóa tài khoản, full cart clear lifecycle & WCAG skip link.
@@ -360,7 +360,7 @@ Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
   - Frontend: truyền `statusFilter` + `submittedQ` vào `csvUrl` ở `admin-orders-view.tsx` và tách `<select>` Danh mục thành full-width trong `admin-product-drawer.tsx`.
   - *Nghiệm thu*: Backend Gate PASS; Frontend Gate PASS; Browser E2E `/admin/orders` & `/admin/products?edit=5` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F12-4 [P1] — Round 12 Automated E2E Smoke Coverage & Final Regression Sweep**
+- [x] **F12-4 [P1] — Round 12 Automated E2E Smoke Coverage & Final Regression Sweep** *(Done: mở rộng `e2e-smoke.mjs` kiểm chứng `/login?error=expired|locked` SSR 200 & `GET /api/v1/admin/orders/export.csv?q=...`; Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Mở rộng `frontend/scripts/e2e-smoke.mjs` kiểm chứng `/login?error=expired|locked` và `GET /api/v1/admin/orders/export.csv?q=...`, chạy trọn bộ `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---

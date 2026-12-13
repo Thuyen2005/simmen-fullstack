@@ -163,6 +163,8 @@ async function main() {
       "/policies",
       "/faq",
       "/track-order",
+      "/login?error=expired",
+      "/login?error=locked",
     ];
     for (const route of publicRoutes) {
       const res = await fetch(`${BASE_URL}${route}`);
@@ -559,6 +561,27 @@ async function main() {
     assert(
       notifyRepeatRes.ok && notifyRepeatRes.data?.data?.notifiedCount === 0,
       `Expected notifiedCount === 0 on repeat, got ${JSON.stringify(notifyRepeatRes.data)}`
+    );
+
+    const csvRes = await admin.rawFetch(
+      "/api/v1/admin/orders/export.csv?q=SIMMEN_NO_MATCH_999999",
+      { method: "GET" }
+    );
+    assert(csvRes.status === 200, `Admin orders CSV export returned ${csvRes.status}`);
+    const csvContentType = csvRes.headers.get("content-type") || "";
+    assert(
+      csvContentType.includes("text/csv"),
+      `Expected text/csv Content-Type, got ${csvContentType}`
+    );
+    const csvText = await csvRes.text();
+    assert(
+      csvText.includes("OrderId,OrderDate,ReceiverName"),
+      "CSV export missing header columns"
+    );
+    const csvLines = csvText.trim().split(/\r?\n/).filter(Boolean);
+    assert(
+      csvLines.length === 1,
+      `Expected 1 header-only line for non-matching ?q CSV filter, got ${csvLines.length}`
     );
 
     if (smokeMemberClient) {
