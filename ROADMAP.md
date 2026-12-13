@@ -281,7 +281,7 @@ Kết quả rà soát 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performanc
 
 ---
 
-## Round 10 — Conversion UX, Brand Icons Hygiene & Full-Stack Regression Hardening
+## Round 10 — Đã Hoàn Tất (`F10-1`..`F10-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
 - **Điểm mạnh đã đạt**: 100% frontend dùng `/api/v1/**`, `150/150` Backend tests PASS, `25/25` Frontend Vitest PASS, `SimmenImage` đồng bộ toàn hệ thống, `manifest.ts` + `opengraph-image.tsx` + paginated `sitemap.ts` + `README.md` hoàn chỉnh.
@@ -300,7 +300,7 @@ Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
   - Thêm `frontend/src/app/icon.tsx` (`32×32`) & `frontend/src/app/apple-icon.tsx` (`180×180`) theo gu Quiet Luxury (`#0b0d11` + `#b8924a`), cập nhật `manifest.ts`, dọn 5 file SVG starter thừa trong `frontend/public/`, và dùng env cho `sameAs` trong `buildOrganizationJsonLd()` kèm test `seo.test.ts`.
   - *Nghiệm thu*: Frontend Gate PASS (build lộ rõ `/icon` & `/apple-icon`); E2E `:8081/:3001` kiểm tra HTTP `200`, `<link rel="icon">` / `<link rel="apple-touch-icon">` & Desktop Light / Mobile Dark 0 lỗi.
 
-- [ ] **F10-3 [P1] — Round 9–10 Automated E2E Smoke Coverage & Final Production Audit Sweep**
+- [x] **F10-3 [P1] — Round 9–10 Automated E2E Smoke Coverage & Final Production Audit Sweep** *(Done: mở rộng `e2e-smoke.mjs` kiểm tra `/manifest.webmanifest`, `/opengraph-image`, `/icon`, `/apple-icon`, `/sitemap.xml` & luồng member stock-alert -> Admin `pendingStockAlertCount` -> notify -> member `PROMO` notification; Backend `150/150 PASS`, Frontend `Vitest 26/26 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser Desktop Light & Mobile Dark **0 lỗi**, đã tắt `:8081/:3001` & reset DB sạch)*
   - Mở rộng `frontend/scripts/e2e-smoke.mjs` phủ SEO assets (`/manifest.webmanifest`, `/opengraph-image`, `/icon`, `/apple-icon`, `/sitemap.xml`) và luồng member stock-alert -> admin dashboard `pendingStockAlertCount` -> notify -> member `/api/v1/account/notifications`.
   - Chạy trọn bộ Backend `mvnw test`, Frontend `Vitest + typegen + lint + tsc + build`, `npm run test:e2e`, quét Browser Desktop Light & Mobile Dark, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 

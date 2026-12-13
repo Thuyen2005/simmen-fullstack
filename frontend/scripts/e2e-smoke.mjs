@@ -176,6 +176,40 @@ async function main() {
     }
   });
 
+  // 1b. SEO Assets: Manifest, Brand Icons, OG Image & Paginated Sitemap
+  await step("SEO metadata, manifest, icons, OG image & sitemap", async () => {
+    const manifestRes = await fetch(`${BASE_URL}/manifest.webmanifest`);
+    assert(manifestRes.status === 200, `/manifest.webmanifest returned ${manifestRes.status}`);
+    const manifest = await manifestRes.json();
+    assert(manifest.short_name === "SIMMEN", `Unexpected manifest short_name: ${manifest.short_name}`);
+    assert(manifest.theme_color === "#b8924a", `Unexpected manifest theme_color: ${manifest.theme_color}`);
+    const iconSrcs = (manifest.icons || []).map((ic) => ic.src);
+    assert(
+      iconSrcs.includes("/icon") && iconSrcs.includes("/apple-icon"),
+      `Manifest icons missing /icon or /apple-icon: ${JSON.stringify(iconSrcs)}`
+    );
+
+    const pngChecks = [
+      { path: "/opengraph-image", minBytes: 1000 },
+      { path: "/icon", minBytes: 100 },
+      { path: "/apple-icon", minBytes: 500 },
+    ];
+    for (const check of pngChecks) {
+      const res = await fetch(`${BASE_URL}${check.path}`);
+      assert(res.status === 200, `${check.path} returned ${res.status}`);
+      const ctype = res.headers.get("content-type") || "";
+      assert(ctype.includes("image/png"), `${check.path} unexpected Content-Type: ${ctype}`);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      assert(buf.byteLength >= check.minBytes, `${check.path} payload too small: ${buf.byteLength}`);
+    }
+
+    const sitemapRes = await fetch(`${BASE_URL}/sitemap.xml`);
+    assert(sitemapRes.status === 200, `/sitemap.xml returned ${sitemapRes.status}`);
+    const sitemapXml = await sitemapRes.text();
+    assert(sitemapXml.includes("/track-order"), "Sitemap missing /track-order");
+    assert(/\/products\/\d+/.test(sitemapXml), "Sitemap missing product detail URLs");
+  });
+
   // 2. Catalog & Quick Search API
   let targetProductId = null;
   let targetSize = null;
@@ -286,6 +320,7 @@ async function main() {
   });
 
   // 3. Guest Cart -> Register & Login Cart Merge -> COD Checkout -> Track -> Cancel
+  let smokeMemberClient = null;
   await step(
     "Guest cart -> User login merge -> COD order -> Track -> Cancel",
     async () => {
@@ -381,6 +416,24 @@ async function main() {
         cancelRes.ok,
         `Cancel order #${orderId} failed (${cancelRes.status}): ${JSON.stringify(cancelRes.data)}`
       );
+
+      const memberAlertRes = await guest.fetchJson(
+        `/api/v1/products/${targetProductId}/stock-alerts`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: `${username}@simmen.test`,
+            variantId: targetVariantId,
+            size: targetSize,
+          }),
+        }
+      );
+      assert(
+        memberAlertRes.status === 201 || memberAlertRes.status === 200,
+        `Member stock alert subscribe failed (${memberAlertRes.status})`
+      );
+      smokeMemberClient = guest;
     }
   );
 
@@ -413,6 +466,10 @@ async function main() {
 
     const dashRes = await admin.fetchJson("/api/v1/admin/dashboard");
     assert(dashRes.ok, `Admin dashboard API failed (${dashRes.status})`);
+    assert(
+      (dashRes.data?.data?.pendingStockAlertCount ?? 0) >= 1,
+      `Expected pendingStockAlertCount >= 1, got ${dashRes.data?.data?.pendingStockAlertCount}`
+    );
 
     const catName = `SmokeCat_${Date.now().toString().slice(-5)}`;
     const createRes = await admin.fetchJson("/api/v1/admin/categories", {
@@ -475,6 +532,22 @@ async function main() {
       notifyRepeatRes.ok && notifyRepeatRes.data?.data?.notifiedCount === 0,
       `Expected notifiedCount === 0 on repeat, got ${JSON.stringify(notifyRepeatRes.data)}`
     );
+
+    if (smokeMemberClient) {
+      const notifRes = await smokeMemberClient.fetchJson("/api/v1/account/notifications");
+      assert(
+        notifRes.ok,
+        `Member notifications fetch failed (${notifRes.status})`
+      );
+      const notifItems = notifRes.data?.data?.page?.items || [];
+      assert(
+        notifItems.some(
+          (n) =>
+            n.linkUrl === `/products/${targetProductId}` && n.type === "PROMO"
+        ),
+        `Expected in-app PROMO restock notification linking to /products/${targetProductId}`
+      );
+    }
   });
 
   console.log("ALL E2E SMOKE CHECKS PASSED!");
