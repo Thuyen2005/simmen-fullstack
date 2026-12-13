@@ -487,7 +487,7 @@ function AdminProductDrawerInner({
           side="right"
           className="w-full overflow-y-auto p-0 sm:max-w-2xl"
         >
-          <SheetHeader className="border-b border-[var(--sm-border)] px-6 py-5">
+          <SheetHeader className="border-b border-[var(--sm-border)] py-5 pr-12 pl-6">
             <SheetTitle className="font-heading text-xl">
               {isEditing
                 ? `Chỉnh sửa sản phẩm #${productId}`
@@ -525,7 +525,7 @@ function AdminProductDrawerInner({
                 value={isEditing ? activeTab : "basic"}
                 onValueChange={(v) => setActiveTab(String(v))}
               >
-                <TabsList className="mb-5 w-full justify-start">
+                <TabsList className="mb-5 flex h-auto w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto">
                   <TabsTrigger value="basic">Thông tin cơ bản</TabsTrigger>
                   <TabsTrigger value="variants" disabled={!isEditing}>
                     Biến thể ({detail?.variants.length ?? 0})

@@ -543,7 +543,7 @@ export function AdminOrdersView() {
           side="right"
           className="w-full overflow-y-auto p-0 sm:max-w-2xl print:hidden"
         >
-          <SheetHeader className="border-b border-[var(--sm-border)] px-6 py-5">
+          <SheetHeader className="border-b border-[var(--sm-border)] py-5 pr-12 pl-6">
             <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
               <div>
                 <SheetTitle className="font-heading text-xl">

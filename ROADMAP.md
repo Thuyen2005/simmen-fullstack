@@ -365,6 +365,33 @@ Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
 
 ---
 
+## Round 13 — Sheet Width Cascade Fix, Payment Workspace Resilience & Member Order Tracking
+
+Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, global 401 session recovery, checkout voucher auto-apply, filtered CSV export & strict `AUTH` rate limit cho `/api/v1/orders/track`.
+- **Khoảng trống thực tế xử lý ở Round 13**:
+  1. **Luxury UI/UX & Mobile (`sheet.tsx` + `admin-product-drawer.tsx` + `admin-orders-view.tsx`)**: `SheetContent` dùng `data-[side=right]:w-3/4` & `data-[side=right]:sm:max-w-sm` không bị `tailwind-merge` ghi đè bởi `w-full`/`sm:max-w-2xl`, làm drawer bị bó `384px` và trên `390px` `TabsList` 3 tab bị scroll ngang / tiêu đề chạm nút Close `X`.
+  2. **Resilience (`payment-view.tsx`)**: Khi chuyển sang app ngân hàng rồi quay lại tab chưa poll ngay lập tức (`visibilitychange`), bộ đếm `00:00` chưa tự trigger refresh, banner spinner `"tự động kiểm tra mỗi 4 giây"` vẫn hiện khi đơn đã hết hạn/hủy, và dòng `txnRef` dài cần `break-all` + `min-w-0` chống tràn ngang `390px`.
+  3. **E-commerce Conversion (`track-order-view.tsx`)**: Thành viên đang đăng nhập đi từ trang chi tiết đơn hàng sang `/track-order?orderId=...` vẫn phải gõ tay lại SĐT/Email và chưa có link tắt sang `/account/orders`.
+  4. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F13-1 [P0] — Fix `SheetContent` Width/Max-Width Specificity Cascade & Admin Drawer Mobile Polish** *(Done: chuyển `data-[side=*]` sang nhánh `sideClasses` trong `sheet.tsx` để `w-full`/`sm:max-w-md`/`sm:max-w-2xl` override chuẩn qua `tailwind-merge`; thêm `pr-12` ở `SheetHeader` (`admin-product-drawer.tsx`, `admin-orders-view.tsx`) và `flex-wrap group-data-horizontal/tabs:h-auto` ở `TabsList` (`admin-product-drawer.tsx`). Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser MiniCart `448px`, Admin Drawers `672px` Desktop Light & `390px` full-width `TabsList` `62px` 0 scroll ngang Mobile Dark **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Chuyển `data-[side=*]` sang nhánh `sideClasses` trong `sheet.tsx` để `w-full`/`sm:max-w-md`/`sm:max-w-2xl` override chuẩn qua `tailwind-merge`; thêm `pr-12` ở `SheetHeader` và `flex-wrap` ở `TabsList` trong `admin-product-drawer.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `:8081/:3001` kiểm tra Mini Cart Drawer (~448px), Admin Product/Order Drawer (~672px Desktop & `w-full` 0 scroll ngang Mobile `390px` Dark).
+
+- [ ] **F13-2 [P0] — Payment Workspace Resilience: Instant Expiry/Tab-Return Poll, Expired State Cleanup & Mobile `390px` Fit**
+  - Thêm `visibilitychange` instant poll, tự refresh khi countdown về `00:00`, ẩn spinner polling khi đã hủy/hết hạn, và `min-w-0` + `break-all` cho thẻ chuyển khoản trên `payment-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E tạo đơn VietQR trên Desktop Light & Mobile `390px` Dark, xác nhận QR/countdown/0 tràn ngang 0 lỗi rồi reset DB sạch.
+
+- [ ] **F13-3 [P1] — Frictionless Order Tracking for Signed-In Members (`/track-order?orderId=`)**
+  - Tự prefill derived SĐT/Email cho thành viên đang đăng nhập (giữ trống với khách) và thêm link tắt `/account/orders` trong `track-order-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E guest vs `thuyen` trên `/track-order?orderId=1` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F13-4 [P1] — Round 13 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

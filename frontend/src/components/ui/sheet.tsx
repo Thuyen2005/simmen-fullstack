@@ -46,6 +46,15 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const sideClasses =
+    side === "right"
+      ? "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm"
+      : side === "left"
+        ? "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm"
+        : side === "top"
+          ? "inset-x-0 top-0 h-auto border-b"
+          : "inset-x-0 bottom-0 h-auto border-t"
+
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -53,7 +62,8 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-xl outline-none data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-xl outline-none",
+          sideClasses,
           className
         )}
         {...props}
