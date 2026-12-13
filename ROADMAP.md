@@ -365,7 +365,7 @@ Kết quả rà soát 7 trụ cột sau Round 11 (`F11-1`..`F11-4`):
 
 ---
 
-## Round 13 — Sheet Width Cascade Fix, Payment Workspace Resilience & Member Order Tracking
+## Round 13 — Đã Hoàn Tất (`F13-1`..`F13-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, global 401 session recovery, checkout voucher auto-apply, filtered CSV export & strict `AUTH` rate limit cho `/api/v1/orders/track`.
@@ -387,7 +387,7 @@ Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
   - Tự prefill derived SĐT/Email cho thành viên đang đăng nhập (giữ trống với khách) và thêm link tắt `/account/orders` trong `track-order-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E guest vs `thuyen` trên `/track-order?orderId=1` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F13-4 [P1] — Round 13 Full Regression Sweep & Verification**
+- [x] **F13-4 [P1] — Round 13 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop Light & Mobile Dark (`/`, `/products/5`, `/track-order?orderId=1`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
