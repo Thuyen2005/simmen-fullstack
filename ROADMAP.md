@@ -281,6 +281,31 @@ Kết quả rà soát 7 trụ cột (`Luxury UI/UX`, `API Contract`, `Performanc
 
 ---
 
+## Round 10 — Conversion UX, Brand Icons Hygiene & Full-Stack Regression Hardening
+
+Kết quả rà soát 7 trụ cột sau Round 9 (`F9-1`..`F9-4`):
+- **Điểm mạnh đã đạt**: 100% frontend dùng `/api/v1/**`, `150/150` Backend tests PASS, `25/25` Frontend Vitest PASS, `SimmenImage` đồng bộ toàn hệ thống, `manifest.ts` + `opengraph-image.tsx` + paginated `sitemap.ts` + `README.md` hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 10**:
+  1. **Conversion UX (`product-detail-client.tsx`, `quick-view-dialog.tsx`)**: Nút size hết hàng đang bị `disabled`, khiến khách không thể bấm chọn riêng 1 size hết hàng để mở form `"Thông báo khi có size"` khi các size khác còn hàng.
+  2. **Mobile 390px & Admin Drawer Ergonomics**: Thanh tìm kiếm `/admin/products` trên `390px` bị ép chật cạnh select danh mục; `#catalog-sort` trên mobile căn dọc hơi sát viền; nút `"Lưu"` biến thể cuối trong `AdminProductDrawer` dễ bị toast góc dưới che thoáng qua.
+  3. **Brand Icons & SEO Hygiene**: Thiếu `icon.tsx` / `apple-icon.tsx` mang monogram SIMMEN; `frontend/public/` còn 5 file SVG mặc định của Next.js starter (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`); `buildOrganizationJsonLd()` còn placeholder `sameAs` gốc Facebook/Instagram.
+  4. **E2E Regression Coverage**: `e2e-smoke.mjs` chưa tự động kiểm tra `/manifest.webmanifest`, `/opengraph-image`, `/icon`, `/apple-icon`, `/sitemap.xml` và luồng in-app restock notification cho thành viên.
+
+- [x] **F10-1 [P0] — Per-Variant Out-of-Stock Selection & Mobile 390px Ergonomics Polish** *(Done: mở khóa click size hết hàng trên PDP `product-detail-client.tsx` & `quick-view-dialog.tsx` với viền nét đứt/gạch ngang + form Stock Alert theo size; chỉnh responsive bộ lọc `/admin/products` trên `390px`, căn giữa dọc `<select>` dùng `py-2 leading-normal` trên `/products` & `/admin/products`, và thêm `pb-20` cho `AdminProductDrawer`; Frontend `Vitest 25/25 + typegen + lint + tsc + build` **0 error**, E2E `:8081/:3001` Desktop Light & Mobile `390×844` Dark PASS, đã tắt `:8081/:3001` & reset DB sạch)*
+  - Cho phép bấm chọn size hết hàng trên PDP (`product-detail-client.tsx`) & Quick View (`quick-view-dialog.tsx`) với trạng thái trực quan (viền nét đứt, gạch ngang nhẹ, giữ nút Thêm giỏ bị khóa và tự hiện form `"Thông báo khi có size"` trên PDP).
+  - Tinh chỉnh responsive thanh lọc `/admin/products` trên `390px`, căn dọc `#catalog-sort` ở `/products`, và thêm `pb-20` cho `AdminProductDrawer`.
+  - *Nghiệm thu*: Frontend Gate PASS; E2E `:8081/:3001` set 1 size về `0` (các size khác còn hàng) -> chọn được size hết để hiện form Stock Alert & quay lại size còn hàng; Mobile `390×844` Dark 0 overflow/console lỗi; reset DB sạch.
+
+- [ ] **F10-2 [P1] — Brand App Icons (`icon.tsx`, `apple-icon.tsx`), Starter Asset Cleanup & SEO Schema Polish**
+  - Thêm `frontend/src/app/icon.tsx` (`32×32`) & `frontend/src/app/apple-icon.tsx` (`180×180`) theo gu Quiet Luxury (`#0b0d11` + `#b8924a`), cập nhật `manifest.ts`, dọn 5 file SVG starter thừa trong `frontend/public/`, và dùng env cho `sameAs` trong `buildOrganizationJsonLd()` kèm test `seo.test.ts`.
+  - *Nghiệm thu*: Frontend Gate PASS (build lộ rõ `/icon` & `/apple-icon`); E2E `:8081/:3001` kiểm tra HTTP `200`, `<link rel="icon">` / `<link rel="apple-touch-icon">` & Desktop Light / Mobile Dark 0 lỗi.
+
+- [ ] **F10-3 [P1] — Round 9–10 Automated E2E Smoke Coverage & Final Production Audit Sweep**
+  - Mở rộng `frontend/scripts/e2e-smoke.mjs` phủ SEO assets (`/manifest.webmanifest`, `/opengraph-image`, `/icon`, `/apple-icon`, `/sitemap.xml`) và luồng member stock-alert -> admin dashboard `pendingStockAlertCount` -> notify -> member `/api/v1/account/notifications`.
+  - Chạy trọn bộ Backend `mvnw test`, Frontend `Vitest + typegen + lint + tsc + build`, `npm run test:e2e`, quét Browser Desktop Light & Mobile Dark, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

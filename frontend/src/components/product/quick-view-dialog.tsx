@@ -285,15 +285,31 @@ export function ProductQuickViewDialog({
                         <button
                           key={size}
                           type="button"
-                          disabled={outOfStock}
+                          aria-label={
+                            outOfStock
+                              ? `${size} — Tạm hết hàng`
+                              : `Chọn size ${size}`
+                          }
                           onClick={() => selectSize(size)}
                           className={`min-w-11 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                             active
-                              ? "border-[var(--sm-gold)] bg-[var(--sm-obsidian)] text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
-                              : "border-[var(--sm-border)] text-foreground hover:border-[var(--sm-gold)]"
-                          } disabled:cursor-not-allowed disabled:opacity-40`}
+                              ? outOfStock
+                                ? "border-[var(--sm-crimson)] bg-[var(--sm-crimson)]/10 text-[var(--sm-crimson)]"
+                                : "border-[var(--sm-gold)] bg-[var(--sm-obsidian)] text-[#faf9f6] dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+                              : outOfStock
+                                ? "border-dashed border-[var(--sm-border)] text-[var(--sm-muted)] opacity-70 hover:border-[var(--sm-crimson)]/60"
+                                : "border-[var(--sm-border)] text-foreground hover:border-[var(--sm-gold)]"
+                          }`}
                         >
-                          {size}
+                          <span
+                            className={
+                              outOfStock
+                                ? "line-through decoration-[var(--sm-crimson)]/75"
+                                : undefined
+                            }
+                          >
+                            {size}
+                          </span>
                         </button>
                       );
                     })}

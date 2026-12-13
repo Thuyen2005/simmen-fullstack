@@ -438,16 +438,24 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <button
                     key={size}
                     type="button"
-                    disabled={outOfStock}
+                    aria-label={
+                      outOfStock
+                        ? `${size} — Tạm hết hàng, bấm để đăng ký nhận thông báo`
+                        : `Chọn size ${size}`
+                    }
                     onClick={() => selectSize(size)}
                     className={cn(
-                      "relative min-w-12 overflow-hidden rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                      "relative min-w-12 overflow-hidden rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors",
                       active
-                        ? "border-[var(--sm-gold)] text-[#faf9f6] dark:text-[#0b0d11]"
-                        : "border-[var(--sm-border)] bg-[var(--sm-surface)] text-foreground hover:border-[var(--sm-gold)]"
+                        ? outOfStock
+                          ? "border-[var(--sm-crimson)] bg-[var(--sm-crimson)]/10 text-[var(--sm-crimson)]"
+                          : "border-[var(--sm-gold)] text-[#faf9f6] dark:text-[#0b0d11]"
+                        : outOfStock
+                          ? "border-dashed border-[var(--sm-border)] bg-[var(--sm-surface)] text-[var(--sm-muted)] opacity-70 hover:border-[var(--sm-crimson)]/60"
+                          : "border-[var(--sm-border)] bg-[var(--sm-surface)] text-foreground hover:border-[var(--sm-gold)]"
                     )}
                   >
-                    {active ? (
+                    {active && !outOfStock ? (
                       prefersReduced ? (
                         <span className="absolute inset-0 bg-[var(--sm-obsidian)] dark:bg-[var(--sm-gold)]" />
                       ) : (
@@ -458,7 +466,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         />
                       )
                     ) : null}
-                    <span className="relative z-10">{size}</span>
+                    <span
+                      className={cn(
+                        "relative z-10",
+                        outOfStock && "line-through decoration-[var(--sm-crimson)]/75"
+                      )}
+                    >
+                      {size}
+                    </span>
                   </button>
                 );
               })}

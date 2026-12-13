@@ -224,8 +224,11 @@ export function AdminProductsView() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-4 shadow-sm">
-        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
+      <div className="flex flex-col gap-3 rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-center">
+        <form
+          onSubmit={handleSearch}
+          className="flex w-full min-w-0 gap-2 sm:min-w-[240px] sm:flex-1"
+        >
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--sm-muted)]" />
             <Input
@@ -247,7 +250,7 @@ export function AdminProductsView() {
             setPage(1);
           }}
           aria-label="Lọc theo danh mục"
-          className="h-9 rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-[var(--sm-gold)]"
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-normal outline-none focus:border-[var(--sm-gold)] sm:w-auto"
         >
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (

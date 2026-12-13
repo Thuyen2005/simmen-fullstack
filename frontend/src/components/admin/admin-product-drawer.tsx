@@ -499,7 +499,7 @@ function AdminProductDrawerInner({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="p-6">
+          <div className="p-6 pb-20">
             {loadingDetail ? (
               <div className="space-y-4">
                 <div className="h-12 animate-pulse rounded-2xl bg-muted" />

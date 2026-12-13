@@ -1,18 +1,16 @@
 # HANDOFF — SIMMEN Fullstack (`simmen-fullstack`)
 
-## 1. Trạng thái hiện tại — Hoàn Tất Round 9 (`F9-1`..`F9-4`)
-- **Round 9 (`F9-1`..`F9-4`)**: Đã hoàn tất toàn bộ 4/4 chặng trong Ca Tối (`51ad110`, `6965606`, `fdd6135`, và commit `F9-4`):
-  - `F9-1 [P0]`: Chuyển 100% frontend & `e2e-smoke.mjs` sang `/api/v1/**` (`V1CartController`, `/products/suggest`, `/products/{id}/quick-view`, `/vouchers/validate`, `/payments/{orderId}/status`).
-  - `F9-2 [P1]`: Hỗ trợ `blob:` trong `format.ts`, chuẩn hóa 14 thẻ `<img>` ở Account/Checkout/Track/Admin sang `SimmenImage` (chỉ giữ `<img>` cho CAPTCHA & VietQR).
-  - `F9-3 [P1]`: Thêm `pendingStockAlertCount` trên `/admin` liên kết `/admin/products#stock-alerts` & gửi thông báo in-app (`Notification.TYPE_PROMO`) khi restock.
-  - `F9-4 [P1]`: Thêm `manifest.ts`, `opengraph-image.tsx` (1200×630 Quiet Luxury), paginated `sitemap.ts` (`pageSize=48`), và `README.md` ở root.
+## 1. Trạng thái hiện tại — Đang Chạy Ca Tối (Round 9 Done + `F10-1` Done)
+- **Round 9 (`F9-1`..`F9-4`)**: Hoàn tất (`51ad110`, `6965606`, `fdd6135`, `5c5b3e1`).
+- **`F10-1 [P0]` (Done)**: Cho phép bấm chọn từng size hết hàng trên PDP & Quick View để đăng ký Stock Alert; sửa responsive lọc `/admin/products` trên `390px`, căn giữa dọc `<select>` & thêm `pb-20` cho `AdminProductDrawer`.
 - **`docs/NEEDS_HUMAN.md`**: `CLEAR`.
 
-## 2. Kiểm chứng gần nhất (`F9-4`)
-- **Backend**: `cd backend && .\mvnw.cmd test` — **150/150 PASS (`BUILD SUCCESS`)**.
+## 2. Kiểm chứng gần nhất (`F10-1`)
+- **Backend**: `cd backend && .\mvnw.cmd test` — **150/150 PASS** (`SimmenDbConnectionTest` PASS sau reset DB).
 - **Frontend**: `Vitest 25/25 (8 files) + next typegen + lint + tsc + build` — **0 error (41 routes)**.
-- **E2E (`:8081/:3001`)**: `/manifest.webmanifest` (`200`), `/opengraph-image` (`200` PNG `41.5 KB`), `/sitemap.xml` (`200` đủ 24 sản phẩm), Browser Desktop `1440×900` Light & Mobile `390×844` Dark — **0 console/hydration/4xx-5xx/broken-image/overflow lỗi**; đã tắt `:8081/:3001`.
+- **E2E (`:8081/:3001`)**: Desktop `1440×900` Light (chọn size `XL` hết hàng trên `/products/5` & Quick View -> hiện form Stock Alert & khóa Mua -> chọn `M` mở lại) & Mobile `390×844` Dark (`/products`, `/admin/products` — `<select>` căn giữa chuẩn, **0 console/overflow/broken-image lỗi**); đã tắt `:8081/:3001` & reset DB sạch.
 
-## 3. Lưu ý & Việc Kế Tiếp
-- **Deep-Audit & Round 10**: Chuẩn bị rà soát 7 trụ cột để sinh Round 10 (còn tối đa 4 chặng trong giới hạn 8 chặng Ca Tối).
-- **Git Push**: Các commit local sạch trên `main` cần người dùng chạy `git push origin main` (tài khoản sandbox `agy2` không lưu GitHub token).
+## 3. Việc Kế Tiếp (Round 10 — 2 chặng cuối Ca Tối)
+1. **`F10-2 [P1]`**: Thêm `icon.tsx` (`32×32`), `apple-icon.tsx` (`180×180`), dọn 5 SVG starter trong `public/`, và chuẩn hóa `Organization` JSON-LD `sameAs`.
+2. **`F10-3 [P1]`**: Mở rộng `e2e-smoke.mjs` phủ SEO assets & luồng restock notification, tổng kiểm tra toàn hệ thống.
+3. **Git Push**: Các commit local sạch chờ người dùng chạy `git push origin main`.

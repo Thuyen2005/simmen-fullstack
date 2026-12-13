@@ -123,7 +123,7 @@ export function CatalogView({
                   )
                 )
               }
-              className="h-9 rounded-full border border-[var(--sm-border)] bg-[var(--sm-surface)] px-3.5 text-xs font-medium text-foreground outline-none transition-colors hover:border-[var(--sm-gold)] focus-visible:border-[var(--sm-gold)]"
+              className="rounded-full border border-[var(--sm-border)] bg-[var(--sm-surface)] px-3.5 py-2 text-xs leading-normal font-medium text-foreground outline-none transition-colors hover:border-[var(--sm-gold)] focus-visible:border-[var(--sm-gold)]"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
