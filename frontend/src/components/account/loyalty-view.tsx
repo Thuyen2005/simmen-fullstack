@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
@@ -69,6 +70,7 @@ export function LoyaltyView() {
 
   const [data, setData] = useState<LoyaltySummaryDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const [redeeming, setRedeeming] = useState(false);
   const [redeemedResult, setRedeemedResult] =
@@ -86,8 +88,14 @@ export function LoyaltyView() {
         );
         if (!active) return;
         setData(res.data);
-      } catch {
-        // Silent fallback
+        setLoadError(null);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải thông tin SIMMEN Points lúc này."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -129,6 +137,21 @@ export function LoyaltyView() {
     } catch {
       toast.error("Vui lòng chọn và sao chép mã thủ công.");
     }
+  }
+
+  if (loadError && !data) {
+    return (
+      <EmptyState
+        title="Không thể tải điểm thưởng"
+        description={loadError}
+        actionLabel="Thử lại"
+        onRetry={() => {
+          setLoadError(null);
+          setLoading(true);
+          setRefreshTick((n) => n + 1);
+        }}
+      />
+    );
   }
 
   if (loading || !data) {

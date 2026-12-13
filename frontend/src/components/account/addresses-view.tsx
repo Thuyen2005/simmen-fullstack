@@ -21,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function AddressesView() {
 
   const [addresses, setAddresses] = useState<AddressDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,8 +63,14 @@ export function AddressesView() {
         );
         if (!active) return;
         setAddresses(res.data || []);
-      } catch {
-        // Silently retain empty
+        setLoadError(null);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải sổ địa chỉ giao hàng lúc này."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -229,6 +237,17 @@ export function AddressesView() {
           <div className="h-40 animate-pulse rounded-3xl bg-muted" />
           <div className="h-40 animate-pulse rounded-3xl bg-muted" />
         </div>
+      ) : loadError && addresses.length === 0 ? (
+        <EmptyState
+          title="Không thể tải sổ địa chỉ"
+          description={loadError}
+          actionLabel="Thử lại"
+          onRetry={() => {
+            setLoadError(null);
+            setLoading(true);
+            setRefreshTick((n) => n + 1);
+          }}
+        />
       ) : addresses.length === 0 ? (
         <div className="rounded-3xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-10 text-center">
           <MapPin

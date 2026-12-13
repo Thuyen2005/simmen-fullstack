@@ -392,6 +392,33 @@ Kết quả rà soát 7 trụ cột sau Round 12 (`F12-1`..`F12-4`):
 
 ---
 
+## Round 14 — Account Hub Error Recovery, ⌘K Search Resilience & Wishlist Edge Cases
+
+Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, `SheetContent` width override chuẩn, Payment instant tab-return/expiry polling & Member track-order prefill hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 14**:
+  1. **Resilience & Edge Cases (`loyalty-view.tsx`, `addresses-view.tsx`, `profile-view.tsx`, `account-overview-view.tsx`)**: Các màn hình Account Hub còn `catch {}` nuốt lỗi lặng lẽ — `loyalty-view` kẹt skeleton vô hạn, `addresses-view` & `account-overview-view` giả empty state, `profile-view` hiện form trống khi API tạm lỗi.
+  2. **E-commerce Conversion & UX (`command-search.tsx`)**: Trong 220ms debounce khi người dùng gõ tìm kiếm `⌘K`, trạng thái `visibleResults.length === 0` nháy nhầm `"Không tìm thấy sản phẩm..."` trước khi API trả về; đồng thời thiếu thông báo lỗi khi rate-limit/mạng và thiếu nút `"Xóa lịch sử"` tìm kiếm gần đây.
+  3. **Wishlist Edge Cases (`wishlist-view.tsx`)**: Khi bỏ tim hết item trên trang `page > 1` hoặc đang đồng bộ trang 1 mà `wishlistIds.length > 0`, UI hiện nhầm empty state trống hoàn toàn thay vì cho quay lại trang trước / tải lại.
+  4. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F14-1 [P0] — Account Hub Resilience: Error States & Retry for Loyalty, Addresses, Profile & Overview** *(Done: bổ sung `loadError` + `EmptyState` / inline notice kèm nút `"Thử lại"` cho `loyalty-view.tsx`, `addresses-view.tsx`, `profile-view.tsx`, `account-overview-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/account`, `/loyalty`, `/addresses`, `/profile` Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Bổ sung `loadError` + `EmptyState` (hoặc inline notice) có nút `"Thử lại"` cho `loyalty-view.tsx`, `addresses-view.tsx`, `profile-view.tsx` và `account-overview-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `:8081/:3001` kiểm tra `/account`, `/account/loyalty`, `/account/addresses`, `/account/profile` trên Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F14-2 [P1] — `⌘K` Command Search Resilience: Debounce Settled State, Error Feedback & Clear Recent Searches**
+  - Theo dõi `settledQuery` tránh nháy `"Không tìm thấy"` trong lúc debounce 220ms, hiển thị `searchError` khi lỗi/429, và thêm nút `"Xóa lịch sử"` ở `command-search.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `:8081/:3001` tìm `"Oxford"`, mở lại xem lịch sử gần đây & xóa sạch bằng `[data-testid="search-clear-history"]`, Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F14-3 [P1] — Wishlist Pagination Edge-Case Recovery (`wishlist-view.tsx`)**
+  - Phân tách nhánh `page > 1 && wishlistIds.length > 0` ("Quay lại trang trước") và `wishlistIds.length > 0` ("Tải lại danh sách") khỏi nhánh trống hoàn toàn trong `wishlist-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/wishlist` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F14-4 [P1] — Round 14 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

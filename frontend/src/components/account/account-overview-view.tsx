@@ -6,11 +6,13 @@ import {
   ArrowRight,
   MapPin,
   Package,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/providers/storefront-provider";
-import { apiFetch } from "@/lib/api-client";
+import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
 import type { ApiResponse, OrderHistoryPageResponse } from "@/types/api";
 
@@ -19,6 +21,8 @@ export function AccountOverviewView() {
   const [recentData, setRecentData] =
     useState<OrderHistoryPageResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     if (!auth?.authenticated) return;
@@ -32,8 +36,14 @@ export function AccountOverviewView() {
         );
         if (!active) return;
         setRecentData(res.data);
-      } catch {
-        // Silently degrade to empty list
+        setLoadError(null);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải đơn hàng gần đây lúc này."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -43,7 +53,7 @@ export function AccountOverviewView() {
     return () => {
       active = false;
     };
-  }, [auth?.authenticated]);
+  }, [auth?.authenticated, refreshTick]);
 
   const user = auth?.user;
   if (!user) {
@@ -183,6 +193,27 @@ export function AccountOverviewView() {
           <div className="space-y-3">
             <div className="h-16 animate-pulse rounded-2xl bg-muted" />
             <div className="h-16 animate-pulse rounded-2xl bg-muted" />
+          </div>
+        ) : loadError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm"
+          >
+            <p className="text-[var(--sm-muted)]">{loadError}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => {
+                setLoadError(null);
+                setLoading(true);
+                setRefreshTick((n) => n + 1);
+              }}
+            >
+              <RefreshCw className="size-3.5" />
+              Thử lại
+            </Button>
           </div>
         ) : !recentData || recentData.page.items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--sm-border)] p-8 text-center">

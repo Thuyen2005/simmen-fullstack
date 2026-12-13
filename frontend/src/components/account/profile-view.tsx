@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import type { ApiResponse, AuthUserDto } from "@/types/api";
@@ -44,6 +45,8 @@ export function ProfileView() {
   const { auth, refreshSession } = useStorefront();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -78,8 +81,14 @@ export function ProfileView() {
         setEmail(u.email || "");
         setPhone(u.phone || "");
         setAddress(u.address || "");
-      } catch {
-        // Fallback silently
+        setLoadError(null);
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải thông tin hồ sơ lúc này."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -89,7 +98,7 @@ export function ProfileView() {
     return () => {
       active = false;
     };
-  }, [auth?.authenticated]);
+  }, [auth?.authenticated, refreshTick]);
 
   const strength = getPasswordStrength(newPassword);
 
@@ -207,6 +216,21 @@ export function ProfileView() {
         <div className="h-72 animate-pulse rounded-3xl bg-muted" />
         <div className="h-64 animate-pulse rounded-3xl bg-muted" />
       </div>
+    );
+  }
+
+  if (loadError && !username) {
+    return (
+      <EmptyState
+        title="Không thể tải hồ sơ cá nhân"
+        description={loadError}
+        actionLabel="Thử lại"
+        onRetry={() => {
+          setLoadError(null);
+          setLoading(true);
+          setRefreshTick((n) => n + 1);
+        }}
+      />
     );
   }
 
