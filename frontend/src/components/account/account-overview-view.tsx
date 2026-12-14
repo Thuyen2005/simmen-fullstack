@@ -14,9 +14,11 @@ import { Button } from "@/components/ui/button";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import type { ApiResponse, OrderHistoryPageResponse } from "@/types/api";
 
 export function AccountOverviewView() {
+  const mounted = useMounted();
   const { auth } = useStorefront();
   const [recentData, setRecentData] =
     useState<OrderHistoryPageResponse | null>(null);
@@ -55,7 +57,7 @@ export function AccountOverviewView() {
     };
   }, [auth?.authenticated, refreshTick]);
 
-  const user = auth?.user;
+  const user = mounted ? auth?.user : null;
   if (!user) {
     return (
       <div className="space-y-6">

@@ -19,6 +19,7 @@ import { useStorefront } from "@/components/providers/storefront-provider";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, OrderTrackDto } from "@/types/api";
 
@@ -34,6 +35,7 @@ function formatOrderDate(raw: string): string {
 }
 
 export function TrackOrderView() {
+  const mounted = useMounted();
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get("orderId") || "";
   const { auth } = useStorefront();
@@ -47,7 +49,8 @@ export function TrackOrderView() {
 
   const effectiveContact = contactTouched
     ? contactInput
-    : contactInput || auth?.user?.phone || auth?.user?.email || "";
+    : contactInput ||
+      (mounted ? auth?.user?.phone || auth?.user?.email || "" : "");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -173,7 +176,7 @@ export function TrackOrderView() {
             </span>
           </div>
 
-          {auth?.authenticated ? (
+          {mounted && auth?.authenticated ? (
             <Link
               href="/account/orders"
               data-testid="track-account-orders-link"

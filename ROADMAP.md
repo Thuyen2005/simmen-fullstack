@@ -578,6 +578,28 @@ Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
 
 ---
 
+## Round 22 — Next.js 16 Hydration Hardening (Account, Track Order & Admin Studio)
+
+Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke PASS, `NotificationsView` & `AdminReviewsView` ổn định.
+- **Khoảng trống thực tế xử lý ở Round 22**:
+  1. **Next.js 16 Auth Hydration Guard (`account-overview-view.tsx`, `track-order-view.tsx`)**: Dưới `cacheComponents: true`, `AccountOverviewView` (`auth?.user`) và `TrackOrderView` (`auth?.authenticated` + auto-fill `phone/email`) đọc thẳng context `auth` ngay lần render hydrate đầu tiên khi `StorefrontProvider` đã hoàn tất `/api/v1/auth/me` trong nền, dễ gây lệch DOM với bản SSR tĩnh.
+  2. **Admin Studio Role Hydration Guard (6 views `admin-*.tsx`)**: `isAdmin` ở 6 màn Admin Studio (`Products`, `Categories`, `Orders`, `Users`, `Vouchers`, `Reviews`) cũng chưa bọc `useMounted()`, nên loading state lần đầu có thể lệch giữa SSR và client hydration.
+  3. **Regression Sweep**: Chạy đầy đủ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F22-1 [P0] — Next.js 16 Hydration Hardening on Account Overview & Order Tracking** *(Done: bọc `useMounted()` cho `user` trong `account-overview-view.tsx` và cho `effectiveContact` + link `/account/orders` trong `track-order-view.tsx`. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser load & reload `/account`, `/track-order` Desktop Light & Mobile `390×844` Dark xác minh auto-fill `0901000001` & **0 lỗi console/hydration/HTTP >= 400/overflow**, đã tắt `:8081/:3001`)*
+  - Bọc `useMounted()` cho `user` trong `account-overview-view.tsx` và cho `effectiveContact` + link `/account/orders` trong `track-order-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/account`, `/track-order` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
+
+- [ ] **F22-2 [P1] — Next.js 16 Hydration Hardening Across Admin Views**
+  - Bọc `useMounted()` cho `isAdmin` trên cả 6 màn Admin (`admin-products-view.tsx`, `admin-categories-view.tsx`, `admin-orders-view.tsx`, `admin-users-view.tsx`, `admin-vouchers-view.tsx`, `admin-reviews-view.tsx`).
+  - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/admin/categories`, `/admin/orders`, `/admin/users`, `/admin/products` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
+
+- [ ] **F22-3 [P1] — Round 22 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.
