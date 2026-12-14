@@ -451,7 +451,7 @@ Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
   3. **Admin Operations Resilience (`admin-orders-view.tsx`)**: Drawer chi tiết đơn hàng chưa có state `activeDetail` so khớp `selectedOrderId` (dễ nháy đơn cũ khi đổi đơn nhanh) và nút khi lỗi đang đóng drawer thay vì `"Thử lại"`.
   4. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
 
-- [ ] **F16-1 [P0] — Checkout Live Voucher Re-validation & Enter-Key Submit Guard**
+- [x] **F16-1 [P0] — Checkout Live Voucher Re-validation & Enter-Key Submit Guard** *(Done: thêm `useEffect` tự động re-validate voucher đang áp dụng khi `subtotal` đổi qua Mini Cart, reset `voucherError` khi gỡ mã, và tách `form="checkout-voucher-standalone"` + `e.preventDefault(); e.stopPropagation()` + `activeElement` guard chặn Enter submit nhầm đơn hàng ở `checkout-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser E2E `/checkout` Desktop Light & Mobile `390×844` Dark thử Enter áp `VIP10` (`0` POST `/orders`, `-91.800₫`) + tăng số lượng Mini Cart `2 -> 3` tự cập nhật `-137.700₫` / `1.239.300₫` **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql`)*
   - Tự động re-validate mã voucher đang áp dụng khi `subtotal` thay đổi (qua Mini Cart hoặc cập nhật giỏ) và chặn phím `Enter` ở `checkout-voucher-input` khỏi submit nhầm form Checkout trong `checkout-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/checkout` Desktop Light & Mobile `390×844` Dark thử `Enter` áp mã + đổi số lượng trong Mini Cart cập nhật lại chiết khấu & tổng tiền, 0 lỗi.
 

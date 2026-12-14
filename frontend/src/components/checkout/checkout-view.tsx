@@ -110,6 +110,7 @@ export function CheckoutView() {
   const submitLockRef = useRef(false);
   const voucherLockRef = useRef(false);
   const autoAppliedVoucherRef = useRef<string | null>(null);
+  const lastValidatedVoucherKeyRef = useRef<string | null>(null);
 
   const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
   const subtotal = cart?.totalAmount ?? 0;
@@ -186,6 +187,7 @@ export function CheckoutView() {
         autoAppliedVoucherRef.current = code;
         const res = wrapped.data;
         if (res.valid) {
+          lastValidatedVoucherKeyRef.current = `${res.code}:${subtotal}`;
           setAppliedVoucher(res);
           setVoucherInput(res.code);
           setVoucherError(null);
@@ -193,6 +195,7 @@ export function CheckoutView() {
             `Đã tự động áp dụng mã ${res.code} (-${formatVnd(res.discountAmount)})`
           );
         } else {
+          lastValidatedVoucherKeyRef.current = null;
           setAppliedVoucher(null);
           setVoucherError(
             res.message || "Mã giảm giá chưa đủ điều kiện áp dụng cho đơn hàng hiện tại."
@@ -201,6 +204,7 @@ export function CheckoutView() {
       } catch (err) {
         if (!active) return;
         autoAppliedVoucherRef.current = code;
+        lastValidatedVoucherKeyRef.current = null;
         setVoucherError(
           err instanceof ApiClientError
             ? err.message
@@ -214,6 +218,50 @@ export function CheckoutView() {
       active = false;
     };
   }, [initialVoucher, isAuthenticated, loadingSession, subtotal]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !appliedVoucher?.valid || subtotal <= 0) return;
+    const code = appliedVoucher.code;
+    const validationKey = `${code}:${subtotal}`;
+    if (lastValidatedVoucherKeyRef.current === validationKey) return;
+
+    let active = true;
+    async function revalidateVoucher() {
+      try {
+        const wrapped = await apiFetch<ApiResponse<VoucherCheckDto>>(
+          `/api/v1/vouchers/validate?code=${encodeURIComponent(code)}&subtotal=${subtotal}`,
+          { method: "GET", cache: "no-store" }
+        );
+        if (!active) return;
+        const res = wrapped.data;
+        if (res.valid) {
+          lastValidatedVoucherKeyRef.current = `${res.code}:${subtotal}`;
+          setAppliedVoucher(res);
+          setVoucherError(null);
+        } else {
+          lastValidatedVoucherKeyRef.current = null;
+          setAppliedVoucher(null);
+          const msg =
+            res.message ||
+            "Mã giảm giá không còn đủ điều kiện với giá trị giỏ hàng mới.";
+          setVoucherError(msg);
+          toast.warning(msg);
+        }
+      } catch (err) {
+        if (!active) return;
+        setVoucherError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể kiểm tra lại điều kiện mã giảm giá."
+        );
+      }
+    }
+
+    void revalidateVoucher();
+    return () => {
+      active = false;
+    };
+  }, [appliedVoucher?.code, appliedVoucher?.valid, isAuthenticated, subtotal]);
 
   const effectiveDiscount = useMemo(() => {
     if (!appliedVoucher?.valid) return 0;
@@ -244,14 +292,17 @@ export function CheckoutView() {
       );
       const res = wrapped.data;
       if (res.valid) {
+        lastValidatedVoucherKeyRef.current = `${res.code}:${subtotal}`;
         setAppliedVoucher(res);
         setVoucherInput(res.code);
         toast.success(`Đã áp dụng mã ${res.code} (-${formatVnd(res.discountAmount)})`);
       } else {
+        lastValidatedVoucherKeyRef.current = null;
         setAppliedVoucher(null);
         setVoucherError(res.message || "Mã giảm giá chưa đủ điều kiện áp dụng.");
       }
     } catch (err) {
+      lastValidatedVoucherKeyRef.current = null;
       setAppliedVoucher(null);
       setVoucherError(
         err instanceof ApiClientError
@@ -280,6 +331,13 @@ export function CheckoutView() {
 
   async function handleSubmitOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement?.getAttribute("data-testid") ===
+        "checkout-voucher-input"
+    ) {
+      return;
+    }
     if (submitLockRef.current || submitting) return;
 
     const errs: Record<string, string> = {};
@@ -904,8 +962,16 @@ export function CheckoutView() {
 
                 <div className="flex gap-2">
                   <Input
+                    form="checkout-voucher-standalone"
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        void applyVoucherCode(voucherInput);
+                      }
+                    }}
                     placeholder="Nhập mã (VD: SIMMEN10)"
                     data-testid="checkout-voucher-input"
                     className="h-10 rounded-xl font-mono text-xs uppercase"
@@ -937,6 +1003,8 @@ export function CheckoutView() {
                       onClick={() => {
                         setAppliedVoucher(null);
                         setVoucherInput("");
+                        setVoucherError(null);
+                        lastValidatedVoucherKeyRef.current = null;
                       }}
                       aria-label="Gỡ mã giảm giá"
                       className="rounded p-0.5 hover:bg-emerald-500/20"
