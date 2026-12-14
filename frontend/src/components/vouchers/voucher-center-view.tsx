@@ -167,7 +167,12 @@ export function VoucherCenterView({ vouchers, error }: VoucherCenterViewProps) {
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                       <div
                         className="h-full rounded-full bg-[var(--sm-gold)] transition-all"
-                        style={{ width: `${Math.max(8, 100 - usedPct)}%` }}
+                        style={{
+                          width:
+                            remaining === 0
+                              ? "0%"
+                              : `${Math.max(8, 100 - usedPct)}%`,
+                        }}
                       />
                     </div>
                   </div>

@@ -135,7 +135,7 @@ export function FaqView() {
         />
       ) : (
         <div className="rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] px-5 py-2 sm:px-7">
-          <Accordion defaultValue={[filtered[0].id]}>
+          <Accordion key={filtered[0].id} defaultValue={[filtered[0].id]}>
             {filtered.map((item) => (
               <AccordionItem
                 key={item.id}

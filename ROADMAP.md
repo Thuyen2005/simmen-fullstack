@@ -503,7 +503,7 @@ Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
   - Bổ sung `currentPath.startsWith("/payment")` vào `onSessionInvalidated` ở `storefront-provider.tsx` và thay `bg-[var(--sm-surface-elevated)]` bằng `bg-muted` trong `showrooms-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/showrooms` Desktop Light & Mobile `390×844` Dark 0 overflow, 0 lỗi.
 
-- [ ] **F18-2 [P1] — FAQ Accordion Auto-Expand Sync & Voucher Depleted Progress Bar Fix**
+- [x] **F18-2 [P1] — FAQ Accordion Auto-Expand Sync & Voucher Depleted Progress Bar Fix** *(Done: thêm `key={filtered[0].id}` cho `Accordion` trong `faq-view.tsx` để tự mở câu hỏi đầu tiên khi lọc và hiển thị `"0%"` chính xác khi `remaining === 0` ở `voucher-center-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/faq` (lọc danh mục, `"VietQR"`, EmptyState reset) & `/vouchers` Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001`)*
   - Thêm `key={filtered[0].id}` cho `Accordion` trong `faq-view.tsx` để tự mở kết quả đầu tiên khi lọc, và hiển thị `"0%"` chính xác khi `remaining === 0` ở `voucher-center-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/faq` & `/vouchers` Desktop Light & Mobile `390×844` Dark 0 lỗi.
 
