@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Bell,
   CheckCheck,
   Loader2,
   Package,
+  RotateCcw,
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +41,8 @@ export function NotificationBell() {
   const { unreadCount, setUnreadCount } = useStorefront();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const [markingAll, setMarkingAll] = useState(false);
   const [items, setItems] = useState<NotificationDto[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,9 +58,15 @@ export function NotificationBell() {
         );
         if (!active) return;
         setItems(res.data.page.items);
+        setLoadError(null);
         setUnreadCount(res.data.unreadCount);
-      } catch {
-        // Preserve current items if temporary network failure
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof ApiClientError
+            ? err.message
+            : "Không thể tải thông báo lúc này."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -65,7 +75,7 @@ export function NotificationBell() {
     return () => {
       active = false;
     };
-  }, [open, setUnreadCount]);
+  }, [open, retryTick, setUnreadCount]);
 
   useEffect(() => {
     if (!open) return;
@@ -148,11 +158,12 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => {
-          setOpen((prev) => {
-            const next = !prev;
-            if (next) setLoading(true);
-            return next;
-          });
+          const next = !open;
+          if (next) {
+            setLoading(true);
+            setLoadError(null);
+          }
+          setOpen(next);
         }}
         className="relative inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-[var(--sm-gold-soft)] hover:text-[var(--sm-gold)]"
       >
@@ -212,6 +223,29 @@ export function NotificationBell() {
                   />
                 ))}
               </div>
+            ) : loadError && items.length === 0 ? (
+              <div role="alert" className="px-6 py-8 text-center">
+                <AlertCircle
+                  className="mx-auto size-7 text-[var(--sm-crimson)]"
+                  strokeWidth={1.5}
+                />
+                <p className="mt-2 text-xs text-[var(--sm-muted)]">
+                  {loadError}
+                </p>
+                <button
+                  type="button"
+                  data-testid="notification-bell-retry"
+                  onClick={() => {
+                    setLoading(true);
+                    setLoadError(null);
+                    setRetryTick((t) => t + 1);
+                  }}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--sm-border)] px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
+                >
+                  <RotateCcw className="size-3" />
+                  Thử lại
+                </button>
+              </div>
             ) : items.length === 0 ? (
               <div className="px-6 py-8 text-center">
                 <Bell
@@ -223,7 +257,28 @@ export function NotificationBell() {
                 </p>
               </div>
             ) : (
-              items.map((item) => {
+              <>
+                {loadError ? (
+                  <div
+                    role="alert"
+                    className="flex items-center justify-between gap-2 bg-destructive/10 px-4 py-2 text-[11px] text-destructive"
+                  >
+                    <span className="truncate">{loadError}</span>
+                    <button
+                      type="button"
+                      data-testid="notification-bell-retry"
+                      onClick={() => {
+                        setLoading(true);
+                        setLoadError(null);
+                        setRetryTick((t) => t + 1);
+                      }}
+                      className="shrink-0 font-semibold underline"
+                    >
+                      Thử lại
+                    </button>
+                  </div>
+                ) : null}
+                {items.map((item) => {
                 const isLoyalty = item.type?.toUpperCase() === "LOYALTY";
                 return (
                   <button
@@ -271,7 +326,8 @@ export function NotificationBell() {
                     </div>
                   </button>
                 );
-              })
+              })}
+              </>
             )}
           </div>
 

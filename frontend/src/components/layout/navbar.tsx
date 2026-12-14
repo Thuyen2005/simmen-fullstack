@@ -114,7 +114,7 @@ export function Navbar() {
             >
               <Menu className="size-5" strokeWidth={1.6} />
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
+            <SheetContent side="left" className="w-72 overflow-y-auto p-0">
               <SheetHeader className="border-b border-[var(--sm-border)] px-6 py-5">
                 <SheetTitle className="font-heading text-xl tracking-[0.22em]">
                   SIMMEN

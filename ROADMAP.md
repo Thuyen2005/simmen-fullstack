@@ -481,7 +481,7 @@ Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
   - Nối callback `onEditProduct` từ `AdminProductsView` xuống `AdminStockAlertsPanel` để mở `AdminProductDrawer` tại chỗ và bổ sung `detailRetryTick` + nút `"Thử lại"` trong `AdminProductDrawer`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/products` Desktop Light & Mobile `390×844` Dark bấm sửa sản phẩm / Stock Alerts mở `AdminProductDrawer` mượt, 0 lỗi.
 
-- [ ] **F17-2 [P0] — Notification Bell Error Recovery & Mobile Nav Drawer Scrollability**
+- [x] **F17-2 [P0] — Notification Bell Error Recovery & Mobile Nav Drawer Scrollability** *(Done: bổ sung `loadError` + `retryTick` & nút `"Thử lại"` trên `notification-bell.tsx`, thêm `overflow-y-auto` cho menu di động `SheetContent side="left"` trong `navbar.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser Desktop Light (`384×205px`) & Mobile `390×844` Dark (`351×205px` NotificationBell + `288×844` Nav Drawer `overflow-y: auto`) **0 lỗi**, đã tắt `:8081/:3001`)*
   - Bổ sung `loadError` + nút `"Thử lại"` cho `NotificationBell` (không vi phạm `set-state-in-effect`) và thêm `overflow-y-auto` vào `SheetContent side="left"` trong `navbar.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser Desktop Light & Mobile `390×844` Dark kiểm tra `NotificationBell` và Mobile Nav Drawer, 0 overflow, 0 lỗi.
 
