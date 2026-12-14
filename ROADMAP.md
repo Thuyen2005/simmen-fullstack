@@ -512,7 +512,7 @@ Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
 
 ---
 
-## Round 19 — Next.js 16 Scroll Contract, Shared Clipboard Resilience & VNPay Return Retry
+## Round 19 — Đã Hoàn Tất (`F19-1`..`F19-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 18 (`F18-1`..`F18-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, `/payment` session guard, Showrooms MapLibre Light/Dark, FAQ auto-expand & Voucher `0%` bar hoàn chỉnh.
@@ -525,11 +525,11 @@ Kết quả rà soát 7 trụ cột sau Round 18 (`F18-1`..`F18-3`):
   - Bổ sung `data-scroll-behavior="smooth"` vào `<html>` trong `layout.tsx`, tách `copyTextToClipboard` dùng chung ở `src/lib/clipboard.ts` + 3 unit test, áp dụng cho `voucher-strip.tsx` & `voucher-center-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS (`Vitest 31/31`); Browser Desktop Light & Mobile `390×844` Dark thử copy mã ở `/` & `/vouchers` + kiểm tra dev log không còn `missing-data-scroll-behavior`.
 
-- [x] **F19-2 [P1] — VNPay Return Verification Error Retry & Payment Clipboard Consistency**
+- [x] **F19-2 [P1] — VNPay Return Verification Error Retry & Payment Clipboard Consistency** *(Done: commit `1b2818c` — thêm `retryTick` + nút `"Thử xác minh lại"` khi có tham số VNPay trong `vnpay-return-view.tsx` và dùng `copyTextToClipboard` trong `payment-view.tsx`. Frontend `Vitest 31/31 + build` PASS; Browser `/payment/vnpay-return`, `/about`, `/policies` Desktop Light & Mobile Dark PASS 0 lỗi)*
   - Thêm `retryTick` + nút `"Thử xác minh lại"` (`data-testid="vnpay-verify-retry"`) khi có tham số VNPay trong `vnpay-return-view.tsx` và dùng `copyTextToClipboard` trong `payment-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS (`Vitest 31/31`, `0` lint/tsc, `43/43` routes); Browser `/payment/vnpay-return` (thiếu tham số & chữ ký `97`), `/about`, `/policies` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F19-3 [P1] — Round 19 Full Regression Sweep & Verification**
+- [x] **F19-3 [P1] — Round 19 Full Regression Sweep & Verification** *(Done: Backend `153/153` PASS, Frontend `Vitest 31/31 + build` (`43` routes) **0 error**, Playwright `npm run test:e2e` **7/7 PASS**, Browser spot-check `/`, `/vouchers`, `/payment/vnpay-return`, `/about`, `/policies` Desktop Light & Mobile Dark **0 lỗi**, đã tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` `2/2` PASS)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
