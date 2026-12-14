@@ -459,7 +459,7 @@ Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
   - Bổ sung `max-h-[90dvh] overflow-y-auto` và `sr-only` tiếng Việt (`Đóng hộp thoại`) trong `ui/dialog.tsx`, giữ `max-h-[85dvh]` trên `CommandDialog` ở `ui/command.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser Mobile `390×844` Dark & Desktop Light kiểm tra dialog tạo Voucher (`/admin/vouchers`), Thêm địa chỉ (`/account/addresses`), và `⌘K` CommandDialog cuộn mượt, 0 overflow, 0 lỗi.
 
-- [ ] **F16-3 [P1] — Admin Orders Detail Sheet Stale-Order Guard & Error Retry**
+- [x] **F16-3 [P1] — Admin Orders Detail Sheet Stale-Order Guard & Error Retry** *(Done: thêm `activeDetail` so khớp `selectedOrderId` + `detailRetryTick` với nút `"Thử lại"` trên `admin-orders-view.tsx` chống nháy/hủy/in nhầm đơn cũ. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/admin/orders` Desktop Light (`#5 -> #4` 0 stale flash) & Mobile `390×844` Dark (`SheetContent` 375px cuộn mượt) **0 lỗi**, đã tắt `:8081/:3001`)*
   - Dùng `activeDetail` khớp `selectedOrderId` + `detailRetryTick` với nút `"Thử lại"` trong `admin-orders-view.tsx` để tránh nháy/in nhầm đơn cũ khi chuyển đơn.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/orders` Desktop Light & Mobile `390×844` Dark mở liên tiếp 2 đơn hàng, 0 stale flash, 0 lỗi.
 

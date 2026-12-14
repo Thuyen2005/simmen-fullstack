@@ -133,8 +133,12 @@ export function AdminOrdersView() {
   const [detail, setDetail] = useState<AdminOrderDetailDto | null>(null);
   const [detailLoadingId, setDetailLoadingId] = useState<number | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [detailRetryTick, setDetailRetryTick] = useState(0);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+
+  const activeDetail =
+    detail && detail.orderId === selectedOrderId ? detail : null;
 
   const queryKey = `${statusFilter}:${submittedQ}:${page}`;
   const loading = isAdmin && loadedKey !== queryKey;
@@ -236,7 +240,7 @@ export function AdminOrdersView() {
     return () => {
       active = false;
     };
-  }, [isAdmin, selectedOrderId]);
+  }, [isAdmin, selectedOrderId, detailRetryTick]);
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -252,11 +256,11 @@ export function AdminOrdersView() {
   }
 
   async function handleUpdateStatus(nextStatus: number) {
-    if (!detail || updatingStatus) return;
+    if (!activeDetail || updatingStatus) return;
     setUpdatingStatus(true);
     try {
       const res = await apiFetch<ApiResponse<AdminOrderStatusResponse>>(
-        `/api/v1/admin/orders/${detail.orderId}/status`,
+        `/api/v1/admin/orders/${activeDetail.orderId}/status`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -550,38 +554,38 @@ export function AdminOrdersView() {
                   Chi tiết Đơn hàng #{selectedOrderId}
                 </SheetTitle>
                 <SheetDescription>
-                  {detail
-                    ? `Đặt lúc ${formatDateTime(detail.orderDate)} • ${detail.paymentMethod} (${detail.paymentStatusLabel})`
+                  {activeDetail
+                    ? `Đặt lúc ${formatDateTime(activeDetail.orderDate)} • ${activeDetail.paymentMethod} (${activeDetail.paymentStatusLabel})`
                     : "Đang tải thông tin vận đơn..."}
                 </SheetDescription>
               </div>
-              {detail ? (
+              {activeDetail ? (
                 <span
                   className={cn(
                     "inline-flex rounded-full px-3 py-1 text-xs font-semibold",
-                    statusBadgeClass(detail.status)
+                    statusBadgeClass(activeDetail.status)
                   )}
                 >
-                  {detail.statusLabel}
+                  {activeDetail.statusLabel}
                 </span>
               ) : null}
             </div>
           </SheetHeader>
 
           <div className="space-y-6 p-6">
-            {detailLoadingId === selectedOrderId && !detail ? (
+            {detailLoadingId === selectedOrderId && !activeDetail ? (
               <div className="space-y-4">
                 <div className="h-24 animate-pulse rounded-2xl bg-muted" />
                 <div className="h-44 animate-pulse rounded-2xl bg-muted" />
               </div>
-            ) : detailError && !detail ? (
+            ) : detailError && !activeDetail ? (
               <EmptyState
                 title="Không thể tải đơn hàng"
                 description={detailError}
-                actionLabel="Đóng"
-                onRetry={() => setSelectedOrderId(null)}
+                actionLabel="Thử lại"
+                onRetry={() => setDetailRetryTick((t) => t + 1)}
               />
-            ) : detail ? (
+            ) : activeDetail ? (
               <>
                 {/* Shipping & Customer */}
                 <div className="grid gap-4 rounded-2xl border border-[var(--sm-border)] bg-background/60 p-4 sm:grid-cols-2">
@@ -590,13 +594,13 @@ export function AdminOrdersView() {
                       Thông tin nhận hàng
                     </p>
                     <p className="mt-1.5 text-sm font-semibold text-foreground">
-                      {detail.receiverName}
+                      {activeDetail.receiverName}
                     </p>
                     <p className="sm-tabular text-xs text-[var(--sm-muted)]">
-                      {detail.receiverPhone}
+                      {activeDetail.receiverPhone}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-foreground">
-                      {detail.shippingAddress}
+                      {activeDetail.shippingAddress}
                     </p>
                   </div>
                   <div>
@@ -604,13 +608,13 @@ export function AdminOrdersView() {
                       Khách hàng &amp; Ghi chú
                     </p>
                     <p className="mt-1.5 text-sm font-medium text-foreground">
-                      {detail.customerFullName} (@{detail.customerUsername})
+                      {activeDetail.customerFullName} (@{activeDetail.customerUsername})
                     </p>
                     <p className="text-xs text-[var(--sm-muted)]">
-                      {detail.customerEmail || "Không có email"}
+                      {activeDetail.customerEmail || "Không có email"}
                     </p>
                     <p className="mt-2 rounded-xl border border-[var(--sm-border)] bg-[var(--sm-surface)] px-3 py-2 text-xs text-[var(--sm-muted)]">
-                      Ghi chú: {detail.note || "Không có ghi chú"}
+                      Ghi chú: {activeDetail.note || "Không có ghi chú"}
                     </p>
                   </div>
                 </div>
@@ -621,7 +625,7 @@ export function AdminOrdersView() {
                     Tiến trình xử lý
                   </p>
                   <div className="grid gap-2 sm:grid-cols-3">
-                    {detail.timeline.map((step) => (
+                    {activeDetail.timeline.map((step) => (
                       <div
                         key={step.key}
                         className={cn(
@@ -647,9 +651,9 @@ export function AdminOrdersView() {
                 {/* Items */}
                 <div className="space-y-2.5">
                   <p className="text-xs font-semibold tracking-wider text-[var(--sm-gold)] uppercase">
-                    Sản phẩm ({detail.items.length})
+                    Sản phẩm ({activeDetail.items.length})
                   </p>
-                  {detail.items.map((item) => (
+                  {activeDetail.items.map((item) => (
                     <div
                       key={item.detailId}
                       className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-3"
@@ -691,30 +695,30 @@ export function AdminOrdersView() {
                   <div className="flex justify-between text-xs text-[var(--sm-muted)]">
                     <span>Tạm tính</span>
                     <span className="sm-tabular">
-                      {formatVnd(detail.subtotalAmount)}
+                      {formatVnd(activeDetail.subtotalAmount)}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs text-[var(--sm-muted)]">
                     <span>Phí vận chuyển</span>
                     <span className="sm-tabular">
-                      {formatVnd(detail.shippingFee)}
+                      {formatVnd(activeDetail.shippingFee)}
                     </span>
                   </div>
-                  {detail.discountAmount > 0 ? (
+                  {activeDetail.discountAmount > 0 ? (
                     <div className="flex justify-between text-xs text-emerald-600 dark:text-emerald-400">
                       <span>
                         Giảm giá{" "}
-                        {detail.voucherCode ? `(${detail.voucherCode})` : ""}
+                        {activeDetail.voucherCode ? `(${activeDetail.voucherCode})` : ""}
                       </span>
                       <span className="sm-tabular">
-                        -{formatVnd(detail.discountAmount)}
+                        -{formatVnd(activeDetail.discountAmount)}
                       </span>
                     </div>
                   ) : null}
                   <div className="flex justify-between border-t border-[var(--sm-border)] pt-2 font-semibold">
                     <span>Tổng thanh toán</span>
                     <span className="sm-price text-base">
-                      {formatVnd(detail.totalAmount)}
+                      {formatVnd(activeDetail.totalAmount)}
                     </span>
                   </div>
                 </div>
@@ -733,7 +737,7 @@ export function AdminOrdersView() {
                   </Button>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {detail.allowedNextStatuses.map((nextStatus) => {
+                    {activeDetail.allowedNextStatuses.map((nextStatus) => {
                       const meta = statusActionMeta(nextStatus);
                       const Icon = meta.icon;
                       return (
@@ -774,7 +778,7 @@ export function AdminOrdersView() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              Xác nhận hủy đơn hàng #{detail?.orderId}?
+              Xác nhận hủy đơn hàng #{activeDetail?.orderId}?
             </DialogTitle>
             <DialogDescription>
               Hệ thống sẽ chuyển trạng thái sang Đã hủy và hoàn trả toàn bộ số
@@ -808,27 +812,27 @@ export function AdminOrdersView() {
       </Dialog>
 
       {/* Print-Only Packing Slip */}
-      {detail ? (
+      {activeDetail ? (
         <section
           data-print-card="true"
           className="sm-print-only mx-auto max-w-2xl rounded-2xl border p-8 text-black"
         >
           <PrintInvoiceHeader
             subtitle="Phiếu Giao Hàng Chính Thức • Quiet Luxury Menswear"
-            primaryMeta={`Đơn hàng #${detail.orderId} • ${formatDateTime(detail.orderDate)}`}
-            secondaryMeta={`${detail.paymentMethod} • ${detail.paymentStatusLabel}`}
+            primaryMeta={`Đơn hàng #${activeDetail.orderId} • ${formatDateTime(activeDetail.orderDate)}`}
+            secondaryMeta={`${activeDetail.paymentMethod} • ${activeDetail.paymentStatusLabel}`}
           />
 
           <div className="my-4 grid grid-cols-2 gap-4 text-xs">
             <div>
               <p className="font-bold uppercase">Người nhận</p>
-              <p className="mt-1 font-semibold">{detail.receiverName}</p>
-              <p>{detail.receiverPhone}</p>
-              <p>{detail.shippingAddress}</p>
+              <p className="mt-1 font-semibold">{activeDetail.receiverName}</p>
+              <p>{activeDetail.receiverPhone}</p>
+              <p>{activeDetail.shippingAddress}</p>
             </div>
             <div>
               <p className="font-bold uppercase">Ghi chú giao vận</p>
-              <p className="mt-1">{detail.note || "Không có ghi chú"}</p>
+              <p className="mt-1">{activeDetail.note || "Không có ghi chú"}</p>
             </div>
           </div>
 
@@ -842,7 +846,7 @@ export function AdminOrdersView() {
               </tr>
             </thead>
             <tbody>
-              {detail.items.map((item) => (
+              {activeDetail.items.map((item) => (
                 <tr key={item.detailId} className="border-b">
                   <td className="py-2">{item.productName}</td>
                   <td className="py-2">
@@ -860,13 +864,13 @@ export function AdminOrdersView() {
           </table>
 
           <div className="mt-4 space-y-1 text-right text-xs">
-            <p>Tạm tính: {formatVnd(detail.subtotalAmount)}</p>
-            <p>Phí vận chuyển: {formatVnd(detail.shippingFee)}</p>
-            {detail.discountAmount > 0 ? (
-              <p>Giảm giá: -{formatVnd(detail.discountAmount)}</p>
+            <p>Tạm tính: {formatVnd(activeDetail.subtotalAmount)}</p>
+            <p>Phí vận chuyển: {formatVnd(activeDetail.shippingFee)}</p>
+            {activeDetail.discountAmount > 0 ? (
+              <p>Giảm giá: -{formatVnd(activeDetail.discountAmount)}</p>
             ) : null}
             <p className="pt-1 text-base font-bold">
-              Tổng thanh toán: {formatVnd(detail.totalAmount)}
+              Tổng thanh toán: {formatVnd(activeDetail.totalAmount)}
             </p>
           </div>
         </section>
