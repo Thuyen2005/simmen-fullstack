@@ -512,6 +512,28 @@ Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
 
 ---
 
+## Round 19 — Next.js 16 Scroll Contract, Shared Clipboard Resilience & VNPay Return Retry
+
+Kết quả rà soát 7 trụ cột sau Round 18 (`F18-1`..`F18-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, `/payment` session guard, Showrooms MapLibre Light/Dark, FAQ auto-expand & Voucher `0%` bar hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 19**:
+  1. **Next.js 16 Scroll Contract & Shared Clipboard (`layout.tsx`, `lib/clipboard.ts`, `voucher-strip.tsx`, `voucher-center-view.tsx`)**: Next.js `16.5.1` ghi nhận cảnh báo `missing-data-scroll-behavior` khi chuyển route trên `<html data-scroll-behavior="smooth">`; đồng thời `VoucherStrip` trang chủ còn gọi trực tiếp `navigator.clipboard.writeText` (sẽ thất bại trên HTTP không bảo mật) và trùng lặp logic với `VoucherCenterView`.
+  2. **Payment Verification Resilience (`vnpay-return-view.tsx`, `payment-view.tsx`)**: Màn hình kết quả trả về VNPay khi gặp lỗi mạng/server tạm thời chưa có nút `"Thử xác minh lại"`, và `PaymentView` copy số tài khoản/nội dung VietQR còn thiếu `execCommand` fallback.
+  3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F19-1 [P0] — Next.js 16 `data-scroll-behavior="smooth"` Contract & Shared Clipboard Utility** *(Done: thêm `data-scroll-behavior="smooth"` vào `<html>` ở `layout.tsx`, tách helper dùng chung `copyTextToClipboard` tại `src/lib/clipboard.ts` + 3 unit test (`clipboard.test.ts`), và áp dụng cho `voucher-strip.tsx` & `voucher-center-view.tsx`. Frontend `Vitest 31/31 + build` **0 error (43 routes)**; Browser `/` & `/vouchers` Desktop Light & Mobile `390×844` Dark sao chép mã `"Đã chép"` / `"Đã sao chép"`, **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Bổ sung `data-scroll-behavior="smooth"` vào `<html>` trong `layout.tsx`, tách `copyTextToClipboard` dùng chung ở `src/lib/clipboard.ts` + 3 unit test, áp dụng cho `voucher-strip.tsx` & `voucher-center-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS (`Vitest 31/31`); Browser Desktop Light & Mobile `390×844` Dark thử copy mã ở `/` & `/vouchers` + kiểm tra dev log không còn `missing-data-scroll-behavior`.
+
+- [ ] **F19-2 [P1] — VNPay Return Verification Error Retry & Payment Clipboard Consistency**
+  - Thêm `retryTick` + nút `"Thử xác minh lại"` (`data-testid="vnpay-verify-retry"`) khi có tham số VNPay trong `vnpay-return-view.tsx` và dùng `copyTextToClipboard` trong `payment-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/payment/vnpay-return` (cả thiếu tham số & chữ ký không hợp lệ `97`), `/about`, `/policies` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F19-3 [P1] — Round 19 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

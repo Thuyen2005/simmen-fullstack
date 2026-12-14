@@ -6,6 +6,7 @@ import { ArrowRight, Check, Copy, Sparkles, Tag, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { EmptyState } from "@/components/shared/empty-state";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatVnd } from "@/lib/format";
 import type { PublicVoucherDto } from "@/types/api";
 
@@ -36,36 +37,11 @@ function formatHeadline(v: PublicVoucherDto): string {
   return `Giảm ${formatVnd(v.discountValue)}`;
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fallback below
-  }
-  try {
-    const el = document.createElement("textarea");
-    el.value = text;
-    el.setAttribute("readonly", "true");
-    el.style.position = "fixed";
-    el.style.left = "-9999px";
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(el);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export function VoucherCenterView({ vouchers, error }: VoucherCenterViewProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const handleCopy = async (code: string) => {
-    const ok = await copyText(code);
+    const ok = await copyTextToClipboard(code);
     if (ok) {
       setCopiedCode(code);
       toast.success(`Đã sao chép mã ${code} vào bộ nhớ tạm.`);

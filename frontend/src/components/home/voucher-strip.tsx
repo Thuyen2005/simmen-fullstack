@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, Copy, Ticket } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatVnd } from "@/lib/format";
 import type { PublicVoucherDto } from "@/types/api";
 
@@ -15,12 +16,14 @@ export function VoucherStrip({ vouchers }: { vouchers: PublicVoucherDto[] }) {
   }
 
   const handleCopy = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
+    const ok = await copyTextToClipboard(code);
+    if (ok) {
       setCopiedCode(code);
       toast.success(`Đã sao chép mã ${code}. Áp dụng tại trang Thanh toán.`);
-      setTimeout(() => setCopiedCode(null), 2200);
-    } catch {
+      setTimeout(() => {
+        setCopiedCode((prev) => (prev === code ? null : prev));
+      }, 2200);
+    } else {
       toast.info(`Mã ưu đãi của bạn: ${code}`);
     }
   };
@@ -78,6 +81,7 @@ export function VoucherStrip({ vouchers }: { vouchers: PublicVoucherDto[] }) {
 
                 <button
                   type="button"
+                  data-testid={`home-copy-voucher-${v.code}`}
                   onClick={() => void handleCopy(v.code)}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--sm-border)] bg-[var(--sm-surface)] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
                 >

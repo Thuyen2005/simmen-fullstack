@@ -64,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${playfair.variable} ${beVietnamPro.variable} h-full antialiased`}
     >
