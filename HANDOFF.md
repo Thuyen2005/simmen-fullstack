@@ -1,11 +1,14 @@
 # HANDOFF — SIMMEN Fullstack Monorepo
 
 ## Trạng thái hiện tại
-- **Round 11–22**: Hoàn tất 100% và đã kiểm chứng sạch trên `:8081` & `:3001`.
-- **Round 23**:
-  - `F23-1 [P0]` (đã sửa & kiểm chứng): Bổ sung `stockEmailTouched` cho PDP stock-alert input & `useMounted()` cho `isWishlisted` / `prefersReduced` trong `ProductDetailClient`, `ProductCard` và `Navbar`. Frontend `Vitest 31/31 + build` (`43` routes) PASS + Browser `/`, `/products`, `/products/24` Desktop Light & Mobile Dark **0 lỗi**.
+- **Round 11–23**: Hoàn tất 100% (`F23-1`..`F23-2`) và đã kiểm chứng sạch trên `:8081` & `:3001`.
+- **Tổng kết Round 23 (`F23-2`)**:
+  - Backend: `mvnw test` **153/153 PASS** (`SimmenDbConnectionTest` **2/2 PASS** sau khi reset `SIMMEN_DB.sql`).
+  - Frontend: `Vitest` **31/31 PASS** (9 files), `next typegen`, `eslint`, `tsc --noEmit`, `next build` (`43/43` routes) **0 error**.
+  - E2E & Browser: Playwright `npm run test:e2e` **7/7 PASS** + Browser spot-check `/`, `/products`, `/products/24`, `/cart` **0 lỗi console/hydration/HTTP/broken images/overflow**.
 - **Làn E2E `:8081` & `:3001`**: Đã tắt sạch (`STOPPED`).
 
-## Chặng tiếp theo
-1. **`F23-2 [P1]`**: Chạy trọn bộ Backend `mvnw test`, Frontend Gate, Playwright `npm run test:e2e`, Browser spot-check `/`, `/products`, `/products/24`, `/cart`, reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest`.
-2. **Đánh giá ca làm việc**: Hoàn tất sạch Round 23 và bàn giao rõ ràng trạng thái kiểm chứng.
+## Đề xuất 3 việc kế tiếp (Round 24 Deep-Audit)
+1. Rà soát & hardening phần Checkout/Auth (`checkout-view.tsx`, `login-form.tsx`, `register-form.tsx`) về hydration & keyboard/accessibility.
+2. Rà soát Backend `EmailService` / `FileStorageService` / `RateLimitFilter` edge-cases & thêm unit test nếu cần.
+3. Chạy kiểm chứng đầy đủ và dọn sạch repo trước khi phát hành Production.

@@ -600,7 +600,7 @@ Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
 
 ---
 
-## Round 23 — PDP Stock-Alert Input & Storefront Wishlist/Motion Hydration Hardening
+## Round 23 — Đã Hoàn Tất (`F23-1`..`F23-2`)
 
 Kết quả rà soát 7 trụ cột sau Round 22 (`F22-1`..`F22-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke PASS, Account + Track Order + Admin Studio hydration ổn định.
@@ -612,7 +612,7 @@ Kết quả rà soát 7 trụ cột sau Round 22 (`F22-1`..`F22-3`):
   - Bổ sung `stockEmailTouched` + `useMounted()` cho `isWishlisted` và `prefersReduced` trong `product-detail-client.tsx`, `product-card.tsx` và `navbar.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/`, `/products`, `/products/24` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
 
-- [ ] **F23-2 [P1] — Round 23 Full Regression Sweep & Verification**
+- [x] **F23-2 [P1] — Round 23 Full Regression Sweep & Verification** *(Done: Backend `153/153` PASS, Frontend `Vitest 31/31 + build` (`43` routes) **0 error**, Playwright `npm run test:e2e` **7/7 PASS**, Browser spot-check `/`, `/products`, `/products/24`, `/cart` Desktop Light & Mobile `390×844` Dark **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt sạch `:8081/:3001` và reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest` `2/2` PASS)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
