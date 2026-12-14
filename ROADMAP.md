@@ -468,7 +468,7 @@ Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
 
 ---
 
-## Round 17 — Admin Stock Alerts Deep-Link Fix, Product Drawer & Notification Bell Resilience
+## Round 17 — Đã Hoàn Tất (`F17-1`..`F17-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Checkout live voucher sync & Enter-key guard, global `DialogContent` mobile scrollability, và `AdminOrdersView` stale-order guard hoạt động ổn định.
@@ -485,7 +485,7 @@ Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
   - Bổ sung `loadError` + nút `"Thử lại"` cho `NotificationBell` (không vi phạm `set-state-in-effect`) và thêm `overflow-y-auto` vào `SheetContent side="left"` trong `navbar.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser Desktop Light & Mobile `390×844` Dark kiểm tra `NotificationBell` và Mobile Nav Drawer, 0 overflow, 0 lỗi.
 
-- [ ] **F17-3 [P1] — Round 17 Full Regression Sweep & Verification**
+- [x] **F17-3 [P1] — Round 17 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop Light & Mobile `390×844` Dark (`/`, `/admin/products` `stock-alert-edit` mở drawer #24 tại chỗ, NotificationBell, Mobile Nav Drawer) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---

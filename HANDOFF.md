@@ -1,14 +1,16 @@
 # HANDOFF — SIMMEN Fullstack (`simmen-fullstack`)
 
-## 1. Trạng thái hiện tại — Round 17 (`F17-1`..`F17-2` Done, Autopilot)
-- **Round 16 (`F16-1`..`F16-4`)**: Hoàn tất (`c0a7274`, `6f0afc8`, `923ba4a`, `6e129c5`).
-- **`F17-1 [P0]` (`454fc9a`)**: Nối `onEditProduct` cho `AdminStockAlertsPanel` + `"Thử lại"` trên `AdminProductDrawer`.
-- **`F17-2 [P0]` (Done)**: Thêm `loadError` + `"Thử lại"` trên `notification-bell.tsx` & `overflow-y-auto` menu di động `navbar.tsx`.
+## 1. Trạng thái hiện tại — Round 17 Đã Hoàn Tất (Autopilot)
+- **Round 17 (`F17-1`..`F17-3`)**: Hoàn tất (`454fc9a`, `6b9e3ad`, và tổng kiểm tra hồi quy).
+  - `F17-1`: Nối `onEditProduct` trên `AdminStockAlertsPanel` mở `AdminProductDrawer` tại chỗ + `detailRetryTick` `"Thử lại"`.
+  - `F17-2`: Thêm `loadError` + `"Thử lại"` trên `NotificationBell` & `overflow-y-auto` menu di động `navbar.tsx`.
+  - `F17-3`: Tổng kiểm tra hồi quy Backend + Frontend + E2E + Browser spot check + DB reset sạch.
 - **`docs/NEEDS_HUMAN.md`**: `CLEAR`.
 
-## 2. Kiểm chứng gần nhất (`F17-2`)
+## 2. Kiểm chứng gần nhất (`F17-3`)
+- **Backend**: `.\mvnw.cmd test` — **153/153 PASS**; `SimmenDbConnectionTest` sau reset `SIMMEN_DB.sql` — **2/2 PASS**.
 - **Frontend**: `Vitest 28/28 (8 files) + next typegen + lint + tsc + build` — **0 error (43 routes)**.
-- **E2E (`:8081/:3001`)**: Browser Desktop Light (`NotificationBell` `384×205`) & Mobile `390×844` Dark (`351×205` + `NavDrawer 288×844` `overflow-y-auto`) — **0 lỗi**; đã tắt `:8081/:3001`.
+- **E2E (`:8081/:3001`)**: `npm run test:e2e` **7/7 suite PASS**; Browser spot check `/`, `/admin/products`, NotificationBell, Mobile Nav Drawer — **0 lỗi**; đã tắt `:8081/:3001`.
 
-## 3. Việc Kế Tiếp (Round 17)
-1. **`F17-3 [P1]`**: Tổng kiểm tra hồi quy Round 17 (`mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, reset DB sạch).
+## 3. Việc Kế Tiếp
+1. Chạy Deep-Audit 7 trụ cột sinh **Round 18** vào `ROADMAP.md` và tiếp tục quy trình Autopilot.
