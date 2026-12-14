@@ -41,9 +41,12 @@ export function RouteShell({
           </SheenLink>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--sm-border)] px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
+            className="group inline-flex items-center gap-2 rounded-full border border-[var(--sm-border)] px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft
+              className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+              strokeWidth={1.6}
+            />
             <span>Quay lại trang chủ</span>
           </Link>
         </div>

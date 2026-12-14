@@ -184,7 +184,7 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
           </Button>
           <Link
             href="/account/orders"
-            className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
           >
             Quay lại danh sách đơn hàng
           </Link>
@@ -202,9 +202,12 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
       >
         <Link
           href="/account/orders"
-          className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase hover:text-[var(--sm-gold)]"
+          className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase transition-colors hover:text-[var(--sm-gold)]"
         >
-          <ArrowLeft className="size-3.5" />
+          <ArrowLeft
+            className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+            strokeWidth={1.6}
+          />
           Danh sách đơn hàng
         </Link>
 
@@ -212,9 +215,9 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
           {order.onlinePending && order.paymentPagePath ? (
             <Link
               href={order.paymentPagePath}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--sm-gold)] px-4 text-xs font-semibold text-[#0b0d11]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--sm-gold)] px-4 text-xs font-semibold text-[#0b0d11] transition-opacity hover:opacity-90"
             >
-              <CreditCard className="size-3.5" />
+              <CreditCard className="size-3.5" strokeWidth={1.6} />
               Thanh toán ngay
             </Link>
           ) : null}
@@ -391,7 +394,7 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
                 <div className="min-w-0">
                   <Link
                     href={`/products/${item.productId}`}
-                    className="block truncate text-sm font-medium text-foreground hover:text-[var(--sm-gold)]"
+                    className="block truncate text-sm font-medium text-foreground transition-colors hover:text-[var(--sm-gold)]"
                   >
                     {item.productName}
                   </Link>

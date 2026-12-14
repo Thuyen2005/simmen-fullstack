@@ -38,9 +38,12 @@ export function AuthShell({
       <div className="mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase transition-colors hover:text-[var(--sm-gold)]"
+          className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase transition-colors hover:text-[var(--sm-gold)]"
         >
-          <ArrowLeft className="size-3.5" />
+          <ArrowLeft
+            className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+            strokeWidth={1.6}
+          />
           Quay về cửa hàng SIMMEN
         </Link>
       </div>

@@ -94,7 +94,7 @@ export function VnpayReturnView() {
           ) : null}
           <Link
             href="/track-order"
-            className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
           >
             Tra cứu đơn hàng
           </Link>
@@ -142,7 +142,7 @@ export function VnpayReturnView() {
         ) : null}
         <Link
           href="/products"
-          className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
         >
           Tiếp tục mua sắm
         </Link>

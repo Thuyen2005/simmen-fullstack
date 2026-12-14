@@ -300,9 +300,12 @@ export function PaymentView({ orderId }: { orderId: number }) {
       >
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase hover:text-[var(--sm-gold)]"
+          className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[var(--sm-muted)] uppercase transition-colors hover:text-[var(--sm-gold)]"
         >
-          <ArrowLeft className="size-3.5" />
+          <ArrowLeft
+            className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+            strokeWidth={1.6}
+          />
           Tiếp tục mua sắm
         </Link>
         <span className="text-xs font-medium text-[var(--sm-muted)]">
@@ -420,13 +423,13 @@ export function PaymentView({ orderId }: { orderId: number }) {
             </Link>
             <Link
               href={`/track-order?orderId=${paymentInfo.orderId}`}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
             >
               Tra cứu hành trình đơn
             </Link>
             <Link
               href="/products"
-              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
             >
               Tiếp tục mua sắm
             </Link>
@@ -512,7 +515,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
                 </Link>
                 <Link
                   href="/products"
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-xs font-medium text-foreground hover:border-[var(--sm-gold)]"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)]"
                 >
                   Tiếp tục mua sắm
                 </Link>

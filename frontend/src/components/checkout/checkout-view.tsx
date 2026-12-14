@@ -766,9 +766,12 @@ export function CheckoutView() {
                 </h2>
                 <Link
                   href="/cart"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--sm-muted)] hover:text-[var(--sm-gold)]"
+                  className="group inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sm-muted)] transition-colors hover:text-[var(--sm-gold)]"
                 >
-                  <ArrowLeft className="size-3.5" />
+                  <ArrowLeft
+                    className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+                    strokeWidth={1.6}
+                  />
                   Sửa giỏ hàng
                 </Link>
               </div>

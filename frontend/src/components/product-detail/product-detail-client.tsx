@@ -278,11 +278,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         aria-label="Đường dẫn sản phẩm"
         className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--sm-muted)]"
       >
-        <Link href="/" className="hover:text-foreground">
+        <Link href="/" className="transition-colors hover:text-foreground">
           Trang chủ
         </Link>
         <span>/</span>
-        <Link href="/products" className="hover:text-foreground">
+        <Link href="/products" className="transition-colors hover:text-foreground">
           Sản phẩm
         </Link>
         {product.categoryId ? (
@@ -290,7 +290,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <span>/</span>
             <Link
               href={`/products?categoryId=${product.categoryId}`}
-              className="hover:text-foreground"
+              className="transition-colors hover:text-foreground"
             >
               {product.categoryName}
             </Link>

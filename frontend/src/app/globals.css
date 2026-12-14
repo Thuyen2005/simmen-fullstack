@@ -150,6 +150,11 @@
   h1, h2, h3, .font-heading {
     font-family: var(--font-heading);
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   .maplibregl-popup-content {
     @apply bg-transparent! shadow-none! p-0! rounded-none!;
   }
