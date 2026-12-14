@@ -38,6 +38,20 @@ function formatCountdown(totalSeconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+function formatBankLabel(bankId: string): string {
+  const normalized = bankId.trim().toUpperCase();
+  const bankNames: Record<string, string> = {
+    MB: "MB Bank (MB)",
+    VCB: "Vietcombank (VCB)",
+    TCB: "Techcombank (TCB)",
+    ACB: "ACB",
+    BIDV: "BIDV",
+    VPB: "VPBank (VPB)",
+    TPB: "TPBank (TPB)",
+  };
+  return bankNames[normalized] ?? normalized;
+}
+
 export function PaymentView({ orderId }: { orderId: number }) {
   const mounted = useMounted();
   const { auth, loadingSession } = useStorefront();
@@ -275,6 +289,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
     paymentInfo.paymentStatus === "EXPIRED" ||
     paymentInfo.paymentStatus === "CANCELLED" ||
     paymentInfo.orderStatus === 3;
+  const transferContent = `SIMMEN ${paymentInfo.txnRef}`;
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
@@ -472,7 +487,9 @@ export function PaymentView({ orderId }: { orderId: number }) {
                   </p>
                 </div>
 
-                {paymentInfo.provider === "VNPAY" && paymentInfo.vnpayUrl ? (
+                {paymentInfo.provider === "VNPAY" &&
+                paymentInfo.vnpayEnabled &&
+                paymentInfo.vnpayUrl ? (
                   <a
                     href={paymentInfo.vnpayUrl}
                     className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#005baa] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
@@ -504,7 +521,9 @@ export function PaymentView({ orderId }: { orderId: number }) {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sm-border)] bg-background/60 px-4 py-3 text-xs text-[var(--sm-muted)]">
                 <span className="flex items-center gap-2">
                   <Loader2 className="size-3.5 shrink-0 animate-spin text-[var(--sm-gold)]" />
-                  Hệ thống tự động kiểm tra trạng thái mỗi 4 giây...
+                  {paymentInfo.vietqrWebhookConfigured
+                    ? "Tự động đối soát qua ngân hàng mỗi 4 giây (5–30s sau khi chuyển khoản)..."
+                    : "Hệ thống tự động kiểm tra trạng thái mỗi 4 giây..."}
                 </span>
                 <button
                   type="button"
@@ -531,7 +550,8 @@ export function PaymentView({ orderId }: { orderId: number }) {
                       Ngân hàng thụ hưởng
                     </p>
                     <p className="font-semibold text-foreground">
-                      {paymentInfo.vietqrBankId} — {paymentInfo.vietqrAccountName}
+                      {formatBankLabel(paymentInfo.vietqrBankId)} —{" "}
+                      {paymentInfo.vietqrAccountName}
                     </p>
                   </div>
                 </div>
@@ -587,8 +607,11 @@ export function PaymentView({ orderId }: { orderId: number }) {
                     <p className="text-[11px] text-[var(--sm-muted)] uppercase">
                       Nội dung chuyển khoản (bắt buộc đúng)
                     </p>
-                    <p className="font-mono text-sm font-semibold break-all text-[var(--sm-gold)]">
-                      {paymentInfo.txnRef}
+                    <p
+                      data-testid="payment-transfer-content"
+                      className="font-mono text-sm font-semibold break-all text-[var(--sm-gold)]"
+                    >
+                      {transferContent}
                     </p>
                   </div>
                   <Button
@@ -596,7 +619,7 @@ export function PaymentView({ orderId }: { orderId: number }) {
                     variant="outline"
                     size="sm"
                     onClick={() =>
-                      void copyValue("nội dung chuyển khoản", paymentInfo.txnRef)
+                      void copyValue("nội dung chuyển khoản", transferContent)
                     }
                     className="shrink-0 rounded-full"
                   >
@@ -604,6 +627,18 @@ export function PaymentView({ orderId }: { orderId: number }) {
                     Sao chép
                   </Button>
                 </div>
+
+                {!isExpiredOrCancelled ? (
+                  <p className="rounded-2xl border border-[var(--sm-border)] bg-background/40 px-4 py-3 text-xs leading-relaxed text-[var(--sm-muted)]">
+                    Quét mã QR hoặc chuyển khoản đúng số tiền và nội dung trên để
+                    hệ thống tự động gạch nợ. Nếu lỡ nhập sai nội dung hoặc số
+                    tiền, vui lòng giữ biên lai và liên hệ SIMMEN kèm mã{" "}
+                    <strong className="font-mono text-foreground">
+                      {paymentInfo.txnRef}
+                    </strong>{" "}
+                    để Admin đối soát thủ công.
+                  </p>
+                ) : null}
               </div>
             </div>
 

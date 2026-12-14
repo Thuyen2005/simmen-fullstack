@@ -37,6 +37,7 @@ import type {
   AddressDto,
   ApiResponse,
   OrderDetailDto,
+  PaymentConfigDto,
   PublicVoucherDto,
   VoucherCheckDto,
 } from "@/types/api";
@@ -89,6 +90,7 @@ export function CheckoutView() {
   const [addresses, setAddresses] = useState<AddressDto[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
   const [publicVouchers, setPublicVouchers] = useState<PublicVoucherDto[]>([]);
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfigDto | null>(null);
 
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
@@ -123,7 +125,7 @@ export function CheckoutView() {
     let active = true;
 
     async function loadCheckoutMeta() {
-      const [addrRes, voucherRes] = await Promise.allSettled([
+      const [addrRes, voucherRes, payConfigRes] = await Promise.allSettled([
         apiFetch<ApiResponse<AddressDto[]>>("/api/v1/account/addresses", {
           method: "GET",
           cache: "no-store",
@@ -132,8 +134,20 @@ export function CheckoutView() {
           method: "GET",
           cache: "no-store",
         }),
+        apiFetch<ApiResponse<PaymentConfigDto>>("/api/v1/payments/config", {
+          method: "GET",
+          cache: "no-store",
+        }),
       ]);
       if (!active) return;
+
+      if (payConfigRes.status === "fulfilled" && payConfigRes.value.data) {
+        const cfg = payConfigRes.value.data;
+        setPaymentConfig(cfg);
+        if (!cfg.vnpayEnabled) {
+          setPaymentMethod((prev) => (prev === "VNPAY" ? "VIETQR" : prev));
+        }
+      }
 
       let chosen: AddressDto | null = null;
       if (addrRes.status === "fulfilled" && Array.isArray(addrRes.value.data)) {
@@ -853,9 +867,18 @@ export function CheckoutView() {
               </h2>
 
               <div className="space-y-3" role="radiogroup" aria-label="Phương thức thanh toán">
-                {PAYMENT_OPTIONS.map((option) => {
+                {PAYMENT_OPTIONS.filter(
+                  (option) =>
+                    option.id !== "VNPAY" ||
+                    !paymentConfig ||
+                    paymentConfig.vnpayEnabled
+                ).map((option) => {
                   const Icon = option.icon;
                   const selected = paymentMethod === option.id;
+                  const subtitle =
+                    option.id === "VIETQR" && paymentConfig?.vietqrWebhookConfigured
+                      ? "Quét mã MB Bank, tự động đối soát và xác nhận đơn trong 5–30 giây."
+                      : option.subtitle;
                   return (
                     <label
                       key={option.id}
@@ -890,7 +913,7 @@ export function CheckoutView() {
                           ) : null}
                         </div>
                         <p className="mt-0.5 text-xs leading-relaxed text-[var(--sm-muted)]">
-                          {option.subtitle}
+                          {subtitle}
                         </p>
                       </div>
                     </label>

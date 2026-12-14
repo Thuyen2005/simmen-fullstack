@@ -45,4 +45,20 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE PaymentTransaction p SET p.status = 'CANCELLED', p.rawPayload = :payload WHERE p.order.orderId = :orderId AND p.status = 'PENDING'")
     int markCancelledIfPending(@Param("orderId") Integer orderId, @Param("payload") String rawPayload);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE PaymentTransaction p
+               SET p.status = 'PAID',
+                   p.gatewayTransNo = :gwNo,
+                   p.rawPayload = :payload,
+                   p.paidAt = :paidAt
+             WHERE p.order.orderId = :orderId
+               AND p.status <> 'PAID'
+               AND p.status <> 'CANCELLED'
+            """)
+    int markPaidByAdmin(@Param("orderId") Integer orderId,
+                        @Param("gwNo") String gatewayTransNo,
+                        @Param("payload") String rawPayload,
+                        @Param("paidAt") LocalDateTime paidAt);
 }

@@ -36,6 +36,10 @@ export interface AdminOrderSummaryDto {
   paymentMethod: "COD" | "VIETQR" | "VNPAY" | string;
   paymentStatus: string;
   paymentStatusLabel: string;
+  paymentTxnRef: string | null;
+  paymentGatewayTransNo: string | null;
+  paymentPaidAt: string | null;
+  canAdminConfirmPayment: boolean;
   status: number;
   statusLabel: string;
   shippingFee: number;
@@ -59,6 +63,10 @@ export interface AdminOrderDetailDto {
   paymentMethod: "COD" | "VIETQR" | "VNPAY" | string;
   paymentStatus: string;
   paymentStatusLabel: string;
+  paymentTxnRef: string | null;
+  paymentGatewayTransNo: string | null;
+  paymentPaidAt: string | null;
+  canAdminConfirmPayment: boolean;
   status: number;
   statusLabel: string;
   subtotalAmount: number;

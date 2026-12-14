@@ -7,6 +7,7 @@ import vn.simmen.api.v1.dto.OrderItemDto;
 import vn.simmen.api.v1.dto.OrderTimelineStepDto;
 import vn.simmen.entity.Order;
 import vn.simmen.entity.OrderViewItem;
+import vn.simmen.entity.PaymentTransaction;
 import vn.simmen.entity.User;
 
 public record AdminOrderDetailDto(
@@ -23,6 +24,10 @@ public record AdminOrderDetailDto(
         String paymentMethod,
         String paymentStatus,
         String paymentStatusLabel,
+        String paymentTxnRef,
+        String paymentGatewayTransNo,
+        LocalDateTime paymentPaidAt,
+        boolean canAdminConfirmPayment,
         int status,
         String statusLabel,
         long subtotalAmount,
@@ -35,6 +40,10 @@ public record AdminOrderDetailDto(
         List<OrderTimelineStepDto> timeline) {
 
     public static AdminOrderDetailDto from(Order order, List<OrderViewItem> viewItems) {
+        return from(order, viewItems, null);
+    }
+
+    public static AdminOrderDetailDto from(Order order, List<OrderViewItem> viewItems, PaymentTransaction paymentTx) {
         List<OrderItemDto> itemDtos = viewItems != null
                 ? viewItems.stream().map(OrderItemDto::from).toList()
                 : List.of();
@@ -59,6 +68,12 @@ public record AdminOrderDetailDto(
             default -> List.of();
         };
 
+        String method = order.getPaymentMethod() != null ? order.getPaymentMethod().trim().toUpperCase() : "";
+        boolean isOnlineOrder = "VIETQR".equals(method) || "VNPAY".equals(method);
+        boolean canConfirmPayment = isOnlineOrder
+                && currentStatus != Order.STATUS_CANCELLED
+                && !Order.PAYMENT_PAID.equalsIgnoreCase(order.getPaymentStatus());
+
         User u = order.getUser();
         return new AdminOrderDetailDto(
                 order.getOrderId(),
@@ -74,6 +89,10 @@ public record AdminOrderDetailDto(
                 order.getPaymentMethod(),
                 order.getPaymentStatus(),
                 order.getPaymentStatusLabel(),
+                paymentTx != null ? paymentTx.getTxnRef() : null,
+                paymentTx != null ? paymentTx.getGatewayTransNo() : null,
+                paymentTx != null ? paymentTx.getPaidAt() : null,
+                canConfirmPayment,
                 currentStatus,
                 order.getStatusLabel(),
                 computedSubtotal,

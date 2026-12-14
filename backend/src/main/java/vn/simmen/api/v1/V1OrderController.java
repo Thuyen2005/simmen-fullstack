@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import vn.simmen.api.v1.common.ApiConflictException;
 import vn.simmen.api.v1.common.ApiResourceNotFoundException;
 import vn.simmen.api.v1.common.ApiResponse;
 import vn.simmen.api.v1.common.PageResponse;
@@ -39,6 +40,7 @@ import vn.simmen.service.CartService;
 import vn.simmen.service.CartService.CartResult;
 import vn.simmen.service.OrderService;
 import vn.simmen.service.OrderService.OrderDetailData;
+import vn.simmen.service.PaymentGatewayService;
 import vn.simmen.util.PaginationUtils;
 
 @RestController
@@ -52,15 +54,18 @@ public class V1OrderController {
     private final CartService cartService;
     private final OrderRepository orderRepository;
     private final OrderViewItemRepository orderViewItemRepository;
+    private final PaymentGatewayService paymentGatewayService;
 
     public V1OrderController(OrderService orderService,
                              CartService cartService,
                              OrderRepository orderRepository,
-                             OrderViewItemRepository orderViewItemRepository) {
+                             OrderViewItemRepository orderViewItemRepository,
+                             PaymentGatewayService paymentGatewayService) {
         this.orderService = orderService;
         this.cartService = cartService;
         this.orderRepository = orderRepository;
         this.orderViewItemRepository = orderViewItemRepository;
+        this.paymentGatewayService = paymentGatewayService;
     }
 
     @PostMapping
@@ -70,6 +75,12 @@ public class V1OrderController {
             HttpSession session) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if ("VNPAY".equalsIgnoreCase(request.getPaymentMethod())
+                && !paymentGatewayService.isVnpayEnabled()
+                && !paymentGatewayService.isSandboxConfirmEnabled()) {
+            throw new ApiConflictException(
+                    "Cổng thanh toán VNPay hiện chưa được kích hoạt. Vui lòng chọn VietQR 24/7 hoặc COD.");
         }
         ShoppingCart cart = cartService.syncCartWithDatabase(session);
         Order created = orderService.placeOrder(principal.getUserId(), cart, request);

@@ -4,7 +4,9 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -28,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -739,5 +742,240 @@ class PaymentGatewayTest {
             cleanupOrder(paidOrderId, 2, stockBefore, variantStockBefore);
             cleanupOrder(custOrderId, 2, stockBefore, variantStockBefore);
         }
+    }
+
+    @Test
+    void vietqrSePayWebhookShouldValidateAuthParseFlexibleContentAndSettleIdempotently() throws Exception {
+        Product p1Before = productRepository.findById(1).orElseThrow();
+        int stockBefore = p1Before.getStock();
+        Integer variantStockBefore = jdbcTemplate.queryForObject(
+                "SELECT stock FROM dbo.ProductVariants WHERE productId = 1 AND size = 'M'", Integer.class);
+        Integer createdOrderId = null;
+
+        try {
+            MockHttpSession session = loginAs("thuyen", "123");
+            mockMvc.perform(post("/cart/add").session(session).with(csrf())
+                    .param("productId", "1").param("size", "M").param("quantity", "1"))
+                    .andExpect(status().is3xxRedirection());
+            mockMvc.perform(get("/checkout").session(session)).andExpect(status().isOk());
+            String token = (String) session.getAttribute(CheckoutController.CHECKOUT_TOKEN_SESSION_KEY);
+            MvcResult res = mockMvc.perform(post("/checkout").session(session).with(csrf())
+                    .param("checkoutToken", token)
+                    .param("receiverName", "SePay Buyer")
+                    .param("receiverPhone", "0901234567")
+                    .param("shippingAddress", "120 Nguyen Hue")
+                    .param("paymentMethod", "VIETQR"))
+                    .andExpect(status().is3xxRedirection())
+                    .andReturn();
+            createdOrderId = Integer.valueOf(res.getResponse().getRedirectedUrl().substring("/payment/".length()));
+            PaymentTransaction tx = paymentTxRepository.findByOrder_OrderId(createdOrderId).orElseThrow();
+            String strippedRef = tx.getTxnRef().replace("_", "");
+
+            // 1. Missing/invalid webhook secret -> 401
+            ReflectionTestUtils.setField(paymentGatewayService, "vietqrWebhookSecret", "test_sepay_secret_2026");
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey wrong_secret")
+                    .content("{\"id\":101,\"transferType\":\"in\",\"transferAmount\":" + tx.getAmount() + "}"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.success").value(false));
+
+            // 2. Outgoing transfer -> 200 IGNORED_OUTGOING, stays PENDING
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_secret_2026")
+                    .content("{\"id\":102,\"transferType\":\"out\",\"accountNumber\":\"0349901691\",\"transferAmount\":"
+                            + tx.getAmount() + ",\"content\":\"SIMMEN " + tx.getTxnRef() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("IGNORED_OUTGOING"))
+                    .andExpect(jsonPath("$.paid").value(false));
+            assertEquals(Order.PAYMENT_PENDING, orderRepository.findById(createdOrderId).orElseThrow().getPaymentStatus());
+
+            // 3. Account mismatch -> 200 IGNORED_ACCOUNT_MISMATCH
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_secret_2026")
+                    .content("{\"id\":103,\"transferType\":\"in\",\"accountNumber\":\"9999999999\",\"transferAmount\":"
+                            + tx.getAmount() + ",\"content\":\"SIMMEN " + tx.getTxnRef() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("IGNORED_ACCOUNT_MISMATCH"))
+                    .andExpect(jsonPath("$.paid").value(false));
+
+            // 4. Insufficient amount -> 200 INSUFFICIENT_AMOUNT, stays PENDING
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_secret_2026")
+                    .content("{\"id\":104,\"transferType\":\"in\",\"accountNumber\":\"0349901691\",\"transferAmount\":"
+                            + Math.max(1000L, tx.getAmount() - 1000L) + ",\"content\":\"SIMMEN " + tx.getTxnRef() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("INSUFFICIENT_AMOUNT"))
+                    .andExpect(jsonPath("$.paid").value(false));
+            assertEquals(Order.PAYMENT_PENDING, orderRepository.findById(createdOrderId).orElseThrow().getPaymentStatus());
+
+            // 5. Valid webhook with underscore stripped by bank -> 200 PAID
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_secret_2026")
+                    .content("{\"id\":105,\"gateway\":\"MBBank\",\"accountNumber\":\"0349901691\",\"transferType\":\"in\",\"transferAmount\":"
+                            + tx.getAmount() + ",\"referenceCode\":\"FT2634800001\",\"content\":\"MBVCB.12345.SIMMEN "
+                            + strippedRef + ".CT\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.status").value("PAID"))
+                    .andExpect(jsonPath("$.paid").value(true))
+                    .andExpect(jsonPath("$.orderId").value(createdOrderId));
+
+            Order paidOrder = orderRepository.findById(createdOrderId).orElseThrow();
+            assertEquals(Order.PAYMENT_PAID, paidOrder.getPaymentStatus());
+            PaymentTransaction paidTx = paymentTxRepository.findByOrder_OrderId(createdOrderId).orElseThrow();
+            assertEquals(PaymentTransaction.STATUS_PAID, paidTx.getStatus());
+            assertEquals("SEPAY-FT2634800001", paidTx.getGatewayTransNo());
+
+            // 6. Duplicate webhook -> 200 ALREADY_PAID (idempotent)
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_secret_2026")
+                    .content("{\"id\":105,\"gateway\":\"MBBank\",\"accountNumber\":\"0349901691\",\"transferType\":\"in\",\"transferAmount\":"
+                            + tx.getAmount() + ",\"referenceCode\":\"FT2634800001\",\"content\":\"SIMMEN " + strippedRef + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("ALREADY_PAID"))
+                    .andExpect(jsonPath("$.paid").value(true));
+        } finally {
+            ReflectionTestUtils.setField(paymentGatewayService, "vietqrWebhookSecret", "");
+            cleanupOrder(createdOrderId, 1, stockBefore, variantStockBefore);
+        }
+    }
+
+    @Test
+    void vnpayIpnShouldRejectNonZeroTransactionStatus() throws Exception {
+        Product p1Before = productRepository.findById(1).orElseThrow();
+        int stockBefore = p1Before.getStock();
+        Integer variantStockBefore = jdbcTemplate.queryForObject(
+                "SELECT stock FROM dbo.ProductVariants WHERE productId = 1 AND size = 'M'", Integer.class);
+        Integer createdOrderId = null;
+
+        try {
+            MockHttpSession session = loginAs("thuyen", "123");
+            mockMvc.perform(post("/cart/add").session(session).with(csrf())
+                    .param("productId", "1").param("size", "M").param("quantity", "1"))
+                    .andExpect(status().is3xxRedirection());
+            mockMvc.perform(get("/checkout").session(session)).andExpect(status().isOk());
+            String token = (String) session.getAttribute(CheckoutController.CHECKOUT_TOKEN_SESSION_KEY);
+            MvcResult res = mockMvc.perform(post("/checkout").session(session).with(csrf())
+                    .param("checkoutToken", token)
+                    .param("receiverName", "VNPay TxStatus Guard")
+                    .param("receiverPhone", "0901234567")
+                    .param("shippingAddress", "120 Nguyen Hue")
+                    .param("paymentMethod", "VNPAY"))
+                    .andExpect(status().is3xxRedirection())
+                    .andReturn();
+            createdOrderId = Integer.valueOf(res.getResponse().getRedirectedUrl().substring("/payment/".length()));
+            PaymentTransaction tx = paymentTxRepository.findByOrder_OrderId(createdOrderId).orElseThrow();
+
+            Map<String, String> params = new TreeMap<>();
+            params.put("vnp_Amount", String.valueOf(tx.getAmount() * 100L));
+            params.put("vnp_Command", "pay");
+            params.put("vnp_ResponseCode", "00");
+            params.put("vnp_TransactionStatus", "01");
+            params.put("vnp_TmnCode", vnpayTmnCode);
+            params.put("vnp_TransactionNo", "15009977");
+            params.put("vnp_TxnRef", tx.getTxnRef());
+            params.put("vnp_Version", "2.1.0");
+            String hashData = params.entrySet().stream()
+                    .map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)
+                            + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
+                    .collect(Collectors.joining("&"));
+            String validHash = paymentGatewayService.hmacSha512(vnpayHashSecret, hashData);
+
+            MockHttpServletRequestBuilder req = get("/api/payments/vnpay-ipn");
+            params.forEach(req::param);
+            req.param("vnp_SecureHash", validHash);
+
+            mockMvc.perform(req)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.RspCode").value("00"))
+                    .andExpect(jsonPath("$.Message").value("Payment Not Successful"));
+            assertEquals(Order.PAYMENT_PENDING, orderRepository.findById(createdOrderId).orElseThrow().getPaymentStatus());
+        } finally {
+            cleanupOrder(createdOrderId, 1, stockBefore, variantStockBefore);
+        }
+    }
+
+    @Test
+    void adminManualPaymentConfirmShouldSettleOnlineOrderAndEnforceAdminRole() throws Exception {
+        Product p1Before = productRepository.findById(1).orElseThrow();
+        int stockBefore = p1Before.getStock();
+        Integer variantStockBefore = jdbcTemplate.queryForObject(
+                "SELECT stock FROM dbo.ProductVariants WHERE productId = 1 AND size = 'M'", Integer.class);
+        Integer createdOrderId = null;
+
+        try {
+            MockHttpSession customerSession = loginAs("thuyen", "123");
+            mockMvc.perform(post("/cart/add").session(customerSession).with(csrf())
+                    .param("productId", "1").param("size", "M").param("quantity", "1"))
+                    .andExpect(status().is3xxRedirection());
+            mockMvc.perform(get("/checkout").session(customerSession)).andExpect(status().isOk());
+            String token = (String) customerSession.getAttribute(CheckoutController.CHECKOUT_TOKEN_SESSION_KEY);
+            MvcResult res = mockMvc.perform(post("/checkout").session(customerSession).with(csrf())
+                    .param("checkoutToken", token)
+                    .param("receiverName", "Manual Reconcile")
+                    .param("receiverPhone", "0901234567")
+                    .param("shippingAddress", "120 Nguyen Hue")
+                    .param("paymentMethod", "VIETQR"))
+                    .andExpect(status().is3xxRedirection())
+                    .andReturn();
+            createdOrderId = Integer.valueOf(res.getResponse().getRedirectedUrl().substring("/payment/".length()));
+
+            // 1. Customer cannot confirm payment via admin API -> 403
+            mockMvc.perform(post("/api/v1/admin/orders/" + createdOrderId + "/confirm-payment")
+                    .session(customerSession).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"referenceNo\":\"FT999\",\"note\":\"hack\"}"))
+                    .andExpect(status().isForbidden());
+
+            // 2. Admin manually confirms payment -> 200 PAID & canAdminConfirmPayment becomes false
+            MockHttpSession adminSession = loginAs("admin", "123");
+            mockMvc.perform(post("/api/v1/admin/orders/" + createdOrderId + "/confirm-payment")
+                    .session(adminSession).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"referenceNo\":\"FT26348999999\",\"note\":\"Khach chuyen sai noi dung\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.paymentStatus").value("PAID"))
+                    .andExpect(jsonPath("$.data.paymentGatewayTransNo").value("FT26348999999"))
+                    .andExpect(jsonPath("$.data.canAdminConfirmPayment").value(false));
+
+            assertEquals(Order.PAYMENT_PAID, orderRepository.findById(createdOrderId).orElseThrow().getPaymentStatus());
+            assertEquals("FT26348999999",
+                    paymentTxRepository.findByOrder_OrderId(createdOrderId).orElseThrow().getGatewayTransNo());
+
+            // 3. Re-confirming already paid order -> 409 Conflict
+            mockMvc.perform(post("/api/v1/admin/orders/" + createdOrderId + "/confirm-payment")
+                    .session(adminSession).with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}"))
+                    .andExpect(status().isConflict());
+        } finally {
+            cleanupOrder(createdOrderId, 1, stockBefore, variantStockBefore);
+        }
+    }
+
+    @Test
+    void paymentGatewayConfigGuardShouldAllowVietqrOnlyWhenVnpayDisabled() {
+        var txManager = org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class);
+        var service = new PaymentGatewayService(null, null, null, null, txManager);
+        ReflectionTestUtils.setField(service, "sandboxConfirmEnabled", false);
+        ReflectionTestUtils.setField(service, "vnpayEnabled", false);
+        ReflectionTestUtils.setField(service, "vnpayTmnCode", "");
+        ReflectionTestUtils.setField(service, "vnpayHashSecret", "");
+        ReflectionTestUtils.setField(service, "vietqrBankId", "MB");
+        ReflectionTestUtils.setField(service, "vietqrAccountNo", "0349901691");
+
+        // Passes cleanly when VNPay is disabled and VietQR account is present
+        service.validatePaymentConfiguration();
+        assertFalse(service.isVnpayEnabled());
+
+        // Blank VietQR account must fail fast
+        ReflectionTestUtils.setField(service, "vietqrAccountNo", "   ");
+        assertThrows(IllegalStateException.class, service::validatePaymentConfiguration);
     }
 }

@@ -202,6 +202,7 @@ public class SecurityConfig {
 
         http
             .cors(Customizer.withDefaults())
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/v1/payments/vietqr-webhook"))
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new LoginCaptchaFilter(loginAttemptTracker, clientIpResolver), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
@@ -213,13 +214,15 @@ public class SecurityConfig {
                         "/api/v1/cart",
                         "/api/v1/products", "/api/v1/products/**",
                         "/api/v1/orders/track",
+                        "/api/v1/payments/config",
                         "/api/v1/payments/vnpay-verify").permitAll()
                 .requestMatchers(HttpMethod.POST,
                         "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/register/send-otp",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
                         "/api/v1/auth/reset-password",
                         "/api/v1/cart/add", "/api/v1/cart/update", "/api/v1/cart/remove", "/api/v1/cart/clear",
-                        "/api/v1/products/*/stock-alerts").permitAll()
+                        "/api/v1/products/*/stock-alerts",
+                        "/api/v1/payments/vietqr-webhook").permitAll()
                 .requestMatchers("/", "/home", "/products", "/products/**", "/vouchers",
                         "/cart", "/cart/**", "/api/products/**", "/api/cart/**", "/api/vouchers/**",
                         "/api/payments/vnpay-ipn", "/api/payments/vnpay-return",

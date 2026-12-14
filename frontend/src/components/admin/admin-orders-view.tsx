@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  BadgeCheck,
   CheckCircle2,
   Download,
   Eye,
@@ -10,6 +11,7 @@ import {
   Printer,
   RotateCcw,
   Search,
+  ShieldCheck,
   Truck,
   XCircle,
 } from "lucide-react";
@@ -65,6 +67,21 @@ function formatDateTime(raw: string | null | undefined): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(dt);
+}
+
+function paymentStatusBadgeClass(paymentStatus: string): string {
+  switch ((paymentStatus || "").toUpperCase()) {
+    case "PAID":
+      return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+    case "PENDING":
+      return "bg-[var(--sm-gold-soft)] text-[var(--sm-gold)]";
+    case "EXPIRED":
+    case "CANCELLED":
+    case "FAILED":
+      return "bg-destructive/10 text-[var(--sm-crimson)]";
+    default:
+      return "bg-muted text-[var(--sm-muted)]";
+  }
 }
 
 function statusBadgeClass(status: number): string {
@@ -139,6 +156,10 @@ export function AdminOrdersView() {
   const [detailRetryTick, setDetailRetryTick] = useState(0);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [confirmPaymentOpen, setConfirmPaymentOpen] = useState(false);
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [paymentRefInput, setPaymentRefInput] = useState("");
+  const [paymentNoteInput, setPaymentNoteInput] = useState("");
 
   const activeDetail =
     detail && detail.orderId === selectedOrderId ? detail : null;
@@ -286,6 +307,42 @@ export function AdminOrdersView() {
       );
     } finally {
       setUpdatingStatus(false);
+    }
+  }
+
+  async function handleConfirmManualPayment(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!activeDetail || confirmingPayment) return;
+    setConfirmingPayment(true);
+    try {
+      const res = await apiFetch<ApiResponse<AdminOrderDetailDto>>(
+        `/api/v1/admin/orders/${activeDetail.orderId}/confirm-payment`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            referenceNo: paymentRefInput.trim() || null,
+            note: paymentNoteInput.trim() || null,
+          }),
+        }
+      );
+      setDetail(res.data);
+      setConfirmPaymentOpen(false);
+      setPaymentRefInput("");
+      setPaymentNoteInput("");
+      toast.success(
+        res.message ||
+          `Đã xác nhận thanh toán cho đơn hàng #${activeDetail.orderId}.`
+      );
+      await reloadOrders();
+    } catch (err) {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : "Không thể xác nhận thanh toán cho đơn hàng này."
+      );
+    } finally {
+      setConfirmingPayment(false);
     }
   }
 
@@ -543,6 +600,9 @@ export function AdminOrdersView() {
             setSelectedOrderId(null);
             setDetail(null);
             setDetailError(null);
+            setConfirmPaymentOpen(false);
+            setPaymentRefInput("");
+            setPaymentNoteInput("");
           }
         }}
       >
@@ -620,6 +680,78 @@ export function AdminOrdersView() {
                       Ghi chú: {activeDetail.note || "Không có ghi chú"}
                     </p>
                   </div>
+                </div>
+
+                {/* Payment Reconciliation Card */}
+                <div
+                  data-testid="admin-payment-reconciliation"
+                  className="space-y-3 rounded-2xl border border-[var(--sm-border)] bg-[var(--sm-surface)] p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="size-4 text-[var(--sm-gold)]" />
+                      <p className="text-xs font-semibold tracking-wider text-[var(--sm-gold)] uppercase">
+                        Đối soát thanh toán ({activeDetail.paymentMethod})
+                      </p>
+                    </div>
+                    <span
+                      data-testid="admin-order-payment-status-badge"
+                      className={cn(
+                        "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                        paymentStatusBadgeClass(activeDetail.paymentStatus)
+                      )}
+                    >
+                      {activeDetail.paymentStatusLabel}
+                    </span>
+                  </div>
+
+                  <div className="grid gap-2 text-xs sm:grid-cols-2">
+                    <div className="rounded-xl border border-[var(--sm-border)] bg-background/60 px-3 py-2">
+                      <span className="text-[11px] text-[var(--sm-muted)]">
+                        Mã giao dịch
+                      </span>
+                      <p className="mt-0.5 font-mono font-semibold text-foreground">
+                        {activeDetail.paymentTxnRef || "Không có"}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[var(--sm-border)] bg-background/60 px-3 py-2">
+                      <span className="text-[11px] text-[var(--sm-muted)]">
+                        Mã đối soát ngân hàng
+                      </span>
+                      <p
+                        data-testid="admin-order-gateway-trans-no"
+                        className="mt-0.5 font-mono font-semibold text-foreground"
+                      >
+                        {activeDetail.paymentGatewayTransNo || "Chưa ghi nhận"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {activeDetail.paymentPaidAt ? (
+                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                      Ghi nhận thanh toán lúc{" "}
+                      {formatDateTime(activeDetail.paymentPaidAt)}
+                    </p>
+                  ) : null}
+
+                  {activeDetail.canAdminConfirmPayment ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--sm-gold)]/35 bg-[var(--sm-gold-soft)]/35 px-3.5 py-2.5">
+                      <p className="text-xs text-[var(--sm-muted)]">
+                        Dùng khi khách đã chuyển khoản nhưng sai nội dung, sai số
+                        tiền lẻ hoặc webhook chưa kịp đối soát.
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        data-testid="admin-confirm-payment-open"
+                        onClick={() => setConfirmPaymentOpen(true)}
+                        className="h-8 shrink-0 rounded-full bg-[var(--sm-obsidian)] px-4 text-xs font-semibold text-[#faf9f6] hover:bg-[var(--sm-obsidian)]/90 dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+                      >
+                        <BadgeCheck className="size-3.5" />
+                        Xác nhận đã nhận tiền
+                      </Button>
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Timeline */}
@@ -811,6 +943,94 @@ export function AdminOrdersView() {
               )}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Payment Reconciliation Dialog */}
+      <Dialog
+        open={confirmPaymentOpen}
+        onOpenChange={(open) => {
+          if (!confirmingPayment) setConfirmPaymentOpen(open);
+        }}
+      >
+        <DialogContent data-testid="admin-confirm-payment-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              Xác nhận đã nhận tiền đơn #{activeDetail?.orderId}
+            </DialogTitle>
+            <DialogDescription>
+              Chỉ xác nhận sau khi bạn đã kiểm tra biến động số dư hoặc sao kê
+              ngân hàng khớp số tiền{" "}
+              <strong className="text-foreground">
+                {activeDetail ? formatVnd(activeDetail.totalAmount) : ""}
+              </strong>
+              .
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmManualPayment} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-payment-ref"
+                className="mb-1.5 block text-xs font-medium text-foreground"
+              >
+                Mã tham chiếu giao dịch ngân hàng (tùy chọn)
+              </label>
+              <Input
+                id="admin-payment-ref"
+                data-testid="admin-payment-ref-input"
+                value={paymentRefInput}
+                onChange={(e) => setPaymentRefInput(e.target.value)}
+                maxLength={64}
+                placeholder="VD: FT26348123456789"
+                className="rounded-xl font-mono text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-payment-note"
+                className="mb-1.5 block text-xs font-medium text-foreground"
+              >
+                Ghi chú đối soát (tùy chọn)
+              </label>
+              <Input
+                id="admin-payment-note"
+                data-testid="admin-payment-note-input"
+                value={paymentNoteInput}
+                onChange={(e) => setPaymentNoteInput(e.target.value)}
+                maxLength={300}
+                placeholder="VD: Khách chuyển sai nội dung, đã kiểm tra sao kê MB Bank"
+                className="rounded-xl text-sm"
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={confirmingPayment}
+                onClick={() => setConfirmPaymentOpen(false)}
+              >
+                Hủy
+              </Button>
+              <Button
+                type="submit"
+                disabled={confirmingPayment}
+                data-testid="admin-confirm-payment-submit"
+                className="bg-[var(--sm-obsidian)] text-[#faf9f6] hover:bg-[var(--sm-obsidian)]/90 dark:bg-[var(--sm-gold)] dark:text-[#0b0d11]"
+              >
+                {confirmingPayment ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Đang xác nhận...
+                  </>
+                ) : (
+                  "Xác nhận Đã thanh toán"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

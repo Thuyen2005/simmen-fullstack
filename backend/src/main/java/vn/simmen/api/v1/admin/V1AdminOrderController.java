@@ -8,25 +8,32 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import vn.simmen.api.v1.admin.dto.AdminConfirmPaymentRequest;
 import vn.simmen.api.v1.admin.dto.AdminOrderDetailDto;
 import vn.simmen.api.v1.admin.dto.AdminOrderStatusRequest;
 import vn.simmen.api.v1.admin.dto.AdminOrderStatusResponse;
 import vn.simmen.api.v1.admin.dto.AdminOrderSummaryDto;
+import vn.simmen.api.v1.common.ApiConflictException;
 import vn.simmen.api.v1.common.ApiResponse;
 import vn.simmen.api.v1.common.PageResponse;
 import vn.simmen.entity.Order;
+import vn.simmen.entity.PaymentTransaction;
+import vn.simmen.security.SimmenUserDetails;
 import vn.simmen.service.OrderService;
 import vn.simmen.service.OrderService.AdminOrderPage;
 import vn.simmen.service.OrderService.OrderDetailData;
+import vn.simmen.service.PaymentGatewayService;
 import vn.simmen.util.PaginationUtils;
 
 @RestController
@@ -39,9 +46,12 @@ public class V1AdminOrderController {
     private static final DateTimeFormatter CSV_DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final OrderService orderService;
+    private final PaymentGatewayService paymentGatewayService;
 
-    public V1AdminOrderController(OrderService orderService) {
+    public V1AdminOrderController(OrderService orderService,
+                                  PaymentGatewayService paymentGatewayService) {
         this.orderService = orderService;
+        this.paymentGatewayService = paymentGatewayService;
     }
 
     @GetMapping
@@ -108,9 +118,10 @@ public class V1AdminOrderController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AdminOrderDetailDto>> getOrderDetail(@PathVariable("id") Integer id) {
         OrderDetailData detailData = orderService.getAdminOrderDetail(id);
+        PaymentTransaction tx = paymentGatewayService.findByOrderId(id).orElse(null);
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(ApiResponse.ok(AdminOrderDetailDto.from(detailData.order(), detailData.items())));
+                .body(ApiResponse.ok(AdminOrderDetailDto.from(detailData.order(), detailData.items(), tx)));
     }
 
     @PatchMapping("/{id}/status")
@@ -119,13 +130,37 @@ public class V1AdminOrderController {
             @Valid @RequestBody AdminOrderStatusRequest request) {
         boolean unpaidWarning = orderService.updateOrderStatusByAdmin(id, request.status());
         OrderDetailData detailData = orderService.getAdminOrderDetail(id);
-        AdminOrderDetailDto dto = AdminOrderDetailDto.from(detailData.order(), detailData.items());
+        PaymentTransaction tx = paymentGatewayService.findByOrderId(id).orElse(null);
+        AdminOrderDetailDto dto = AdminOrderDetailDto.from(detailData.order(), detailData.items(), tx);
         String msg = unpaidWarning
                 ? "Đã cập nhật trạng thái đơn #" + id + " (Lưu ý: đơn thanh toán online chưa ghi nhận đã thanh toán)."
                 : "Đã cập nhật trạng thái đơn hàng #" + id + ".";
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(ApiResponse.ok(msg, new AdminOrderStatusResponse(dto, unpaidWarning)));
+    }
+
+    @PostMapping("/{id}/confirm-payment")
+    public ResponseEntity<ApiResponse<AdminOrderDetailDto>> confirmPayment(
+            @PathVariable("id") Integer id,
+            @Valid @RequestBody(required = false) AdminConfirmPaymentRequest request,
+            @AuthenticationPrincipal SimmenUserDetails principal) {
+        String adminUsername = principal != null ? principal.getUsername() : "admin";
+        String referenceNo = request != null ? request.referenceNo() : null;
+        String note = request != null ? request.note() : null;
+
+        boolean confirmed = paymentGatewayService.confirmPaymentByAdmin(id, adminUsername, referenceNo, note);
+        if (!confirmed) {
+            throw new ApiConflictException(
+                    "Đơn hàng #" + id
+                            + " không ở trạng thái có thể xác nhận thanh toán thủ công (đã thanh toán, đã hủy hoặc là đơn COD).");
+        }
+        OrderDetailData detailData = orderService.getAdminOrderDetail(id);
+        PaymentTransaction tx = paymentGatewayService.findByOrderId(id).orElse(null);
+        AdminOrderDetailDto dto = AdminOrderDetailDto.from(detailData.order(), detailData.items(), tx);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok("Đã xác nhận thanh toán cho đơn hàng #" + id + ".", dto));
     }
 
     private Integer parseStatusFilter(String raw) {

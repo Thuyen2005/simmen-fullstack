@@ -64,6 +64,16 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     int updatePaymentStatus(@Param("orderId") Integer orderId, @Param("paymentStatus") String paymentStatus);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE Order o
+               SET o.paymentStatus = 'PAID'
+             WHERE o.orderId = :orderId
+               AND o.status <> 3
+               AND (o.paymentStatus IS NULL OR UPPER(o.paymentStatus) <> 'PAID')
+            """)
+    int updatePaymentStatusByAdmin(@Param("orderId") Integer orderId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Order o SET o.status = 3, o.paymentStatus = 'EXPIRED' WHERE o.orderId = :orderId AND o.status = 0 AND o.paymentStatus = 'PENDING'")
     int cancelExpiredOnlineOrder(@Param("orderId") Integer orderId);
 

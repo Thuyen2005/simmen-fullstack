@@ -120,6 +120,12 @@
 						<management.health.mail.enabled>false</management.health.mail.enabled>
 						<APP_BASE_URL>http://localhost:8080</APP_BASE_URL>
 						<simmen.app.base-url>http://localhost:8080</simmen.app.base-url>
+						<VNPAY_ENABLED>true</VNPAY_ENABLED>
+						<simmen.payment.vnpay.enabled>true</simmen.payment.vnpay.enabled>
+						<PAYMENT_SANDBOX_CONFIRM>true</PAYMENT_SANDBOX_CONFIRM>
+						<simmen.payment.sandbox-confirm-enabled>true</simmen.payment.sandbox-confirm-enabled>
+						<VIETQR_WEBHOOK_SECRET></VIETQR_WEBHOOK_SECRET>
+						<simmen.payment.vietqr.webhook-secret></simmen.payment.vietqr.webhook-secret>
 					</systemPropertyVariables>
 				</configuration>
 			</plugin>

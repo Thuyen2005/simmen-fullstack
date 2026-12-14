@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -29,17 +31,21 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import vn.simmen.api.v1.dto.VietqrWebhookPayload;
 import vn.simmen.entity.Notification;
 import vn.simmen.entity.Order;
 import vn.simmen.entity.PaymentTransaction;
 import vn.simmen.repository.OrderRepository;
 import vn.simmen.repository.PaymentTransactionRepository;
+import vn.simmen.service.OrderService.OrderNotFoundException;
 
 @Service
 public class PaymentGatewayService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentGatewayService.class);
     private static final DateTimeFormatter VNPAY_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    private static final Pattern TXN_REF_PATTERN = Pattern.compile(
+            "(?i)(?:^|[^A-Z0-9]|SIMMEN)SM(\\d+)[_\\-\\s]?([A-Z0-9]{10})(?=$|[^A-Z0-9])");
     static final String DEFAULT_DEV_VNPAY_TMN_CODE = "SIMMEN_SANDBOX";
     static final String DEFAULT_DEV_VNPAY_HASH_SECRET = "SIMMEN_DEV_SANDBOX_SECRET_KEY_2026";
     public static final int PAYMENT_TTL_MINUTES = 15;
@@ -51,13 +57,22 @@ public class PaymentGatewayService {
     private final TransactionTemplate requiresNewTxTemplate;
 
     @Value("${simmen.payment.vietqr.bank-id:MB}")
-    private String vietqrBankId;
+    private String vietqrBankId = "MB";
 
-    @Value("${simmen.payment.vietqr.account-no:0901000001}")
-    private String vietqrAccountNo;
+    @Value("${simmen.payment.vietqr.account-no:0349901691}")
+    private String vietqrAccountNo = "0349901691";
 
-    @Value("${simmen.payment.vietqr.account-name:SIMMEN MENSWEAR}")
-    private String vietqrAccountName;
+    @Value("${simmen.payment.vietqr.account-name:HOANG THUYEN}")
+    private String vietqrAccountName = "HOANG THUYEN";
+
+    @Value("${simmen.payment.vietqr.webhook-secret:}")
+    private String vietqrWebhookSecret = "";
+
+    @Value("${simmen.payment.vietqr.webhook-check-account:true}")
+    private boolean vietqrWebhookCheckAccount = true;
+
+    @Value("${simmen.payment.vnpay.enabled:true}")
+    private boolean vnpayEnabled = true;
 
     @Value("${simmen.payment.vnpay.tmn-code:SIMMEN_SANDBOX}")
     private String vnpayTmnCode;
@@ -89,6 +104,17 @@ public class PaymentGatewayService {
         if (sandboxConfirmEnabled) {
             return;
         }
+        if (vietqrBankId == null || vietqrBankId.trim().isEmpty()) {
+            throw new IllegalStateException(
+                    "VietQR bank-id must be configured when simmen.payment.sandbox-confirm-enabled is false");
+        }
+        if (vietqrAccountNo == null || vietqrAccountNo.trim().isEmpty()) {
+            throw new IllegalStateException(
+                    "VietQR account-no must be configured when simmen.payment.sandbox-confirm-enabled is false");
+        }
+        if (!vnpayEnabled) {
+            return;
+        }
         String tmn = vnpayTmnCode == null ? "" : vnpayTmnCode.trim();
         String secret = vnpayHashSecret == null ? "" : vnpayHashSecret.trim();
         if (secret.isEmpty() || DEFAULT_DEV_VNPAY_HASH_SECRET.equals(secret)) {
@@ -105,6 +131,9 @@ public class PaymentGatewayService {
         public IpnResult(String rspCode, String message, Integer orderId) {
             this(rspCode, message, orderId, false);
         }
+    }
+
+    public record WebhookResult(boolean success, String status, String message, Integer orderId, boolean paid) {
     }
 
     @Transactional
@@ -143,6 +172,14 @@ public class PaymentGatewayService {
 
     public boolean isSandboxConfirmEnabled() {
         return sandboxConfirmEnabled;
+    }
+
+    public boolean isVnpayEnabled() {
+        return vnpayEnabled;
+    }
+
+    public boolean isVietqrWebhookConfigured() {
+        return vietqrWebhookSecret != null && !vietqrWebhookSecret.trim().isEmpty();
     }
 
     public String buildVietQrImageUrl(Order order, PaymentTransaction tx) {
@@ -235,10 +272,14 @@ public class PaymentGatewayService {
         }
 
         String responseCode = params.getOrDefault("vnp_ResponseCode", "");
+        String transactionStatus = params.get("vnp_TransactionStatus");
+        boolean txStatusOk = transactionStatus == null
+                || transactionStatus.isBlank()
+                || "00".equals(transactionStatus.trim());
         String gatewayNo = params.getOrDefault("vnp_TransactionNo", "VNPAY-SANDBOX");
         Integer orderId = tx.getOrder().getOrderId();
 
-        if ("00".equals(responseCode)) {
+        if ("00".equals(responseCode) && txStatusOk) {
             if (!markOrderAndTransactionPaid(tx, gatewayNo, params.toString(), now)) {
                 return new IpnResult("02", "Order already confirmed or expired", orderId, false);
             }
@@ -255,6 +296,258 @@ public class PaymentGatewayService {
         }
 
         return new IpnResult("00", "Payment Not Successful", orderId, false);
+    }
+
+    public boolean verifyVietqrWebhookAuth(String authorizationHeader, String fallbackSecretHeader) {
+        if (!isVietqrWebhookConfigured()) {
+            return false;
+        }
+        String expected = vietqrWebhookSecret.trim();
+        String provided = extractWebhookToken(authorizationHeader, fallbackSecretHeader);
+        if (provided == null || provided.isEmpty()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                provided.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String extractWebhookToken(String authorizationHeader, String fallbackSecretHeader) {
+        if (authorizationHeader != null && !authorizationHeader.isBlank()) {
+            String trimmed = authorizationHeader.trim();
+            String lower = trimmed.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("apikey ")) {
+                return trimmed.substring(7).trim();
+            }
+            if (lower.startsWith("bearer ")) {
+                return trimmed.substring(7).trim();
+            }
+            return trimmed;
+        }
+        if (fallbackSecretHeader != null && !fallbackSecretHeader.isBlank()) {
+            return fallbackSecretHeader.trim();
+        }
+        return null;
+    }
+
+    public String extractNormalizedTxnRef(String content, String code) {
+        String fromCode = matchTxnRef(code);
+        if (fromCode != null) {
+            return fromCode;
+        }
+        return matchTxnRef(content);
+    }
+
+    private String matchTxnRef(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        Matcher matcher = TXN_REF_PATTERN.matcher(raw.trim());
+        if (!matcher.find()) {
+            return null;
+        }
+        return "SM" + matcher.group(1) + "_" + matcher.group(2).toUpperCase(Locale.ROOT);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public WebhookResult handleVietqrWebhook(VietqrWebhookPayload payload) {
+        if (payload == null) {
+            return new WebhookResult(true, "IGNORED_INVALID", "Payload trống.", null, false);
+        }
+        if (payload.transferType() != null && !"in".equalsIgnoreCase(payload.transferType().trim())) {
+            return new WebhookResult(true, "IGNORED_OUTGOING", "Bỏ qua giao dịch tiền ra.", null, false);
+        }
+        if (vietqrWebhookCheckAccount && !matchesConfiguredAccount(payload.accountNumber(), payload.subAccount())) {
+            log.warn("VietQR webhook account mismatch: received accountNumber={} subAccount={}",
+                    payload.accountNumber(), payload.subAccount());
+            return new WebhookResult(true, "IGNORED_ACCOUNT_MISMATCH", "Không khớp tài khoản nhận tiền.", null, false);
+        }
+
+        String txnRef = extractNormalizedTxnRef(payload.content(), payload.code());
+        if (txnRef == null) {
+            log.info("VietQR webhook unmatched content: id={} code={} amount={}",
+                    payload.id(), payload.code(), payload.transferAmount());
+            return new WebhookResult(true, "UNMATCHED_CONTENT",
+                    "Không tìm thấy mã giao dịch SIMMEN trong nội dung chuyển khoản.", null, false);
+        }
+
+        Optional<PaymentTransaction> opt = paymentTxRepository.findByTxnRef(txnRef);
+        if (opt.isEmpty()) {
+            return new WebhookResult(true, "ORDER_NOT_FOUND", "Không tìm thấy giao dịch tương ứng.", null, false);
+        }
+        PaymentTransaction tx = opt.get();
+        Integer orderId = tx.getOrder() != null ? tx.getOrder().getOrderId() : null;
+
+        if (PaymentTransaction.STATUS_PAID.equals(tx.getStatus())) {
+            return new WebhookResult(true, "ALREADY_PAID", "Giao dịch đã được ghi nhận trước đó.", orderId, true);
+        }
+        if (!PaymentTransaction.STATUS_PENDING.equals(tx.getStatus())) {
+            return new WebhookResult(true, "ORDER_NOT_PENDING",
+                    "Giao dịch không còn ở trạng thái chờ thanh toán.", orderId, false);
+        }
+
+        long transferAmount = payload.transferAmount() != null ? payload.transferAmount() : 0L;
+        long expectedAmount = tx.getAmount() != null ? tx.getAmount() : 0L;
+        if (transferAmount < expectedAmount) {
+            log.warn("VietQR webhook insufficient amount orderId={} txnRef={} received={} expected={}",
+                    orderId, txnRef, transferAmount, expectedAmount);
+            return new WebhookResult(true, "INSUFFICIENT_AMOUNT",
+                    "Số tiền chuyển khoản nhỏ hơn giá trị đơn hàng; cần Admin đối soát thủ công.", orderId, false);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (tx.getExpiresAt() != null && !tx.getExpiresAt().isAfter(now)) {
+            log.warn("VietQR webhook received after expiry orderId={} txnRef={}", orderId, txnRef);
+            return new WebhookResult(true, "EXPIRED",
+                    "Giao dịch đã quá thời hạn thanh toán; cần Admin đối soát thủ công.", orderId, false);
+        }
+
+        String gatewayNo = buildSePayGatewayNo(payload);
+        String rawAudit = buildSePayRawPayload(payload, txnRef);
+        if (!markOrderAndTransactionPaid(tx, gatewayNo, rawAudit, now)) {
+            return new WebhookResult(true, "ORDER_NOT_PENDING",
+                    "Giao dịch đã được xử lý hoặc đơn hàng không còn chờ xác nhận.", orderId, false);
+        }
+
+        if (tx.getOrder() != null && tx.getOrder().getUser() != null && orderId != null) {
+            notificationService.createNotification(
+                    tx.getOrder().getUser().getUserId(),
+                    "Thanh toán thành công #" + orderId,
+                    "Đã nhận chuyển khoản VietQR cho đơn hàng #" + orderId + ". SIMMEN sẽ sớm giao hàng cho bạn.",
+                    Notification.TYPE_ORDER,
+                    "/orders/" + orderId);
+        }
+        log.info("Confirmed VietQR payment via webhook txnRef={} orderId={} gwNo={} amount={}",
+                txnRef, orderId, gatewayNo, transferAmount);
+        return new WebhookResult(true, "PAID", "Đã tự động xác nhận thanh toán VietQR thành công.", orderId, true);
+    }
+
+    private boolean matchesConfiguredAccount(String accountNumber, String subAccount) {
+        String configuredDigits = digitsOnly(vietqrAccountNo);
+        if (configuredDigits.isEmpty()) {
+            return true;
+        }
+        String accDigits = digitsOnly(accountNumber);
+        String subDigits = digitsOnly(subAccount);
+        if (accDigits.isEmpty() && subDigits.isEmpty()) {
+            return true;
+        }
+        return configuredDigits.equals(accDigits) || configuredDigits.equals(subDigits);
+    }
+
+    private String digitsOnly(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        return raw.replaceAll("\\D", "");
+    }
+
+    private String buildSePayGatewayNo(VietqrWebhookPayload payload) {
+        String candidate;
+        if (payload.referenceCode() != null && !payload.referenceCode().isBlank()) {
+            candidate = "SEPAY-" + payload.referenceCode().trim();
+        } else if (payload.id() != null) {
+            candidate = "SEPAY-" + payload.id();
+        } else {
+            candidate = "SEPAY-WEBHOOK";
+        }
+        return candidate.length() > 64 ? candidate.substring(0, 64) : candidate;
+    }
+
+    private String buildSePayRawPayload(VietqrWebhookPayload payload, String matchedTxnRef) {
+        StringBuilder sb = new StringBuilder("SEPAY_WEBHOOK");
+        sb.append(" id=").append(payload.id());
+        if (payload.gateway() != null) {
+            sb.append(" gateway=").append(payload.gateway());
+        }
+        if (payload.transferAmount() != null) {
+            sb.append(" amount=").append(payload.transferAmount());
+        }
+        if (payload.referenceCode() != null) {
+            sb.append(" ref=").append(payload.referenceCode());
+        }
+        sb.append(" matched=").append(matchedTxnRef);
+        if (payload.content() != null) {
+            String cleanContent = payload.content().replaceAll("[\\r\\n]+", " ").trim();
+            if (cleanContent.length() > 300) {
+                cleanContent = cleanContent.substring(0, 300);
+            }
+            sb.append(" content=").append(cleanContent);
+        }
+        return sb.toString();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public boolean confirmPaymentByAdmin(Integer orderId, String adminUsername, String referenceNo, String note) {
+        if (orderId == null) {
+            throw new OrderNotFoundException("Không tìm thấy đơn hàng.");
+        }
+        Order order = orderRepository.findHeaderByOrderId(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Không tìm thấy đơn hàng."));
+
+        if (order.getStatus() == null || order.getStatus() == Order.STATUS_CANCELLED) {
+            return false;
+        }
+        String method = order.getPaymentMethod() != null ? order.getPaymentMethod().trim().toUpperCase(Locale.ROOT) : "";
+        if (!"VIETQR".equals(method) && !"VNPAY".equals(method)) {
+            return false;
+        }
+        if (Order.PAYMENT_PAID.equalsIgnoreCase(order.getPaymentStatus())) {
+            return false;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        String cleanRef = referenceNo != null ? referenceNo.trim() : "";
+        if (cleanRef.length() > 64) {
+            cleanRef = cleanRef.substring(0, 64);
+        }
+        String gatewayNo = cleanRef.isEmpty() ? "ADMIN-MANUAL-" + orderId : cleanRef;
+        String cleanAdmin = (adminUsername != null && !adminUsername.isBlank()) ? adminUsername.trim() : "admin";
+        String cleanNote = note != null ? note.replaceAll("[\\r\\n]+", " ").trim() : "";
+        if (cleanNote.length() > 300) {
+            cleanNote = cleanNote.substring(0, 300);
+        }
+        String rawAudit = "ADMIN_MANUAL_CONFIRM by=" + cleanAdmin + " ref=" + gatewayNo
+                + (cleanNote.isEmpty() ? "" : " note=" + cleanNote);
+
+        int orderUpdated = orderRepository.updatePaymentStatusByAdmin(orderId);
+        if (orderUpdated == 0) {
+            return false;
+        }
+
+        Optional<PaymentTransaction> existingTx = paymentTxRepository.findByOrder_OrderId(orderId);
+        if (existingTx.isPresent()) {
+            int txUpdated = paymentTxRepository.markPaidByAdmin(orderId, gatewayNo, rawAudit, now);
+            if (txUpdated == 0) {
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                return false;
+            }
+        } else {
+            PaymentTransaction tx = new PaymentTransaction();
+            tx.setOrder(order);
+            tx.setProvider(method);
+            tx.setTxnRef("SM" + orderId + "_ADMIN" + UUID.randomUUID().toString().replace("-", "").substring(0, 5).toUpperCase(Locale.ROOT));
+            tx.setIdempotencyKey("ADMIN-IDEMP-" + orderId + "-" + UUID.randomUUID());
+            tx.setAmount(order.getTotalAmount() != null ? order.getTotalAmount() : 0L);
+            tx.setStatus(PaymentTransaction.STATUS_PAID);
+            tx.setGatewayTransNo(gatewayNo);
+            tx.setRawPayload(rawAudit);
+            tx.setExpiresAt(now.plusMinutes(PAYMENT_TTL_MINUTES));
+            tx.setPaidAt(now);
+            tx.setCreatedAt(now);
+            paymentTxRepository.save(tx);
+        }
+
+        if (order.getUser() != null) {
+            notificationService.createNotification(
+                    order.getUser().getUserId(),
+                    "Thanh toán đã được xác nhận #" + orderId,
+                    "Quản trị viên đã đối soát và xác nhận thanh toán cho đơn hàng #" + orderId + ".",
+                    Notification.TYPE_ORDER,
+                    "/orders/" + orderId);
+        }
+        log.info("Admin {} manually confirmed payment orderId={} gwNo={}", cleanAdmin, orderId, gatewayNo);
+        return true;
     }
 
     @Transactional(rollbackFor = Exception.class)

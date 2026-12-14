@@ -628,6 +628,12 @@ Kết quả rà soát cuối cùng trước phát hành Production:
 
 ---
 
+## Round 25 — Production Payment Gateway (`VietQR SePay + Admin Manual Confirm + VNPay Toggle`)
+
+- [x] **F25-1 [P0] — VietQR Real-Time Webhook (SePay), Admin Manual Reconciliation & Configurable VNPay Gate** *(Done: cấu hình tài khoản MB `0349901691` / `HOANG THUYEN` & secret SePay trong `backend/.env.properties` ngoài Git; bổ sung `POST /api/v1/payments/vietqr-webhook` xác thực constant-time `Authorization: Apikey`, parse linh hoạt `SM<id>_<ref>` kể cả khi ngân hàng bỏ dấu `_`, kiểm tra chiều tiền vào/số tài khoản/số tiền `>= totalAmount` & idempotent; bổ sung `POST /api/v1/admin/orders/{id}/confirm-payment` (`ROLE_ADMIN`) kèm dialog đối soát thủ công ở `AdminOrdersView`; thêm cờ `VNPAY_ENABLED` + `GET /api/v1/payments/config` ẩn VNPay ở Checkout khi chưa ký hợp đồng và kiểm tra chặt `vnp_TransactionStatus=00` theo chuẩn VNPay 2.1.0. Backend `158/158 PASS`, Frontend `lint + tsc + Vitest 31/31 + build 43/43` 0 lỗi, `npm run test:e2e` `7/7 PASS`, Playwright Browser E2E `/checkout`, `/payment/[orderId]` tự nhảy biên lai qua Webhook SePay & `/admin/orders` xác nhận thủ công trên Desktop Light & Mobile `390×844` Dark **0 lỗi**, đã tắt `:8081/:3001` và reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` PASS)*
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

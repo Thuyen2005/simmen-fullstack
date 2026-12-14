@@ -322,6 +322,14 @@ export interface OrderTrackDto {
   items: OrderItemDto[];
 }
 
+export interface PaymentConfigDto {
+  vietqrEnabled: boolean;
+  vnpayEnabled: boolean;
+  sandboxConfirmEnabled: boolean;
+  vietqrWebhookConfigured: boolean;
+  vietqrBankId: string;
+}
+
 export interface PaymentInfoDto {
   orderId: number;
   txnRef: string;
@@ -342,6 +350,8 @@ export interface PaymentInfoDto {
   vietqrAccountName: string;
   vnpayUrl: string;
   sandboxConfirmEnabled: boolean;
+  vnpayEnabled: boolean;
+  vietqrWebhookConfigured: boolean;
 }
 
 export interface PaymentStatusPollDto {

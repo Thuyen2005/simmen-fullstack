@@ -21,5 +21,7 @@ public record PaymentInfoDto(
         String vietqrAccountNo,
         String vietqrAccountName,
         String vnpayUrl,
-        boolean sandboxConfirmEnabled) {
+        boolean sandboxConfirmEnabled,
+        boolean vnpayEnabled,
+        boolean vietqrWebhookConfigured) {
 }

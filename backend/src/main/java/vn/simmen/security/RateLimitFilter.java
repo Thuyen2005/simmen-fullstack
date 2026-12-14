@@ -155,7 +155,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path == null) {
             return null;
         }
-        if (path.startsWith("/api/payments/vnpay-ipn")) {
+        if (path.startsWith("/api/payments/vnpay-ipn")
+                || "/api/v1/payments/vietqr-webhook".equals(path)) {
             return null;
         }
         if (("GET".equalsIgnoreCase(method) && "/api/v1/orders/track".equals(path))
