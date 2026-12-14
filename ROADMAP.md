@@ -578,7 +578,7 @@ Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
 
 ---
 
-## Round 22 — Next.js 16 Hydration Hardening (Account, Track Order & Admin Studio)
+## Round 22 — Đã Hoàn Tất (`F22-1`..`F22-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke PASS, `NotificationsView` & `AdminReviewsView` ổn định.
@@ -595,7 +595,7 @@ Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
   - Bọc `useMounted()` cho `isAdmin` trên cả 6 màn Admin (`admin-products-view.tsx`, `admin-categories-view.tsx`, `admin-orders-view.tsx`, `admin-users-view.tsx`, `admin-vouchers-view.tsx`, `admin-reviews-view.tsx`) và `AdminStockAlertsPanel`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/admin/categories`, `/admin/orders`, `/admin/users`, `/admin/products` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
 
-- [ ] **F22-3 [P1] — Round 22 Full Regression Sweep & Verification**
+- [x] **F22-3 [P1] — Round 22 Full Regression Sweep & Verification** *(Done: Backend `153/153` PASS, Frontend `Vitest 31/31 + build` (`43` routes) **0 error**, Playwright `npm run test:e2e` **7/7 PASS**, Browser spot-check `/account`, `/track-order`, `/admin`, `/admin/orders` Desktop Light & Mobile `390×844` Dark **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt sạch `:8081/:3001` và reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest` `2/2` PASS)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
