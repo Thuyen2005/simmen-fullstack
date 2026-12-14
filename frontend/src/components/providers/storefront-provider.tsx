@@ -131,7 +131,8 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         if (
           currentPath.startsWith("/account") ||
           currentPath.startsWith("/admin") ||
-          currentPath.startsWith("/checkout")
+          currentPath.startsWith("/checkout") ||
+          currentPath.startsWith("/payment")
         ) {
           const reason =
             event.code === "ACCOUNT_LOCKED" ? "locked" : "expired";

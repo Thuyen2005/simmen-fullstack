@@ -490,6 +490,28 @@ Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
 
 ---
 
+## Round 18 — Payment Session Guard, Showrooms Skeleton Token, FAQ Filter UX & Voucher Bar Accuracy
+
+Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Stock Alerts mở drawer tại chỗ, NotificationBell error retry & Mobile Nav Drawer cuộn mượt.
+- **Khoảng trống thực tế xử lý ở Round 18**:
+  1. **Security & Design Token Hygiene (`storefront-provider.tsx`, `showrooms-view.tsx`)**: Danh sách route bảo vệ trong `onSessionInvalidated` thiếu `/payment` nên nếu hết phiên hoặc khóa tài khoản khi đang chờ thanh toán `/payment/[orderId]`, người dùng không tự chuyển về `/login`; ngoài ra `ShowroomMapPanel` fallback đang dùng token chưa định nghĩa `bg-[var(--sm-surface-elevated)]`.
+  2. **Conversion UX & Accuracy (`faq-view.tsx`, `voucher-center-view.tsx`)**: Bộ lọc danh mục / ô tìm kiếm ở `/faq` đổi kết quả nhưng `Accordion` giữ state đóng mở cũ thay vì tự mở câu hỏi đầu tiên khớp bộ lọc; thanh tiến độ lượt dùng voucher trên `/vouchers` ép tối thiểu `8%` cả khi `remaining === 0`.
+  3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F18-1 [P0] — Payment Session-Expiry Redirect & Showrooms Undefined CSS Token Fix** *(Done: bổ sung `currentPath.startsWith("/payment")` vào `onSessionInvalidated` ở `storefront-provider.tsx` và thay `bg-[var(--sm-surface-elevated)]` bằng `bg-muted` trong `showrooms-view.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/showrooms` Desktop Light & Mobile `390×844` Dark (MapLibre 5 city tabs, Positron Light + Dark Matter) **0 lỗi**, đã tắt `:8081/:3001`)*
+  - Bổ sung `currentPath.startsWith("/payment")` vào `onSessionInvalidated` ở `storefront-provider.tsx` và thay `bg-[var(--sm-surface-elevated)]` bằng `bg-muted` trong `showrooms-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/showrooms` Desktop Light & Mobile `390×844` Dark 0 overflow, 0 lỗi.
+
+- [ ] **F18-2 [P1] — FAQ Accordion Auto-Expand Sync & Voucher Depleted Progress Bar Fix**
+  - Thêm `key={filtered[0].id}` cho `Accordion` trong `faq-view.tsx` để tự mở kết quả đầu tiên khi lọc, và hiển thị `"0%"` chính xác khi `remaining === 0` ở `voucher-center-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/faq` & `/vouchers` Desktop Light & Mobile `390×844` Dark 0 lỗi.
+
+- [ ] **F18-3 [P1] — Round 18 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

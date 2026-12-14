@@ -15,7 +15,7 @@ const ShowroomMapPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[420px] w-full animate-pulse bg-[var(--sm-surface-elevated)] sm:h-[540px]" />
+      <div className="h-[420px] w-full animate-pulse bg-muted sm:h-[540px]" />
     ),
   }
 );
