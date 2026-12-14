@@ -70,7 +70,7 @@ const nextConfig: NextConfig = {
       "child-src 'self' blob:",
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://sandbox.vnpayment.vn",
+      "form-action 'self' https://sandbox.vnpayment.vn https://pay.vnpayment.vn",
     ].join("; ");
 
     return [

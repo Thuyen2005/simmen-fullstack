@@ -7,7 +7,7 @@
     - Dự phòng đối soát thủ công bởi Admin qua `POST /api/v1/admin/orders/{id}/confirm-payment` (`ROLE_ADMIN`) và card **Đối soát thanh toán** trong `AdminOrdersView` (nhập mã giao dịch ngân hàng + ghi chú).
   - **Email Giao Dịch Thanh Toán & Auto-Cancel**:
     - Bổ sung `EmailService.sendPaymentReceived` (HTML thương hiệu SIMMEN, link `/account/orders/{id}`, escape XSS) kích hoạt khi VNPay IPN, SePay Webhook hoặc Admin xác nhận thành công; kích hoạt `sendOrderStatusUpdated` khi đơn quá hạn 15 phút tự hủy hoàn kho.
-    - Đồng bộ biến môi trường (`VIETQR_ACCOUNT_NAME`, `VIETQR_WEBHOOK_SECRET`, `VIETQR_WEBHOOK_CHECK_ACCOUNT`, `VNPAY_ENABLED`, `REGISTER_OTP_REQUIRED`) trong `.env.example` & `backend/.env.example`.
+    - Đồng bộ biến môi trường (`VIETQR_ACCOUNT_NAME=HOANG THUYEN`, `VIETQR_WEBHOOK_SECRET`, `VIETQR_WEBHOOK_CHECK_ACCOUNT`, `VNPAY_ENABLED`, `REGISTER_OTP_REQUIRED`) trong `.env.example`, `backend/.env.example`, `docker-compose.yml`, `backend/docker-compose.yml`, `docs/DEPLOY_FULLSTACK.md`, và thêm `https://pay.vnpayment.vn` vào CSP `form-action` (`frontend/next.config.ts`).
   - **VNPay 2.1.0**: Bổ sung kiểm tra `vnp_TransactionStatus=00`, cấu hình cờ `VNPAY_ENABLED` (`GET /api/v1/payments/config`) để tự ẩn VNPay ở `/checkout` khi chưa ký Merchant (`VNPAY_ENABLED=false` trong `.env.properties` & `application-prod.properties`).
   - **Cô lập test & bảo mật**: Cấu hình thật nằm ngoài Git tại `backend/.env.properties`; `backend/pom.xml` cô lập `VNPAY_ENABLED=true`, `PAYMENT_SANDBOX_CONFIRM=true`, `MAIL_ENABLED=false` cho Maven tests.
 - **Kiểm chứng gần nhất**:
