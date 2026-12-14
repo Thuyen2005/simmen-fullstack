@@ -63,8 +63,8 @@ public class UserService {
         return userRepository.findByUsername(username.trim());
     }
 
-    @Transactional
-    public User register(RegisterRequest req) {
+    @Transactional(readOnly = true)
+    public void validateRegistrationCandidate(RegisterRequest req) {
         String cleanUsername = req.getUsername().trim();
         String cleanEmail = req.getEmail().trim();
 
@@ -80,6 +80,13 @@ public class UserService {
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("Email này đã được đăng ký cho tài khoản khác.");
         }
+    }
+
+    @Transactional
+    public User register(RegisterRequest req) {
+        validateRegistrationCandidate(req);
+        String cleanUsername = req.getUsername().trim();
+        String cleanEmail = req.getEmail().trim();
 
         User user = new User();
         user.setUsername(cleanUsername);

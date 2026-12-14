@@ -215,7 +215,7 @@ public class SecurityConfig {
                         "/api/v1/orders/track",
                         "/api/v1/payments/vnpay-verify").permitAll()
                 .requestMatchers(HttpMethod.POST,
-                        "/api/v1/auth/login", "/api/v1/auth/register",
+                        "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/register/send-otp",
                         "/api/v1/auth/logout", "/api/v1/auth/forgot-password",
                         "/api/v1/auth/reset-password",
                         "/api/v1/cart/add", "/api/v1/cart/update", "/api/v1/cart/remove", "/api/v1/cart/clear",

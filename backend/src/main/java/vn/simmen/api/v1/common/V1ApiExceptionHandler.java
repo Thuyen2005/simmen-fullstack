@@ -33,6 +33,8 @@ import vn.simmen.service.OrderService.OrderBusinessException;
 import vn.simmen.service.OrderService.OrderCannotCancelException;
 import vn.simmen.service.OrderService.OrderNotFoundException;
 import vn.simmen.service.OrderService.OutOfStockException;
+import vn.simmen.service.RegistrationOtpService.OtpCooldownException;
+import vn.simmen.service.RegistrationOtpService.OtpRequiredException;
 import vn.simmen.service.UserService.UserNotFoundException;
 
 @RestControllerAdvice(basePackages = "vn.simmen.api.v1")
@@ -114,6 +116,28 @@ public class V1ApiExceptionHandler {
                                                         HttpServletRequest request) {
         return respond(HttpStatus.NOT_FOUND, "Resource Not Found",
                 ex.getMessage(), "NOT_FOUND", request);
+    }
+
+    @ExceptionHandler(OtpRequiredException.class)
+    public ResponseEntity<ProblemDetail> handleOtpRequired(OtpRequiredException ex,
+                                                           HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Email Verification Required",
+                ex.getMessage(), "OTP_REQUIRED", request);
+    }
+
+    @ExceptionHandler(OtpCooldownException.class)
+    public ResponseEntity<ProblemDetail> handleOtpCooldown(OtpCooldownException ex,
+                                                           HttpServletRequest request) {
+        ProblemDetail problem = buildProblem(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "OTP Cooldown Active",
+                ex.getMessage(),
+                "OTP_COOLDOWN",
+                request);
+        problem.setProperty("retryAfterSeconds", ex.getRetryAfterSeconds());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
     }
 
     @ExceptionHandler(OutOfStockException.class)

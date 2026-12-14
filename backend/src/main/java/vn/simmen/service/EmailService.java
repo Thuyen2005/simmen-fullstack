@@ -110,6 +110,15 @@ public class EmailService {
         return templateEngine.process("mail/reset-password", ctx);
     }
 
+    public String renderRegistrationOtpHtml(String fullName, String email, String otpCode, int ttlMinutes) {
+        Context ctx = new Context(Locale.forLanguageTag("vi-VN"));
+        ctx.setVariable("fullName", (fullName != null && !fullName.isBlank()) ? fullName.trim() : "Quý khách");
+        ctx.setVariable("email", email);
+        ctx.setVariable("otpCode", otpCode);
+        ctx.setVariable("ttlMinutes", ttlMinutes);
+        return templateEngine.process("mail/register-otp", ctx);
+    }
+
     public void sendOrderConfirmation(Order order) {
         if (order == null || order.getUser() == null || order.getUser().getEmail() == null) {
             return;
@@ -164,6 +173,19 @@ public class EmailService {
                 "SIMMEN - Yêu cầu đặt lại mật khẩu",
                 null,
                 () -> renderPasswordResetHtml(fullName, username, resetUrl)));
+    }
+
+    public void sendRegistrationOtp(String toEmail, String fullName, String otpCode, int ttlMinutes) {
+        if (toEmail == null || toEmail.isBlank() || otpCode == null || otpCode.isBlank()) {
+            return;
+        }
+        String cleanEmail = toEmail.trim();
+        String safeName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : "Quý khách";
+        eventPublisher.publishEvent(new TransactionalEmailEvent(
+                cleanEmail,
+                "SIMMEN - Mã xác thực đăng ký tài khoản: " + otpCode,
+                null,
+                () -> renderRegistrationOtpHtml(safeName, cleanEmail, otpCode, ttlMinutes)));
     }
 
     public void sendStockAlertNotification(String toEmail,

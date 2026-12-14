@@ -35,6 +35,9 @@ public class RegisterRequest {
     @Size(max = 72, message = "Mật khẩu xác nhận tối đa 72 ký tự")
     private String confirmPassword;
 
+    @Size(max = 10, message = "Mã xác thực tối đa 10 ký tự")
+    private String otp;
+
     public String getFullName() {
         return fullName;
     }
@@ -89,5 +92,13 @@ public class RegisterRequest {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    public String getOtp() {
+        return otp;
+    }
+
+    public void setOtp(String otp) {
+        this.otp = otp != null ? otp.trim() : null;
     }
 }

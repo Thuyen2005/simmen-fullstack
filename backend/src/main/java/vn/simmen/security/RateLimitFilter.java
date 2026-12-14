@@ -166,6 +166,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                         || "/reset-password".equals(path)
                         || "/api/v1/auth/login".equals(path)
                         || "/api/v1/auth/register".equals(path)
+                        || "/api/v1/auth/register/send-otp".equals(path)
                         || "/api/v1/auth/forgot-password".equals(path)
                         || "/api/v1/auth/reset-password".equals(path)
                         || "/checkout".equals(path)

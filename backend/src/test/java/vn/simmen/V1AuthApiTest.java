@@ -17,6 +17,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,8 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -37,8 +41,11 @@ import vn.simmen.security.LoginAttemptTracker;
 import vn.simmen.security.RateLimitFilter;
 import vn.simmen.security.SimmenUserDetails;
 import vn.simmen.service.PasswordResetService;
+import vn.simmen.service.RegistrationOtpService;
+import vn.simmen.service.TransactionalMailListener.TransactionalEmailEvent;
 
 @SpringBootTest
+@RecordApplicationEvents
 class V1AuthApiTest {
 
     @Autowired
@@ -61,6 +68,12 @@ class V1AuthApiTest {
 
     @Autowired
     private SessionRegistry sessionRegistry;
+
+    @Autowired
+    private RegistrationOtpService registrationOtpService;
+
+    @Autowired
+    private ApplicationEvents applicationEvents;
 
     private MockMvc mockMvc;
 
@@ -336,6 +349,84 @@ class V1AuthApiTest {
                     .andExpect(jsonPath("$.error").value("ACCOUNT_LOCKED"));
         } finally {
             sessionRegistry.removeSessionInformation(lockedSession.getId());
+        }
+    }
+
+    @Test
+    void registerEmailOtpFlowShouldEnforceCooldownAttemptsAndPreventBypass() throws Exception {
+        String otpUser = "v1_otp_user";
+        String otpEmail = "v1_otp_user@simmen.vn";
+        jdbcTemplate.update("DELETE FROM Users WHERE username = ? OR email = ?", otpUser, otpEmail);
+
+        boolean originalRequired = registrationOtpService.isOtpRequired();
+        registrationOtpService.setOtpRequired(true);
+
+        try {
+            // Existing username is rejected cleanly before issuing an OTP email
+            mockMvc.perform(post("/api/v1/auth/register/send-otp").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"Dup\",\"username\":\"thuyen\",\"email\":\"" + otpEmail + "\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("BAD_REQUEST"));
+
+            // Direct registration without OTP is blocked when OTP enforcement is active
+            mockMvc.perform(post("/api/v1/auth/register").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"OTP Test User\",\"username\":\"" + otpUser + "\",\"email\":\"" + otpEmail + "\",\"phone\":\"0901234567\",\"address\":\"Hue\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("OTP_REQUIRED"));
+
+            // Send OTP succeeds and dispatches a 6-digit HTML email challenge
+            mockMvc.perform(post("/api/v1/auth/register/send-otp").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"OTP Test User\",\"username\":\"" + otpUser + "\",\"email\":\"" + otpEmail + "\",\"phone\":\"0901234567\",\"address\":\"Hue\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.expiresInSeconds").value(600))
+                    .andExpect(jsonPath("$.data.resendCooldownSeconds").value(60))
+                    .andExpect(jsonPath("$.data.otpRequired").value(true));
+
+            TransactionalEmailEvent mailEvent = applicationEvents.stream(TransactionalEmailEvent.class)
+                    .filter(ev -> otpEmail.equalsIgnoreCase(ev.toEmail()))
+                    .reduce((first, second) -> second)
+                    .orElse(null);
+            assertNotNull(mailEvent);
+
+            Matcher matcher = Pattern.compile("(\\d{6})").matcher(mailEvent.subject());
+            assertTrue(matcher.find());
+            String issuedOtp = matcher.group(1);
+            String renderedHtml = mailEvent.resolveHtmlBody();
+            assertTrue(renderedHtml.contains(issuedOtp));
+            assertTrue(renderedHtml.contains("10 phút"));
+
+            // Immediate resend triggers 429 cooldown
+            mockMvc.perform(post("/api/v1/auth/register/send-otp").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"OTP Test User\",\"username\":\"" + otpUser + "\",\"email\":\"" + otpEmail + "\",\"phone\":\"0901234567\",\"address\":\"Hue\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\"}"))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.error").value("OTP_COOLDOWN"))
+                    .andExpect(jsonPath("$.retryAfterSeconds").isNumber());
+
+            // Wrong OTP is rejected
+            String wrongOtp = "000000".equals(issuedOtp) ? "999999" : "000000";
+            mockMvc.perform(post("/api/v1/auth/register").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"OTP Test User\",\"username\":\"" + otpUser + "\",\"email\":\"" + otpEmail + "\",\"phone\":\"0901234567\",\"address\":\"Hue\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\",\"otp\":\"" + wrongOtp + "\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("BAD_REQUEST"));
+
+            // Valid 6-digit OTP creates the user account cleanly
+            mockMvc.perform(post("/api/v1/auth/register").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"fullName\":\"OTP Test User\",\"username\":\"" + otpUser + "\",\"email\":\"" + otpEmail + "\",\"phone\":\"0901234567\",\"address\":\"Hue\",\"password\":\"Secret123\",\"confirmPassword\":\"Secret123\",\"otp\":\"" + issuedOtp + "\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.username").value(otpUser));
+
+            assertTrue(userRepository.findByUsername(otpUser).isPresent());
+        } finally {
+            registrationOtpService.setOtpRequired(originalRequired);
+            jdbcTemplate.update("DELETE FROM Users WHERE username = ? OR email = ?", otpUser, otpEmail);
         }
     }
 }

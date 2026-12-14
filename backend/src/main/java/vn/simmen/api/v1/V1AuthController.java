@@ -38,6 +38,7 @@ import vn.simmen.api.v1.dto.AuthUserDto;
 import vn.simmen.api.v1.dto.CsrfTokenResponse;
 import vn.simmen.api.v1.dto.ForgotPasswordRequest;
 import vn.simmen.api.v1.dto.LoginRequest;
+import vn.simmen.api.v1.dto.RegisterOtpChallengeResponse;
 import vn.simmen.api.v1.dto.RegisteredUserResponse;
 import vn.simmen.api.v1.dto.ResetPasswordRequest;
 import vn.simmen.dto.RegisterRequest;
@@ -50,6 +51,8 @@ import vn.simmen.service.AppBaseUrlResolver;
 import vn.simmen.service.CartService;
 import vn.simmen.service.NotificationService;
 import vn.simmen.service.PasswordResetService;
+import vn.simmen.service.RegistrationOtpService;
+import vn.simmen.service.RegistrationOtpService.OtpDispatchResult;
 import vn.simmen.service.UserService;
 import vn.simmen.service.WishlistService;
 
@@ -67,6 +70,7 @@ public class V1AuthController {
     private final WishlistService wishlistService;
     private final NotificationService notificationService;
     private final PasswordResetService passwordResetService;
+    private final RegistrationOtpService registrationOtpService;
     private final AppBaseUrlResolver appBaseUrlResolver;
 
     public V1AuthController(AuthenticationManager authenticationManager,
@@ -79,6 +83,7 @@ public class V1AuthController {
                             WishlistService wishlistService,
                             NotificationService notificationService,
                             PasswordResetService passwordResetService,
+                            RegistrationOtpService registrationOtpService,
                             AppBaseUrlResolver appBaseUrlResolver) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
@@ -90,6 +95,7 @@ public class V1AuthController {
         this.wishlistService = wishlistService;
         this.notificationService = notificationService;
         this.passwordResetService = passwordResetService;
+        this.registrationOtpService = registrationOtpService;
         this.appBaseUrlResolver = appBaseUrlResolver;
     }
 
@@ -228,8 +234,30 @@ public class V1AuthController {
         }
     }
 
+    @PostMapping("/register/send-otp")
+    public ResponseEntity<ApiResponse<RegisterOtpChallengeResponse>> sendRegisterOtp(
+            @Valid @RequestBody RegisterRequest req) {
+        userService.validateRegistrationCandidate(req);
+        OtpDispatchResult dispatch = registrationOtpService.issueOtp(req.getEmail(), req.getFullName());
+        RegisterOtpChallengeResponse payload = new RegisterOtpChallengeResponse(
+                dispatch.maskedEmail(),
+                dispatch.expiresInSeconds(),
+                dispatch.resendCooldownSeconds(),
+                registrationOtpService.isOtpRequired());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(
+                        "Mã xác thực gồm 6 chữ số đã được gửi tới " + dispatch.maskedEmail() + ".",
+                        payload));
+    }
+
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<RegisteredUserResponse>> register(@Valid @RequestBody RegisterRequest req) {
+        userService.validateRegistrationCandidate(req);
+        boolean hasOtp = req.getOtp() != null && !req.getOtp().isBlank();
+        if (registrationOtpService.isOtpRequired() || hasOtp) {
+            registrationOtpService.verifyAndConsumeOtp(req.getEmail(), req.getOtp());
+        }
         User created = userService.register(req);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Đăng ký tài khoản thành công.", RegisteredUserResponse.from(created)));
