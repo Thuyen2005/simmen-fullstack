@@ -556,6 +556,28 @@ Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
 
 ---
 
+## Round 21 — Account Clipboard/Retry Polish & Admin Review Cache Revalidation
+
+Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, `AdminProductDrawer` & `NotificationsView` hydration ổn định.
+- **Khoảng trống thực tế xử lý ở Round 21**:
+  1. **Account Loyalty Clipboard/Copy & Order Detail Retry (`loyalty-view.tsx`, `order-detail-view.tsx`)**: `LoyaltyView` vẫn gọi trực tiếp `navigator.clipboard.writeText` (sẽ thất bại trên HTTP không bảo mật) và hardcode `"Đổi ngay 500 điểm"` thay vì `data.pointsToRedeemVoucher`; `OrderDetailView` chưa có nút `"Thử lại"` khi lỗi tải chi tiết đơn hàng.
+  2. **Admin Reviews Cache Revalidation (`admin-reviews-view.tsx`)**: Khi admin ẩn/hiện hoặc xóa đánh giá chưa kích hoạt `triggerCatalogRevalidate` nên ISR trang chi tiết sản phẩm chưa làm mới ngay, và nút toggle ẩn/hiện mới disable đúng dòng đó thay vì toàn bộ thao tác đồng thời + thiếu spinner loading.
+  3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F21-1 [P0] — Loyalty Shared Clipboard & Dynamic Redeem Copy + Order Detail Retry** *(Done: áp dụng `copyTextToClipboard` và nhãn động `data.pointsToRedeemVoucher` trong `loyalty-view.tsx`; bổ sung `retryTick` + nút `"Thử lại"` (`data-testid="order-detail-retry"`) khi lỗi tải đơn trong `order-detail-view.tsx`. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser `/account/loyalty`, `/account/orders`, `/account/orders/999999` Desktop Light & Mobile `390×844` Dark xác minh nút Thử lại & retry re-fetch **0 lỗi console/overflow/broken images**, đã tắt `:8081/:3001`)*
+  - Áp dụng `copyTextToClipboard` và nhãn động `data.pointsToRedeemVoucher` trong `loyalty-view.tsx`; bổ sung `retryTick` + nút `"Thử lại"` (`data-testid="order-detail-retry"`) khi lỗi tải đơn trong `order-detail-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/account/loyalty`, `/account/orders`, `/account/orders/999999` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F21-2 [P1] — Admin Reviews On-Demand Revalidation & Busy Spinner**
+  - Kích hoạt `triggerCatalogRevalidate(productId)` khi toggle hiển thị/xóa review, disable khi `busyId !== null` và hiển thị spinner `Loader2` trong `admin-reviews-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/reviews` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F21-3 [P1] — Round 21 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

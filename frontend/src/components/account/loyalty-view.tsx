@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatVnd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type {
@@ -131,10 +132,10 @@ export function LoyaltyView() {
   }
 
   async function copyCode(code: string) {
-    try {
-      await navigator.clipboard.writeText(code);
+    const copied = await copyTextToClipboard(code);
+    if (copied) {
       toast.success(`Đã sao chép mã ${code}`);
-    } catch {
+    } else {
       toast.error("Vui lòng chọn và sao chép mã thủ công.");
     }
   }
@@ -257,7 +258,7 @@ export function LoyaltyView() {
                 Đang đổi mã...
               </>
             ) : data.canRedeem ? (
-              "Đổi ngay 500 điểm"
+              `Đổi ngay ${data.pointsToRedeemVoucher} điểm`
             ) : (
               `Cần thêm ${Math.max(0, data.pointsToRedeemVoucher - data.loyaltyPoints)} điểm`
             )}

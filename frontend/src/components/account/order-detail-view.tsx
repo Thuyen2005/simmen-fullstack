@@ -51,7 +51,8 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
   const { auth, refreshCart, setCartDrawerOpen } = useStorefront();
 
   const [order, setOrder] = useState<OrderDetailDto | null>(null);
-  const [loadedOrderId, setLoadedOrderId] = useState<number | null>(null);
+  const [loadedKey, setLoadedKey] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -61,6 +62,8 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
     productName: string;
     productImage?: string | null;
   } | null>(null);
+
+  const targetKey = `${orderId}:${retryTick}`;
 
   useEffect(() => {
     if (!auth?.authenticated) return;
@@ -75,7 +78,7 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
         if (!active) return;
         setOrder(res.data);
         setErrorMsg(null);
-        setLoadedOrderId(orderId);
+        setLoadedKey(targetKey);
       } catch (err) {
         if (!active) return;
         setErrorMsg(
@@ -83,7 +86,7 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
             ? err.message
             : "Không tìm thấy thông tin đơn hàng."
         );
-        setLoadedOrderId(orderId);
+        setLoadedKey(targetKey);
       }
     }
 
@@ -91,9 +94,9 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
     return () => {
       active = false;
     };
-  }, [auth?.authenticated, orderId]);
+  }, [auth?.authenticated, orderId, targetKey]);
 
-  const loading = loadedOrderId !== orderId;
+  const loading = loadedKey !== targetKey;
 
   async function handleConfirmCancel() {
     if (cancelling) return;
@@ -165,12 +168,27 @@ export function OrderDetailView({ orderId }: { orderId: number }) {
           Không tìm thấy đơn hàng #{orderId}
         </h1>
         <p className="mt-1 text-sm text-[var(--sm-muted)]">{errorMsg}</p>
-        <Link
-          href="/account/orders"
-          className="mt-5 inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
-        >
-          Quay lại danh sách đơn hàng
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            type="button"
+            variant="default"
+            data-testid="order-detail-retry"
+            onClick={() => {
+              setErrorMsg(null);
+              setRetryTick((t) => t + 1);
+            }}
+            className="h-10 rounded-full px-5 text-sm font-medium"
+          >
+            <RotateCcw className="size-4" />
+            Thử lại
+          </Button>
+          <Link
+            href="/account/orders"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
+          >
+            Quay lại danh sách đơn hàng
+          </Link>
+        </div>
       </div>
     );
   }
