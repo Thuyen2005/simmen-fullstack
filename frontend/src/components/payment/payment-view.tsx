@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatVnd } from "@/lib/format";
 import { useMounted } from "@/lib/use-mounted";
 import type {
@@ -164,10 +165,10 @@ export function PaymentView({ orderId }: { orderId: number }) {
   }, [isAuthenticated, orderId, paymentInfo]);
 
   async function copyValue(label: string, value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
+    const ok = await copyTextToClipboard(value);
+    if (ok) {
       toast.success(`Đã sao chép ${label}`);
-    } catch {
+    } else {
       toast.error(`Không thể sao chép ${label}. Vui lòng chọn và copy thủ công.`);
     }
   }

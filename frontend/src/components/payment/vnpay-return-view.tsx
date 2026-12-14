@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, RotateCcw, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
 import type { ApiResponse, VnpayVerifyDto } from "@/types/api";
 
@@ -14,6 +15,7 @@ export function VnpayReturnView() {
   const [result, setResult] = useState<VnpayVerifyDto | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -47,7 +49,7 @@ export function VnpayReturnView() {
     return () => {
       active = false;
     };
-  }, [queryString]);
+  }, [queryString, retryTick]);
 
   if (loading) {
     return (
@@ -74,6 +76,22 @@ export function VnpayReturnView() {
           {errorMsg || "Giao dịch chưa được xác thực hợp lệ từ VNPay."}
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
+          {queryString ? (
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="vnpay-verify-retry"
+              onClick={() => {
+                setLoading(true);
+                setErrorMsg(null);
+                setRetryTick((t) => t + 1);
+              }}
+              className="h-10 rounded-full px-5"
+            >
+              <RotateCcw className="size-4" />
+              Thử xác minh lại
+            </Button>
+          ) : null}
           <Link
             href="/track-order"
             className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--sm-border)] px-5 text-sm font-medium text-foreground hover:border-[var(--sm-gold)]"
