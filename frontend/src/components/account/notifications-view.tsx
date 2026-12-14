@@ -236,8 +236,11 @@ export function NotificationsView() {
       >("/api/v1/account/notifications/read-all", { method: "POST" });
       setUnreadCount(res.data?.unreadCount ?? 0);
       toast.success(res.message || "Đã đánh dấu đọc tất cả thông báo.");
-      await reloadNotifications(notifFilter, 1);
-      setNotifPage(1);
+      if (notifPage !== 1) {
+        setNotifPage(1);
+      } else {
+        await reloadNotifications(notifFilter, 1);
+      }
     } catch (err) {
       toast.error(
         err instanceof ApiClientError

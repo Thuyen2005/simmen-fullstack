@@ -50,6 +50,7 @@ export function AddressesView() {
 
   const [deleteTarget, setDeleteTarget] = useState<AddressDto | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [settingDefaultId, setSettingDefaultId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!auth?.authenticated) return;
@@ -167,6 +168,8 @@ export function AddressesView() {
   }
 
   async function handleSetDefault(addr: AddressDto) {
+    if (settingDefaultId !== null) return;
+    setSettingDefaultId(addr.addressId);
     try {
       const res = await apiFetch<ApiResponse<AddressDto>>(
         `/api/v1/account/addresses/${addr.addressId}/default`,
@@ -180,6 +183,8 @@ export function AddressesView() {
           ? err.message
           : "Không thể đặt địa chỉ mặc định."
       );
+    } finally {
+      setSettingDefaultId(null);
     }
   }
 
@@ -314,11 +319,19 @@ export function AddressesView() {
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={settingDefaultId !== null}
                     onClick={() => void handleSetDefault(addr)}
                     data-testid={`address-set-default-${addr.addressId}`}
                     className="h-8 rounded-full text-xs"
                   >
-                    Đặt mặc định
+                    {settingDefaultId === addr.addressId ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        Đang cập nhật...
+                      </>
+                    ) : (
+                      "Đặt mặc định"
+                    )}
                   </Button>
                 ) : null}
                 <Button

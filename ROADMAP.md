@@ -547,7 +547,7 @@ Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
   - Tách `buildVariantDrafts` dùng chung cho `hydrateFromDetail`, `handleAddVariant`, `handleSaveVariant`, `handleConfirmDeleteVariant`; clamp stock & validate `priceOverride > 0`; sync `detail.image` sau `handleDeleteImage`; disable + spinner ở dialog xác nhận xóa biến thể và bổ sung `aria-label` cho nút xóa biến thể/ảnh.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/products` mở `AdminProductDrawer` (Tab Cơ bản / Biến thể / Thư viện ảnh) Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F20-2 [P1] — Account Addresses/Notifications & Admin Vouchers Resilience**
+- [x] **F20-2 [P1] — Account Addresses/Notifications & Admin Vouchers Resilience** *(Done: thêm guard `settingDefaultId` + spinner chống double-click `handleSetDefault` ở `addresses-view.tsx`, bỏ gọi trùng GET khi `notifPage !== 1` trong `handleMarkAllRead` ở `notifications-view.tsx`, và validate `maxDiscount > 0` / `minOrderAmount >= 0` trong `admin-vouchers-view.tsx`. Frontend `Vitest 31/31 + build` (`43` routes) PASS; Browser `/account/addresses`, `/account/notifications`, `/admin/vouchers` Desktop Light & Mobile `390×844` Dark xác minh toast validation + modal scroll `0` lỗi, đã tắt `:8081/:3001`)*
   - Chặn double-click `handleSetDefault` ở `addresses-view.tsx`, bỏ gọi trùng GET trong `handleMarkAllRead` ở `notifications-view.tsx`, và validate `maxDiscount`/`minOrderAmount` trong `admin-vouchers-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/account/addresses`, `/account/notifications`, `/admin/vouchers` Desktop Light & Mobile Dark 0 lỗi.
 

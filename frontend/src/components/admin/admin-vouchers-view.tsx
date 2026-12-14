@@ -187,6 +187,24 @@ export function AdminVouchersView() {
       return;
     }
 
+    let parsedMaxDiscount: number | null = null;
+    if (discountType === "PERCENT" && maxDiscount.trim()) {
+      parsedMaxDiscount = Number.parseInt(maxDiscount.trim(), 10);
+      if (!Number.isFinite(parsedMaxDiscount) || parsedMaxDiscount <= 0) {
+        toast.error("Giảm tối đa phải lớn hơn 0 VNĐ hoặc để trống.");
+        return;
+      }
+    }
+
+    let parsedMinOrder = 0;
+    if (minOrderAmount.trim()) {
+      parsedMinOrder = Number.parseInt(minOrderAmount.trim(), 10);
+      if (!Number.isFinite(parsedMinOrder) || parsedMinOrder < 0) {
+        toast.error("Đơn tối thiểu không được nhỏ hơn 0 VNĐ.");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const url = editing
@@ -199,11 +217,8 @@ export function AdminVouchersView() {
           code: cleanCode,
           discountType,
           discountValue: numericVal,
-          maxDiscount:
-            discountType === "PERCENT" && maxDiscount.trim()
-              ? Number.parseInt(maxDiscount.trim(), 10)
-              : null,
-          minOrderAmount: Math.max(0, Number.parseInt(minOrderAmount, 10) || 0),
+          maxDiscount: parsedMaxDiscount,
+          minOrderAmount: parsedMinOrder,
           usageLimit: numericLimit,
           expiresAt: toJavaLocalDateTime(expiresAt),
           active: activeInput,
