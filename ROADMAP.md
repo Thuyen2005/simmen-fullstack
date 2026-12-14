@@ -455,7 +455,7 @@ Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
   - Tự động re-validate mã voucher đang áp dụng khi `subtotal` thay đổi (qua Mini Cart hoặc cập nhật giỏ) và chặn phím `Enter` ở `checkout-voucher-input` khỏi submit nhầm form Checkout trong `checkout-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/checkout` Desktop Light & Mobile `390×844` Dark thử `Enter` áp mã + đổi số lượng trong Mini Cart cập nhật lại chiết khấu & tổng tiền, 0 lỗi.
 
-- [ ] **F16-2 [P0] — Global `DialogContent` Mobile Scrollability & Localized Close A11y**
+- [x] **F16-2 [P0] — Global `DialogContent` Mobile Scrollability & Localized Close A11y** *(Done: bổ sung `max-h-[90dvh] overflow-y-auto` và `sr-only` `"Đóng hộp thoại"` vào `ui/dialog.tsx`, thêm `max-h-[85dvh]` cho `CommandDialog` ở `ui/command.tsx`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser Desktop Light & Mobile `390×844` Dark kiểm tra tạo Voucher (`/admin/vouchers`, `358×700px`), Thêm địa chỉ (`/account/addresses`, `343×570.7px`) & `⌘K` CommandDialog (`375×208px`) **0 overflow, 0 lỗi**, đã tắt `:8081/:3001`)*
   - Bổ sung `max-h-[90dvh] overflow-y-auto` và `sr-only` tiếng Việt (`Đóng hộp thoại`) trong `ui/dialog.tsx`, giữ `max-h-[85dvh]` trên `CommandDialog` ở `ui/command.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser Mobile `390×844` Dark & Desktop Light kiểm tra dialog tạo Voucher (`/admin/vouchers`), Thêm địa chỉ (`/account/addresses`), và `⌘K` CommandDialog cuộn mượt, 0 overflow, 0 lỗi.
 
