@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { SheenLink } from "@/components/motion/sheen-button";
 
@@ -37,7 +37,7 @@ export function RouteShell({
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <SheenLink href={primaryHref} variant="obsidian">
             <span>{primaryLabel}</span>
-            <ArrowRight className="size-4" />
+            <ChevronRight className="size-4" strokeWidth={1.6} />
           </SheenLink>
           <Link
             href="/"

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RefreshCw, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { ChevronRight, RefreshCw, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { SheenLink } from "@/components/motion/sheen-button";
 import { SimmenImage } from "@/components/shared/simmen-image";
@@ -62,9 +62,14 @@ export function BrandStorySection() {
               </SheenLink>
               <Link
                 href="/showrooms"
-                className="text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-[var(--sm-gold)] hover:underline"
+                className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-[var(--sm-gold)] hover:underline"
               >
-                Ghé thăm Showroom gần bạn →
+                <span>Ghé thăm Showroom gần bạn</span>
+                <ChevronRight
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { SheenLink } from "@/components/motion/sheen-button";
@@ -137,7 +137,7 @@ export function HeroCarousel() {
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <SheenLink href={slide.ctaHref} variant="gold">
                     <span>{slide.ctaLabel}</span>
-                    <ArrowRight className="size-4" />
+                    <ChevronRight className="size-4" strokeWidth={1.6} />
                   </SheenLink>
 
                   <Link

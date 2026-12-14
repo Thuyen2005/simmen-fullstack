@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  ArrowRight,
+  ChevronRight,
   CheckCircle2,
   Loader2,
   PackageSearch,
@@ -183,7 +183,7 @@ export function TrackOrderView() {
               className="inline-flex items-center gap-1 font-medium text-[var(--sm-gold)] hover:underline"
             >
               <span>Xem toàn bộ đơn hàng của bạn</span>
-              <ArrowRight className="size-3.5" />
+              <ChevronRight className="size-3.5" strokeWidth={1.6} />
             </Link>
           ) : null}
         </div>

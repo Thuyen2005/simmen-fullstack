@@ -49,7 +49,7 @@ export function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const showCaptcha = forceCaptcha || Boolean(auth?.captchaRequired);
+  const showCaptcha = forceCaptcha || (mounted && Boolean(auth?.captchaRequired));
   const isAuthenticated = mounted && Boolean(auth?.authenticated && auth.user);
 
   const refreshCaptcha = () => {

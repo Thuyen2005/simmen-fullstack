@@ -617,6 +617,17 @@ Kết quả rà soát 7 trụ cột sau Round 22 (`F22-1`..`F22-3`):
 
 ---
 
+## Round 24 — Đã Hoàn Tất (`F24-1`..`F24-2`, Vòng Đánh Bóng Cuối Cùng)
+
+Kết quả rà soát cuối cùng trước phát hành Production:
+1. **Đồng bộ icon điều hướng Quiet Luxury & Mobile / Hydration Polish (`F24-1`)**: Chuyển toàn bộ 5 chuỗi `→` thô (`policies/page.tsx`, `brand-story-section.tsx`, `voucher-strip.tsx`, `wishlist-view.tsx`, `cart-page-view.tsx`) và 13 chỗ dùng `<ArrowRight />` trên 11 file sang `<ChevronRight strokeWidth={1.6} />` (`>`), đồng thời bọc `mounted` cho `showCaptcha` ở `login-form.tsx` và xếp hàng nút duyệt đánh giá xuống đáy card ở mobile `390px` trong `admin-reviews-view.tsx`.
+2. **Chuẩn hóa URL đơn hàng trong Email & Kiểm chứng toàn diện (`F24-2`)**: Sửa `orderUrl` trong `EmailService.java` từ `/orders/{id}` thành `/account/orders/{id}` khớp App Router, bổ sung assertion trong `PasswordResetAndEmailTest.java`, chạy trọn bộ Backend/Frontend/Playwright/Browser E2E, dọn sạch `:8081/:3001` và reset DB.
+
+- [x] **F24-1 [P0] — Unify ChevronRight Navigation Icons, Login Hydration & Mobile Review Card Polish** *(Done: thay toàn bộ 5 chữ `→` và 13 `<ArrowRight />` JSX sang `<ChevronRight strokeWidth={1.6} />`, giữ nguyên `e.key === "ArrowRight"` ở `product-gallery.tsx`; bọc `mounted` cho `showCaptcha` trong `login-form.tsx`; tách hàng nút duyệt ở mobile `390px` trong `admin-reviews-view.tsx`)*
+- [x] **F24-2 [P1] — Align Email Order Links & Final Production Verification** *(Done: sửa `/account/orders/` trong `EmailService.java` + test `PasswordResetAndEmailTest.java`; Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 31/31 + next typegen + eslint + tsc + build` (`43` routes) **0 error**, Playwright `test:e2e` **7/7 PASS**, Browser Desktop `1440×900` Light & Mobile `390×844` Dark **0 lỗi console/hydration/HTTP >= 400/broken images/overflow/literal `→`**, đã tắt `:8081/:3001`, reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

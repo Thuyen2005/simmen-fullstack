@@ -217,10 +217,12 @@ class PasswordResetAndEmailTest {
         assertTrue(confirmHtml.contains("#999"));
         assertTrue(confirmHtml.contains("798.000đ"));
         assertTrue(confirmHtml.contains("VIETQR"));
+        assertTrue(confirmHtml.contains("/account/orders/999"));
 
         String statusHtml = emailService.renderOrderStatusHtml(sample);
         assertTrue(statusHtml.contains("#999"));
         assertTrue(statusHtml.contains("Đang giao"));
+        assertTrue(statusHtml.contains("/account/orders/999"));
 
         String resetHtml = emailService.renderPasswordResetHtml(user, "http://localhost:8081/reset-password?token=abc");
         assertTrue(resetHtml.contains("http://localhost:8081/reset-password?token=abc"));

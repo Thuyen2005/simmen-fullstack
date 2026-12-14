@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lock, RefreshCw, Scale, Truck } from "lucide-react";
+import { ChevronRight, Lock, RefreshCw, Scale, Truck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Chính sách & Cam kết Khách hàng",
@@ -91,9 +91,14 @@ export default function PoliciesPage() {
             <div className="mt-3 border-t border-[var(--sm-border)] pt-3">
               <Link
                 href="/track-order"
-                className="block rounded-xl px-3 py-2 text-xs font-semibold text-[var(--sm-gold)] hover:bg-[var(--sm-gold-soft)]"
+                className="group inline-flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[var(--sm-gold)] hover:bg-[var(--sm-gold-soft)]"
               >
-                Tra cứu tiến độ đơn hàng →
+                <span>Tra cứu tiến độ đơn hàng</span>
+                <ChevronRight
+                  className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </nav>

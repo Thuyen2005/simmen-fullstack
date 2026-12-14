@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Clock, Search, Tag, Trash2 } from "lucide-react";
+import { ChevronRight, Clock, Search, Tag, Trash2 } from "lucide-react";
 import {
   Command,
   CommandDialog,
@@ -296,7 +296,7 @@ export function CommandSearch() {
                     <Search className="size-4" />
                     Xem tất cả kết quả cho &ldquo;{query.trim()}&rdquo;
                   </span>
-                  <ArrowRight className="size-4" />
+                  <ChevronRight className="size-4" strokeWidth={1.6} />
                 </CommandItem>
               </CommandGroup>
             </>

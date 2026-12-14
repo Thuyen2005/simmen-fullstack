@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { ProductCard } from "@/components/product/product-card";
 import type { ProductSummaryDto } from "@/types/api";
@@ -58,7 +58,7 @@ export function ProductShowcaseGrid({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:text-[var(--sm-gold)] hover:underline"
         >
           <span>{viewAllLabel}</span>
-          <ArrowRight className="size-4" />
+          <ChevronRight className="size-4" strokeWidth={1.6} />
         </Link>
       </div>
 

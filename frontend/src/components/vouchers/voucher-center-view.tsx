@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy, Sparkles, Tag, Ticket } from "lucide-react";
+import { Check, ChevronRight, Copy, Sparkles, Tag, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -183,7 +183,7 @@ export function VoucherCenterView({ vouchers, error }: VoucherCenterViewProps) {
                   className="inline-flex h-10 items-center justify-center gap-1 rounded-full border border-[var(--sm-border)] px-4 text-xs font-medium text-foreground transition-colors hover:border-[var(--sm-gold)] hover:text-[var(--sm-gold)]"
                 >
                   <span>Dùng ngay</span>
-                  <ArrowRight className="size-3.5" />
+                  <ChevronRight className="size-3.5" strokeWidth={1.6} />
                 </Link>
               </div>
             </article>

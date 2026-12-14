@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  ChevronRight,
   MapPin,
   Package,
   RefreshCw,
@@ -187,7 +187,7 @@ export function AccountOverviewView() {
             className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sm-gold)] hover:underline"
           >
             Xem tất cả
-            <ArrowRight className="size-3.5" />
+            <ChevronRight className="size-3.5" strokeWidth={1.6} />
           </Link>
         </div>
 

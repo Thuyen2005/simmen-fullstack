@@ -59,7 +59,7 @@ public class EmailService {
         ctx.setVariable("receiverPhone", receiverPhone);
         ctx.setVariable("shippingAddress", shippingAddress);
         ctx.setVariable("totalFormatted", formatVnd(totalAmount));
-        ctx.setVariable("orderUrl", normalizeBaseUrl() + "/orders/" + orderId);
+        ctx.setVariable("orderUrl", normalizeBaseUrl() + "/account/orders/" + orderId);
         return templateEngine.process("mail/order-confirmation", ctx);
     }
 
@@ -93,7 +93,7 @@ public class EmailService {
         ctx.setVariable("statusLabel", statusLabel);
         ctx.setVariable("statusMessage", statusMessage);
         ctx.setVariable("totalFormatted", formatVnd(totalAmount));
-        ctx.setVariable("orderUrl", normalizeBaseUrl() + "/orders/" + orderId);
+        ctx.setVariable("orderUrl", normalizeBaseUrl() + "/account/orders/" + orderId);
         return templateEngine.process("mail/order-status", ctx);
     }
 

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
+  ChevronRight,
   Gift,
   Minus,
   Plus,
@@ -320,7 +320,7 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
               <div className="space-y-2.5">
                 <SheenLink href="/checkout" className="h-11 w-full">
                   <span>Tiến hành thanh toán</span>
-                  <ArrowRight className="size-4" />
+                  <ChevronRight className="size-4" strokeWidth={1.6} />
                 </SheenLink>
 
                 <Link
@@ -369,9 +369,14 @@ export function CartPageView({ upsellProducts }: CartPageViewProps) {
             </div>
             <Link
               href="/products"
-              className="text-xs font-medium text-[var(--sm-muted)] underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
+              className="group inline-flex items-center gap-1 text-xs font-medium text-[var(--sm-muted)] underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
             >
-              Xem thêm thiết kế →
+              <span>Xem thêm thiết kế</span>
+              <ChevronRight
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </Link>
           </div>
 

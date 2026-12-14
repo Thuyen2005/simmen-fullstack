@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Compass, Layers, Ruler, ShieldCheck } from "lucide-react";
+import { ChevronRight, Compass, Layers, Ruler, ShieldCheck } from "lucide-react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Reveal } from "@/components/motion/reveal";
 import { SheenLink } from "@/components/motion/sheen-button";
@@ -82,7 +82,7 @@ export default function AboutPage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <SheenLink href="/products">
                 <span>Khám phá bộ sưu tập</span>
-                <ArrowRight className="size-4" />
+                <ChevronRight className="size-4" strokeWidth={1.6} />
               </SheenLink>
               <Link
                 href="/showrooms"

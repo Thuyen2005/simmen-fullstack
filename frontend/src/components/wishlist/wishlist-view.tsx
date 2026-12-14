@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Heart, Loader2 } from "lucide-react";
+import { ChevronRight, Heart, Loader2 } from "lucide-react";
 import { StaggerGrid, StaggerItem } from "@/components/motion/stagger-grid";
 import { SheenLink } from "@/components/motion/sheen-button";
 import { ProductCard } from "@/components/product/product-card";
@@ -161,9 +161,14 @@ export function WishlistView() {
         ) : (
           <Link
             href="/products"
-            className="font-medium underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
+            className="group inline-flex items-center gap-1 font-medium underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
           >
-            Xem thêm sản phẩm →
+            <span>Xem thêm sản phẩm</span>
+            <ChevronRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
           </Link>
         )}
       </div>

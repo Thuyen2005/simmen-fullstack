@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowRight,
+  ChevronRight,
   BellRing,
   Download,
   Package,
@@ -345,7 +345,7 @@ export function AdminDashboardView() {
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--sm-gold)]">
           <span>Quản lý báo có hàng</span>
-          <ArrowRight className="size-3.5" />
+          <ChevronRight className="size-3.5" strokeWidth={1.6} />
         </span>
       </Link>
 
@@ -519,7 +519,7 @@ export function AdminDashboardView() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sm-gold)] hover:underline"
             >
               Xem tất cả
-              <ArrowRight className="size-3.5" />
+              <ChevronRight className="size-3.5" strokeWidth={1.6} />
             </Link>
           </div>
 
@@ -636,7 +636,7 @@ export function AdminDashboardView() {
             className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sm-gold)] hover:underline"
           >
             Quản lý toàn bộ đơn hàng
-            <ArrowRight className="size-3.5" />
+            <ChevronRight className="size-3.5" strokeWidth={1.6} />
           </Link>
         </div>
 

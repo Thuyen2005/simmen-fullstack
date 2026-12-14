@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Minus, Plus, RefreshCw, ShoppingBag } from "lucide-react";
+import { Check, ChevronRight, Minus, Plus, RefreshCw, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -396,7 +396,7 @@ export function ProductQuickViewDialog({
                   className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-[var(--sm-muted)] transition-colors hover:text-[var(--sm-gold)]"
                 >
                   <span>Xem đầy đủ thông tin &amp; bảng size</span>
-                  <ArrowRight className="size-3.5" />
+                  <ChevronRight className="size-3.5" strokeWidth={1.6} />
                 </Link>
               </div>
             </div>

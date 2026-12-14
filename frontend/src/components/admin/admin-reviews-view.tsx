@@ -330,7 +330,7 @@ export function AdminReviewsView() {
                 r.hidden && "opacity-75"
               )}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-[var(--sm-border)] bg-muted">
                     <SimmenImage
@@ -404,7 +404,7 @@ export function AdminReviewsView() {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--sm-border)] pt-3 sm:border-t-0 sm:pt-0">
                   <Button
                     type="button"
                     variant="outline"

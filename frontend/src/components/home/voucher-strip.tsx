@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Copy, Ticket } from "lucide-react";
+import { Check, ChevronRight, Copy, Ticket } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -42,9 +42,14 @@ export function VoucherStrip({ vouchers }: { vouchers: PublicVoucherDto[] }) {
           </div>
           <Link
             href="/vouchers"
-            className="text-sm font-medium text-foreground underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:text-[var(--sm-gold)] hover:underline"
           >
-            Xem toàn bộ kho voucher →
+            <span>Xem toàn bộ kho voucher</span>
+            <ChevronRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
