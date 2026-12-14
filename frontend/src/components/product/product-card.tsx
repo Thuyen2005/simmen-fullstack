@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { ProductSummaryDto } from "@/types/api";
 
@@ -21,11 +22,13 @@ export function ProductCard({
   badgeLabel,
   onQuickView,
 }: ProductCardProps) {
-  const prefersReduced = useReducedMotion();
+  const mounted = useMounted();
+  const rawPrefersReduced = useReducedMotion();
+  const prefersReduced = mounted ? Boolean(rawPrefersReduced) : false;
   const { wishlistIds, toggleWishlist, quickAddToCart } = useStorefront();
   const [addingSize, setAddingSize] = useState<string | null>(null);
 
-  const isWishlisted = wishlistIds.includes(product.productId);
+  const isWishlisted = mounted && wishlistIds.includes(product.productId);
   const sizes =
     product.sizes && product.sizes.length > 0
       ? product.sizes.slice(0, 4)

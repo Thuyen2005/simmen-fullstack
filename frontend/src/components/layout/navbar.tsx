@@ -46,7 +46,8 @@ export function Navbar() {
   const pathname = usePathname();
   const mounted = useMounted();
   const { resolvedTheme, setTheme } = useTheme();
-  const prefersReduced = useReducedMotion();
+  const rawPrefersReduced = useReducedMotion();
+  const prefersReduced = mounted ? Boolean(rawPrefersReduced) : false;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);

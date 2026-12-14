@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
 import { recordRecentlyViewed } from "@/lib/recently-viewed";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type {
   ApiResponse,
@@ -46,7 +47,9 @@ interface ProductDetailClientProps {
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
-  const prefersReduced = useReducedMotion();
+  const mounted = useMounted();
+  const rawPrefersReduced = useReducedMotion();
+  const prefersReduced = mounted ? Boolean(rawPrefersReduced) : false;
   const { auth, wishlistIds, toggleWishlist, quickAddToCart } = useStorefront();
 
   const variants: ProductVariantDto[] = useMemo(
@@ -73,6 +76,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [activeTab, setActiveTab] = useState("description");
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [stockEmail, setStockEmail] = useState("");
+  const [stockEmailTouched, setStockEmailTouched] = useState(false);
   const [stockSubmitting, setStockSubmitting] = useState(false);
   const [stockSubscribedMsg, setStockSubscribedMsg] = useState<string | null>(
     null
@@ -143,7 +147,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const selectedColorName = activeVariant?.colorName || distinctColors[0]?.name;
   const displayPrice = activeVariant?.effectivePrice ?? product.price;
   const availableStock = activeVariant ? activeVariant.stock : product.stock;
-  const isWishlisted = wishlistIds.includes(product.productId);
+  const isWishlisted = mounted && wishlistIds.includes(product.productId);
 
   const selectColor = (colorName: string) => {
     const matching = variants.filter(
@@ -218,7 +222,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     }
   };
 
-  const resolvedStockEmail = stockEmail || auth?.user?.email || "";
+  const resolvedStockEmail = stockEmailTouched
+    ? stockEmail
+    : stockEmail || (mounted ? auth?.user?.email || "" : "");
 
   const handleSubscribeStockAlert = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -589,6 +595,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     type="email"
                     value={resolvedStockEmail}
                     onChange={(e) => {
+                      setStockEmailTouched(true);
                       setStockEmail(e.target.value);
                       if (stockError) setStockError(null);
                     }}

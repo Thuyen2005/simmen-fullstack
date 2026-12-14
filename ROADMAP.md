@@ -600,6 +600,23 @@ Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
 
 ---
 
+## Round 23 — PDP Stock-Alert Input & Storefront Wishlist/Motion Hydration Hardening
+
+Kết quả rà soát 7 trụ cột sau Round 22 (`F22-1`..`F22-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke PASS, Account + Track Order + Admin Studio hydration ổn định.
+- **Khoảng trống thực tế xử lý ở Round 23**:
+  1. **PDP Stock-Alert Email Clearing Bug & Storefront Hydration (`product-detail-client.tsx`, `product-card.tsx`, `navbar.tsx`)**: Ở `ProductDetailClient`, `stockEmail || auth?.user?.email` khiến khách đã đăng nhập không thể xóa trống input để nhập email khác vì khi rỗng sẽ tự nhảy lại email tài khoản; đồng thời `wishlistIds` và `useReducedMotion()` trên PDP / `ProductCard` / `Navbar` chưa bọc `useMounted()`, dễ lệch DOM nếu context hoặc media query resolve trước khi hydrate.
+  2. **Regression Sweep**: Chạy đầy đủ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F23-1 [P0] — PDP Stock Alert Email Editing Fix & Storefront Wishlist/Motion Hydration Hardening** *(Done: bổ sung `stockEmailTouched` + `useMounted()` cho `isWishlisted` và `prefersReduced` trong `product-detail-client.tsx`, `product-card.tsx` và `navbar.tsx`. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser load & reload `/`, `/products`, `/products/24` Desktop Light & Mobile `390×844` Dark xác minh variant switching & wishlist **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt `:8081/:3001`)*
+  - Bổ sung `stockEmailTouched` + `useMounted()` cho `isWishlisted` và `prefersReduced` trong `product-detail-client.tsx`, `product-card.tsx` và `navbar.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/`, `/products`, `/products/24` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
+
+- [ ] **F23-2 [P1] — Round 23 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.
