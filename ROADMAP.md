@@ -591,8 +591,8 @@ Kết quả rà soát 7 trụ cột sau Round 21 (`F21-1`..`F21-3`):
   - Bọc `useMounted()` cho `user` trong `account-overview-view.tsx` và cho `effectiveContact` + link `/account/orders` trong `track-order-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/account`, `/track-order` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
 
-- [ ] **F22-2 [P1] — Next.js 16 Hydration Hardening Across Admin Views**
-  - Bọc `useMounted()` cho `isAdmin` trên cả 6 màn Admin (`admin-products-view.tsx`, `admin-categories-view.tsx`, `admin-orders-view.tsx`, `admin-users-view.tsx`, `admin-vouchers-view.tsx`, `admin-reviews-view.tsx`).
+- [x] **F22-2 [P1] — Next.js 16 Hydration Hardening Across Admin Views** *(Done: bọc `useMounted()` cho `isAdmin` trên 6 màn Admin (`admin-products-view.tsx`, `admin-categories-view.tsx`, `admin-orders-view.tsx`, `admin-users-view.tsx`, `admin-vouchers-view.tsx`, `admin-reviews-view.tsx`) + `AdminStockAlertsPanel` tránh fetch 401 trước khi mount/xác thực. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser load & reload 16 lượt trên `/admin/products`, `/admin/categories`, `/admin/orders`, `/admin/users` Desktop Light & Mobile `390×844` Dark **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt `:8081/:3001`)*
+  - Bọc `useMounted()` cho `isAdmin` trên cả 6 màn Admin (`admin-products-view.tsx`, `admin-categories-view.tsx`, `admin-orders-view.tsx`, `admin-users-view.tsx`, `admin-vouchers-view.tsx`, `admin-reviews-view.tsx`) và `AdminStockAlertsPanel`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser load & reload `/admin/categories`, `/admin/orders`, `/admin/users`, `/admin/products` Desktop Light & Mobile Dark 0 lỗi console/hydration/overflow.
 
 - [ ] **F22-3 [P1] — Round 22 Full Regression Sweep & Verification**

@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimmenImage } from "@/components/shared/simmen-image";
+import { useStorefront } from "@/components/providers/storefront-provider";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type {
   AdminStockAlertDto,
@@ -24,6 +26,11 @@ interface AdminStockAlertsPanelProps {
 export function AdminStockAlertsPanel({
   onEditProduct,
 }: AdminStockAlertsPanelProps = {}) {
+  const mounted = useMounted();
+  const { auth } = useStorefront();
+  const isAdmin =
+    mounted && Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
+
   const [statusTab, setStatusTab] = useState<AlertStatusTab>("PENDING");
   const [refreshTick, setRefreshTick] = useState(0);
   const [pageData, setPageData] =
@@ -35,13 +42,14 @@ export function AdminStockAlertsPanel({
   );
 
   const queryKey = `${statusTab}:${refreshTick}`;
-  const loading = loadedKey !== queryKey;
+  const loading = isAdmin && loadedKey !== queryKey;
 
   const triggerReload = useCallback(() => {
     setRefreshTick((n) => n + 1);
   }, []);
 
   useEffect(() => {
+    if (!isAdmin) return;
     let active = true;
     const targetKey = `${statusTab}:${refreshTick}`;
     async function fetchAlerts() {
@@ -72,7 +80,7 @@ export function AdminStockAlertsPanel({
     return () => {
       active = false;
     };
-  }, [statusTab, refreshTick]);
+  }, [isAdmin, statusTab, refreshTick]);
 
   async function handleNotifyProduct(productId: number) {
     if (notifyingProductId !== null) return;

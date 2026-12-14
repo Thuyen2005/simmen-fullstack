@@ -22,14 +22,17 @@ import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { AdminProductSummaryDto } from "@/types/admin";
 import type { ApiResponse, CategoryDto, PageResponse } from "@/types/api";
 
 export function AdminProductsView() {
+  const mounted = useMounted();
   const searchParams = useSearchParams();
   const { auth } = useStorefront();
-  const isAdmin = Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
+  const isAdmin =
+    mounted && Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
 
   const initialEdit = searchParams.get("edit");
   const initialLowStock = searchParams.get("lowStock") === "true";

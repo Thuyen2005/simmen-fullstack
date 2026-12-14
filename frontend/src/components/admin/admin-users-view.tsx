@@ -23,13 +23,16 @@ import { Input } from "@/components/ui/input";
 import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { AdminUserDto } from "@/types/admin";
 import type { ApiResponse, PageResponse } from "@/types/api";
 
 export function AdminUsersView() {
+  const mounted = useMounted();
   const { auth } = useStorefront();
-  const isAdmin = Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
+  const isAdmin =
+    mounted && Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
   const currentUserId = auth?.user?.userId ?? null;
 
   const [keyword, setKeyword] = useState("");

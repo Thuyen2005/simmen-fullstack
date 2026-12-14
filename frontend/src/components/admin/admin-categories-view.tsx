@@ -19,12 +19,15 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { triggerCatalogRevalidate } from "@/lib/admin-cache";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, CategoryDto, PageResponse } from "@/types/api";
 
 export function AdminCategoriesView() {
+  const mounted = useMounted();
   const { auth } = useStorefront();
-  const isAdmin = Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
+  const isAdmin =
+    mounted && Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
 
   const [keyword, setKeyword] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");

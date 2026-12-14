@@ -37,6 +37,7 @@ import { PrintInvoiceHeader } from "@/components/shared/print-invoice-header";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { formatVnd } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type {
   AdminOrderDetailDto,
@@ -109,9 +110,11 @@ function statusActionMeta(nextStatus: number): {
 }
 
 export function AdminOrdersView() {
+  const mounted = useMounted();
   const searchParams = useSearchParams();
   const { auth } = useStorefront();
-  const isAdmin = Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
+  const isAdmin =
+    mounted && Boolean(auth?.authenticated && auth.user?.roleName === "ADMIN");
 
   const initialOrderId = searchParams.get("orderId");
 
