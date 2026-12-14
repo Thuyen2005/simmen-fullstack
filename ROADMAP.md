@@ -569,7 +569,7 @@ Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
   - Áp dụng `copyTextToClipboard` và nhãn động `data.pointsToRedeemVoucher` trong `loyalty-view.tsx`; bổ sung `retryTick` + nút `"Thử lại"` (`data-testid="order-detail-retry"`) khi lỗi tải đơn trong `order-detail-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/account/loyalty`, `/account/orders`, `/account/orders/999999` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F21-2 [P1] — Admin Reviews On-Demand Revalidation & Busy Spinner**
+- [x] **F21-2 [P1] — Admin Reviews On-Demand Revalidation & Busy Spinner** *(Done: kích hoạt `triggerCatalogRevalidate(productId)` khi toggle hiển thị/xóa review, disable khi `busyId !== null` và hiển thị spinner `Loader2` trong `admin-reviews-view.tsx`. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser `/admin/reviews` Desktop Light & Mobile `390×844` Dark thử tab/filter/search **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt `:8081/:3001`)*
   - Kích hoạt `triggerCatalogRevalidate(productId)` khi toggle hiển thị/xóa review, disable khi `busyId !== null` và hiển thị spinner `Loader2` trong `admin-reviews-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/reviews` Desktop Light & Mobile Dark 0 lỗi.
 

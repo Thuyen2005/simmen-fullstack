@@ -27,6 +27,7 @@ import { useStorefront } from "@/components/providers/storefront-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimmenImage } from "@/components/shared/simmen-image";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { triggerCatalogRevalidate } from "@/lib/admin-cache";
 import { cn } from "@/lib/utils";
 import type { AdminReviewDto } from "@/types/admin";
 import type { ApiResponse, PageResponse } from "@/types/api";
@@ -166,6 +167,7 @@ export function AdminReviewsView() {
         }
       );
       toast.success(res.message);
+      void triggerCatalogRevalidate(review.productId ?? undefined);
       await reload();
     } catch (err) {
       toast.error(
@@ -180,6 +182,7 @@ export function AdminReviewsView() {
 
   async function handleConfirmDelete() {
     if (!deleteTarget || deleting) return;
+    const productId = deleteTarget.productId ?? undefined;
     setDeleting(true);
     try {
       const res = await apiFetch<ApiResponse<null>>(
@@ -187,6 +190,7 @@ export function AdminReviewsView() {
         { method: "DELETE" }
       );
       toast.success(res.message);
+      void triggerCatalogRevalidate(productId);
       setDeleteTarget(null);
       await reload();
     } catch (err) {
@@ -402,22 +406,19 @@ export function AdminReviewsView() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={busyId === r.reviewId}
+                    disabled={busyId !== null}
                     data-testid={`admin-review-visibility-${r.reviewId}`}
                     onClick={() => void handleToggleVisibility(r)}
                     className="h-8 rounded-full px-3 text-xs"
                   >
-                    {r.hidden ? (
-                      <>
-                        <Eye className="size-3.5" />
-                        Hiện lại
-                      </>
+                    {busyId === r.reviewId ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : r.hidden ? (
+                      <Eye className="size-3.5" />
                     ) : (
-                      <>
-                        <EyeOff className="size-3.5" />
-                        Ẩn đi
-                      </>
+                      <EyeOff className="size-3.5" />
                     )}
+                    {r.hidden ? "Hiện lại" : "Ẩn đi"}
                   </Button>
                   <Button
                     type="button"
