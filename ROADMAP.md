@@ -534,7 +534,7 @@ Kết quả rà soát 7 trụ cột sau Round 18 (`F18-1`..`F18-3`):
 
 ---
 
-## Round 20 — Admin Product Drawer State Integrity, Account Resilience & Validation Hardening
+## Round 20 — Đã Hoàn Tất (`F20-1`..`F20-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes build sạch, `7/7` E2E smoke suite PASS, Storefront + Payment + Loyalty + Brand pages ổn định.
@@ -551,7 +551,7 @@ Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
   - Chặn double-click `handleSetDefault` ở `addresses-view.tsx`, bỏ gọi trùng GET trong `handleMarkAllRead` ở `notifications-view.tsx`, và validate `maxDiscount`/`minOrderAmount` trong `admin-vouchers-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/account/addresses`, `/account/notifications`, `/admin/vouchers` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F20-3 [P1] — Round 20 Full Regression Sweep & Verification**
+- [x] **F20-3 [P1] — Round 20 Full Regression Sweep & Verification** *(Done: vá hydration badge/reduced-motion với `useMounted()` trong `notifications-view.tsx` sau khi phát hiện ở Browser spot-check; Backend `153/153` PASS, Frontend `Vitest 31/31 + build` (`43` routes) **0 error**, Playwright `npm run test:e2e` **7/7 PASS**, Browser re-audit `/account/notifications` (load + reload Desktop Light & Mobile Dark), `/admin/products`, `/admin/vouchers`, `/account/addresses` **0 lỗi console/hydration/HTTP >= 400/overflow**, đã tắt sạch `:8081/:3001` và reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest` `2/2` PASS)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---

@@ -24,6 +24,7 @@ import { useStorefront } from "@/components/providers/storefront-provider";
 import { SM_SPRING } from "@/components/motion/motion-config";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { resolveNotificationHref } from "@/lib/format";
+import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import type {
   AccountReviewsResponse,
@@ -49,7 +50,9 @@ function formatDateTime(raw: string | null | undefined): string {
 
 export function NotificationsView() {
   const router = useRouter();
-  const prefersReduced = useReducedMotion();
+  const mounted = useMounted();
+  const rawPrefersReduced = useReducedMotion();
+  const prefersReduced = mounted ? Boolean(rawPrefersReduced) : false;
   const { auth, unreadCount, setUnreadCount } = useStorefront();
 
   const [activeTab, setActiveTab] = useState<HubTab>("notifications");
@@ -71,10 +74,12 @@ export function NotificationsView() {
     productImage?: string | null;
   } | null>(null);
 
+  const isAuthenticated = mounted && Boolean(auth?.authenticated);
+  const displayUnreadCount = mounted ? unreadCount : 0;
   const currentNotifKey = `${notifFilter}:${notifPage}`;
-  const loadingNotif = Boolean(auth?.authenticated) && loadedNotifKey !== currentNotifKey;
+  const loadingNotif = isAuthenticated && loadedNotifKey !== currentNotifKey;
   const loadingReviews =
-    Boolean(auth?.authenticated) && activeTab === "reviews" && !reviewsLoaded;
+    isAuthenticated && activeTab === "reviews" && !reviewsLoaded;
 
   const reloadNotifications = useCallback(
     async (filter: NotifFilter, page: number) => {
@@ -306,7 +311,7 @@ export function NotificationsView() {
                   ) : null}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
                     <span>{tab.label}</span>
-                    {tab.key === "notifications" && unreadCount > 0 ? (
+                    {tab.key === "notifications" && displayUnreadCount > 0 ? (
                       <span
                         className={cn(
                           "sm-tabular rounded-full px-1.5 text-[10px] font-bold",
@@ -315,7 +320,7 @@ export function NotificationsView() {
                             : "bg-[var(--sm-gold-soft)] text-[var(--sm-gold)]"
                         )}
                       >
-                        {unreadCount}
+                        {displayUnreadCount}
                       </span>
                     ) : null}
                   </span>
@@ -334,7 +339,7 @@ export function NotificationsView() {
               {(
                 [
                   { key: "all", label: "Tất cả" },
-                  { key: "unread", label: `Chưa đọc (${unreadCount})` },
+                  { key: "unread", label: `Chưa đọc (${displayUnreadCount})` },
                 ] as const
               ).map((f) => (
                 <button
@@ -357,7 +362,7 @@ export function NotificationsView() {
               ))}
             </div>
 
-            {unreadCount > 0 ? (
+            {displayUnreadCount > 0 ? (
               <Button
                 type="button"
                 variant="outline"
