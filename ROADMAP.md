@@ -534,6 +534,28 @@ Kết quả rà soát 7 trụ cột sau Round 18 (`F18-1`..`F18-3`):
 
 ---
 
+## Round 20 — Admin Product Drawer State Integrity, Account Resilience & Validation Hardening
+
+Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes build sạch, `7/7` E2E smoke suite PASS, Storefront + Payment + Loyalty + Brand pages ổn định.
+- **Khoảng trống thực tế xử lý ở Round 20**:
+  1. **Admin Product Drawer Variant/Gallery Sync & A11y (`admin-product-drawer.tsx`)**: Sau khi cập nhật/xóa biến thể (backend soft-disable nếu đã có đơn hàng) `variantDrafts` không đồng bộ lại từ `res.data`; `handleAddVariant` chưa clamp tồn kho âm/validate giá riêng `<= 0`; `handleDeleteImage` chưa cập nhật `detail.image` khi backend gán lại ảnh chính mới; dialog xóa biến thể thiếu guard `disabled` + spinner; các nút xóa chỉ có icon thiếu `aria-label`.
+  2. **Account Addresses/Notifications & Admin Vouchers Resilience (`addresses-view.tsx`, `notifications-view.tsx`, `admin-vouchers-view.tsx`)**: `handleSetDefault` chưa chặn double-click đồng thời; `handleMarkAllRead` khi ở trang `> 1` vừa gọi `reloadNotifications` vừa `setNotifPage(1)` gây 2 GET trùng nhau; `AdminVouchersView` chưa validate `maxDiscount <= 0` hay `minOrderAmount < 0`.
+  3. **Regression Sweep**: Kiểm tra hồi quy toàn bộ Backend, Frontend, Playwright E2E, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [x] **F20-1 [P0] — Admin Product Drawer Variant/Gallery State Integrity & A11y** *(Done: tách `buildVariantDrafts` dùng chung cho `hydrateFromDetail`, `handleAddVariant`, `handleSaveVariant`, `handleConfirmDeleteVariant`; clamp tồn kho âm & validate `priceOverride > 0`; đồng bộ `detail.image` khi `handleDeleteImage`; disable + spinner ở dialog xác nhận xóa và thêm `aria-label` cho nút xóa biến thể/ảnh. Frontend `Vitest 31/31 + build` (`43` routes) **0 error**; Browser `/admin/products` Desktop Light & Mobile `390×844` Dark xác minh tab Cơ bản/Biến thể/Thư viện ảnh + `aria-label` + validation `0` lỗi, đã tắt `:8081/:3001`)*
+  - Tách `buildVariantDrafts` dùng chung cho `hydrateFromDetail`, `handleAddVariant`, `handleSaveVariant`, `handleConfirmDeleteVariant`; clamp stock & validate `priceOverride > 0`; sync `detail.image` sau `handleDeleteImage`; disable + spinner ở dialog xác nhận xóa biến thể và bổ sung `aria-label` cho nút xóa biến thể/ảnh.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/products` mở `AdminProductDrawer` (Tab Cơ bản / Biến thể / Thư viện ảnh) Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F20-2 [P1] — Account Addresses/Notifications & Admin Vouchers Resilience**
+  - Chặn double-click `handleSetDefault` ở `addresses-view.tsx`, bỏ gọi trùng GET trong `handleMarkAllRead` ở `notifications-view.tsx`, và validate `maxDiscount`/`minOrderAmount` trong `admin-vouchers-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/account/addresses`, `/account/notifications`, `/admin/vouchers` Desktop Light & Mobile Dark 0 lỗi.
+
+- [ ] **F20-3 [P1] — Round 20 Full Regression Sweep & Verification**
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
 ## Khung Deep-Audit Tự Sinh Round N+1 (7 Trụ Cột — Áp Dụng Khi Hết Round Hiện Tại)
 Mỗi khi toàn bộ chặng trong Round hiện tại đã `[x]`, AI phải rà soát toàn diện mã nguồn + chạy thử E2E theo **7 trụ cột** dưới đây để tự đề xuất Round nâng cấp kế tiếp (`Round N+1`) gồm 3–5 chặng `[P0]`/`[P1]` cụ thể:
 1. **Luxury UI/UX & Motion**: Tuân thủ `DESIGN.md`, tỉ lệ hình ảnh, khoảng trắng editorial, micro-interactions, Dark/Light contrast, responsiveness trên 390px & 1440px.

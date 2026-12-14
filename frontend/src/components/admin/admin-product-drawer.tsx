@@ -59,6 +59,20 @@ interface VariantDraft {
   active: boolean;
 }
 
+function buildVariantDrafts(
+  variants: AdminVariantDto[]
+): Record<number, VariantDraft> {
+  const drafts: Record<number, VariantDraft> = {};
+  for (const v of variants) {
+    drafts[v.variantId] = {
+      stock: String(v.stock),
+      priceOverride: v.priceOverride !== null ? String(v.priceOverride) : "",
+      active: v.active,
+    };
+  }
+  return drafts;
+}
+
 export function AdminProductDrawer(props: AdminProductDrawerProps) {
   const drawerKey = props.open
     ? `${props.productId ?? "new"}`
@@ -140,15 +154,7 @@ function AdminProductDrawerInner({
       if (prev) URL.revokeObjectURL(prev);
       return null;
     });
-    const drafts: Record<number, VariantDraft> = {};
-    for (const v of d.variants) {
-      drafts[v.variantId] = {
-        stock: String(v.stock),
-        priceOverride: v.priceOverride !== null ? String(v.priceOverride) : "",
-        active: v.active,
-      };
-    }
-    setVariantDrafts(drafts);
+    setVariantDrafts(buildVariantDrafts(d.variants));
   };
 
   useEffect(() => {
@@ -277,6 +283,15 @@ function AdminProductDrawerInner({
   async function handleAddVariant(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!detail || addingVariant) return;
+    let parsedPrice: number | null = null;
+    if (newVarPrice.trim()) {
+      parsedPrice = Number.parseInt(newVarPrice.trim(), 10);
+      if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+        toast.error("Giá riêng biến thể phải lớn hơn 0 VNĐ.");
+        return;
+      }
+    }
+
     setAddingVariant(true);
     try {
       const payload = {
@@ -286,10 +301,8 @@ function AdminProductDrawerInner({
         colorHex: /^#[0-9a-fA-F]{6}$/.test(newVarHex.trim())
           ? newVarHex.trim()
           : "#141216",
-        stock: Number.parseInt(newVarStock, 10) || 0,
-        priceOverride: newVarPrice.trim()
-          ? Number.parseInt(newVarPrice.trim(), 10)
-          : null,
+        stock: Math.max(0, Number.parseInt(newVarStock, 10) || 0),
+        priceOverride: parsedPrice,
       };
       const res = await apiFetch<ApiResponse<AdminVariantDto[]>>(
         `/api/v1/admin/products/${detail.productId}/variants`,
@@ -310,15 +323,7 @@ function AdminProductDrawerInner({
       setDetail((prev) =>
         prev ? { ...prev, variants: nextVariants, stock: nextStock } : prev
       );
-      const nextDrafts: Record<number, VariantDraft> = {};
-      for (const v of nextVariants) {
-        nextDrafts[v.variantId] = {
-          stock: String(v.stock),
-          priceOverride: v.priceOverride !== null ? String(v.priceOverride) : "",
-          active: v.active,
-        };
-      }
-      setVariantDrafts(nextDrafts);
+      setVariantDrafts(buildVariantDrafts(nextVariants));
       void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
@@ -336,6 +341,15 @@ function AdminProductDrawerInner({
     if (!detail || savingVariantId !== null) return;
     const draft = variantDrafts[variantId];
     if (!draft) return;
+    let parsedOverride: number | null = null;
+    if (draft.priceOverride.trim()) {
+      parsedOverride = Number.parseInt(draft.priceOverride.trim(), 10);
+      if (!Number.isFinite(parsedOverride) || parsedOverride <= 0) {
+        toast.error("Giá riêng biến thể phải lớn hơn 0 VNĐ.");
+        return;
+      }
+    }
+
     setSavingVariantId(variantId);
     try {
       const res = await apiFetch<ApiResponse<AdminVariantDto[]>>(
@@ -345,9 +359,7 @@ function AdminProductDrawerInner({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             stock: Math.max(0, Number.parseInt(draft.stock, 10) || 0),
-            priceOverride: draft.priceOverride.trim()
-              ? Number.parseInt(draft.priceOverride.trim(), 10)
-              : null,
+            priceOverride: parsedOverride,
             active: draft.active,
           }),
         }
@@ -361,6 +373,7 @@ function AdminProductDrawerInner({
       setDetail((prev) =>
         prev ? { ...prev, variants: nextVariants, stock: nextStock } : prev
       );
+      setVariantDrafts(buildVariantDrafts(nextVariants));
       void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
@@ -375,7 +388,7 @@ function AdminProductDrawerInner({
   }
 
   async function handleConfirmDeleteVariant() {
-    if (!detail || !deleteVariantTarget) return;
+    if (!detail || !deleteVariantTarget || savingVariantId !== null) return;
     setSavingVariantId(deleteVariantTarget.variantId);
     try {
       const res = await apiFetch<ApiResponse<AdminVariantDto[]>>(
@@ -392,6 +405,7 @@ function AdminProductDrawerInner({
       setDetail((prev) =>
         prev ? { ...prev, variants: nextVariants, stock: nextStock } : prev
       );
+      setVariantDrafts(buildVariantDrafts(nextVariants));
       void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
@@ -472,7 +486,16 @@ function AdminProductDrawerInner({
         { method: "DELETE" }
       );
       toast.success(res.message || "Đã xóa ảnh khỏi thư viện.");
-      setDetail((prev) => (prev ? { ...prev, galleryImages: res.data } : prev));
+      const primaryUrl = res.data.find((i) => i.primary)?.imageUrl;
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              image: primaryUrl || prev.image,
+              galleryImages: res.data,
+            }
+          : prev
+      );
       void triggerCatalogRevalidate(detail.productId);
       onSaved();
     } catch (err) {
@@ -911,6 +934,7 @@ function AdminProductDrawerInner({
                                 type="button"
                                 size="xs"
                                 variant="destructive"
+                                aria-label={`Xóa biến thể ${v.sku}`}
                                 onClick={() => setDeleteVariantTarget(v)}
                               >
                                 <Trash2 className="size-3" />
@@ -999,6 +1023,7 @@ function AdminProductDrawerInner({
                               type="button"
                               size="xs"
                               variant="destructive"
+                              aria-label={`Xóa ảnh ${img.altText || detail.productName}`}
                               disabled={galleryBusyId === img.imageId}
                               onClick={() =>
                                 void handleDeleteImage(img.imageId!)
@@ -1021,7 +1046,7 @@ function AdminProductDrawerInner({
       <Dialog
         open={Boolean(deleteVariantTarget)}
         onOpenChange={(next) => {
-          if (!next) setDeleteVariantTarget(null);
+          if (!next && savingVariantId === null) setDeleteVariantTarget(null);
         }}
       >
         <DialogContent>
@@ -1039,6 +1064,7 @@ function AdminProductDrawerInner({
             <Button
               type="button"
               variant="outline"
+              disabled={savingVariantId !== null}
               onClick={() => setDeleteVariantTarget(null)}
             >
               Hủy
@@ -1046,9 +1072,17 @@ function AdminProductDrawerInner({
             <Button
               type="button"
               variant="destructive"
+              disabled={savingVariantId !== null}
               onClick={() => void handleConfirmDeleteVariant()}
             >
-              Xác nhận xóa
+              {savingVariantId === deleteVariantTarget?.variantId ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Đang xóa...
+                </>
+              ) : (
+                "Xác nhận xóa"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
