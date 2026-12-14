@@ -556,7 +556,7 @@ Kết quả rà soát 7 trụ cột sau Round 19 (`F19-1`..`F19-3`):
 
 ---
 
-## Round 21 — Account Clipboard/Retry Polish & Admin Review Cache Revalidation
+## Round 21 — Đã Hoàn Tất (`F21-1`..`F21-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `31/31` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, `AdminProductDrawer` & `NotificationsView` hydration ổn định.
@@ -573,7 +573,7 @@ Kết quả rà soát 7 trụ cột sau Round 20 (`F20-1`..`F20-3`):
   - Kích hoạt `triggerCatalogRevalidate(productId)` khi toggle hiển thị/xóa review, disable khi `busyId !== null` và hiển thị spinner `Loader2` trong `admin-reviews-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/reviews` Desktop Light & Mobile Dark 0 lỗi.
 
-- [ ] **F21-3 [P1] — Round 21 Full Regression Sweep & Verification**
+- [x] **F21-3 [P1] — Round 21 Full Regression Sweep & Verification** *(Done: Backend `153/153` PASS, Frontend `Vitest 31/31 + build` (`43` routes) **0 error**, Playwright `npm run test:e2e` **7/7 PASS**, Browser spot-check `/`, `/account/loyalty`, `/account/orders`, `/admin/reviews` Desktop Light & Mobile `390×844` Dark **0 lỗi console/hydration/HTTP >= 400/broken images/overflow**, đã tắt sạch `:8081/:3001` và reset `SIMMEN_DB.sql` + `SimmenDbConnectionTest` `2/2` PASS)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
