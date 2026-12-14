@@ -17,7 +17,13 @@ import type { ApiResponse, PageResponse } from "@/types/api";
 
 type AlertStatusTab = "PENDING" | "NOTIFIED" | "ALL";
 
-export function AdminStockAlertsPanel() {
+interface AdminStockAlertsPanelProps {
+  onEditProduct?: (productId: number) => void;
+}
+
+export function AdminStockAlertsPanel({
+  onEditProduct,
+}: AdminStockAlertsPanelProps = {}) {
   const [statusTab, setStatusTab] = useState<AlertStatusTab>("PENDING");
   const [refreshTick, setRefreshTick] = useState(0);
   const [pageData, setPageData] =
@@ -181,28 +187,55 @@ export function AdminStockAlertsPanel() {
                 return (
                   <tr key={alert.alertId}>
                     <td className="py-3 pr-4">
-                      <Link
-                        href={`/admin/products?edit=${alert.productId}`}
-                        className="flex items-center gap-2.5 hover:text-[var(--sm-gold)]"
-                      >
-                        <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--sm-border)] bg-muted">
-                          <SimmenImage
-                            src={alert.productImage}
-                            alt={alert.productName}
-                            fill
-                            sizes="40px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-foreground">
-                            {alert.productName}
-                          </p>
-                          <p className="text-[11px] text-[var(--sm-muted)]">
-                            Tồn hiện tại: {alert.productStock}
-                          </p>
-                        </div>
-                      </Link>
+                      {onEditProduct ? (
+                        <button
+                          type="button"
+                          data-testid={`stock-alert-edit-${alert.productId}`}
+                          onClick={() => onEditProduct(alert.productId)}
+                          className="flex items-center gap-2.5 text-left hover:text-[var(--sm-gold)]"
+                        >
+                          <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--sm-border)] bg-muted">
+                            <SimmenImage
+                              src={alert.productImage}
+                              alt={alert.productName}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-foreground">
+                              {alert.productName}
+                            </p>
+                            <p className="text-[11px] text-[var(--sm-muted)]">
+                              Tồn hiện tại: {alert.productStock}
+                            </p>
+                          </div>
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/admin/products?edit=${alert.productId}`}
+                          className="flex items-center gap-2.5 hover:text-[var(--sm-gold)]"
+                        >
+                          <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--sm-border)] bg-muted">
+                            <SimmenImage
+                              src={alert.productImage}
+                              alt={alert.productName}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-foreground">
+                              {alert.productName}
+                            </p>
+                            <p className="text-[11px] text-[var(--sm-muted)]">
+                              Tồn hiện tại: {alert.productStock}
+                            </p>
+                          </div>
+                        </Link>
+                      )}
                     </td>
                     <td className="py-3 pr-4 text-foreground">
                       {[alert.size ? `Size ${alert.size}` : null, alert.colorName]

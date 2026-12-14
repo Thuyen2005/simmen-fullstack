@@ -477,7 +477,7 @@ Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
   2. **Notification & Mobile Navigation Resilience (`notification-bell.tsx`, `navbar.tsx`)**: Chuông thông báo `NotificationBell` nuốt lỗi fetch lặng lẽ trong `catch {}` khiến người dùng không biết lỗi mạng/rate-limit và không có nút `"Thử lại"`; drawer menu di động (`SheetContent side="left"`) chưa có `overflow-y-auto` khi chiều cao màn hình hẹp.
   3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
 
-- [ ] **F17-1 [P0] — Admin Stock Alerts In-Page Edit Wiring & Product Drawer Error Retry**
+- [x] **F17-1 [P0] — Admin Stock Alerts In-Page Edit Wiring & Product Drawer Error Retry** *(Done: nối callback `onEditProduct` từ `AdminProductsView` xuống `AdminStockAlertsPanel` mở `AdminProductDrawer` tại chỗ và thêm `detailRetryTick` + nút `"Thử lại"` ở `AdminProductDrawer`. Frontend `Vitest 28/28 + build` **0 error (43 routes)**; Browser `/admin/products` Desktop Light & Mobile `390×844` Dark (`AdminStockAlertsPanel`, `AdminProductDrawer` #24 3 tab 375px) **0 lỗi**, đã tắt `:8081/:3001`)*
   - Nối callback `onEditProduct` từ `AdminProductsView` xuống `AdminStockAlertsPanel` để mở `AdminProductDrawer` tại chỗ và bổ sung `detailRetryTick` + nút `"Thử lại"` trong `AdminProductDrawer`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/products` Desktop Light & Mobile `390×844` Dark bấm sửa sản phẩm / Stock Alerts mở `AdminProductDrawer` mượt, 0 lỗi.
 

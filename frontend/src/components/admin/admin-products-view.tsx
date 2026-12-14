@@ -467,7 +467,14 @@ export function AdminProductsView() {
         </div>
       ) : null}
 
-      {isAdmin ? <AdminStockAlertsPanel /> : null}
+      {isAdmin ? (
+        <AdminStockAlertsPanel
+          onEditProduct={(id) => {
+            setEditingProductId(id);
+            setDrawerOpen(true);
+          }}
+        />
+      ) : null}
 
       <AdminProductDrawer
         open={drawerOpen}

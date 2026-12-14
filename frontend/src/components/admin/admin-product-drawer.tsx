@@ -75,7 +75,8 @@ function AdminProductDrawerInner({
 }: AdminProductDrawerProps) {
   const isEditing = productId !== null;
   const [activeTab, setActiveTab] = useState("basic");
-  const [loadedProductId, setLoadedProductId] = useState<number | null>(null);
+  const [detailRetryTick, setDetailRetryTick] = useState(0);
+  const [loadedKey, setLoadedKey] = useState("");
   const [detail, setDetail] = useState<AdminProductDetailDto | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
 
@@ -113,7 +114,11 @@ function AdminProductDrawerInner({
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [galleryBusyId, setGalleryBusyId] = useState<number | null>(null);
 
-  const loadingDetail = open && isEditing && loadedProductId !== productId;
+  const targetKey =
+    open && isEditing && productId !== null
+      ? `${productId}:${detailRetryTick}`
+      : "";
+  const loadingDetail = Boolean(targetKey) && loadedKey !== targetKey;
 
   useEffect(() => {
     return () => {
@@ -150,6 +155,7 @@ function AdminProductDrawerInner({
     if (!open || productId === null) return;
 
     let isCurrent = true;
+    const currentKey = `${productId}:${detailRetryTick}`;
     async function loadDetail() {
       setDetailError(null);
       try {
@@ -168,14 +174,14 @@ function AdminProductDrawerInner({
         setDetailError(msg);
         toast.error(msg);
       } finally {
-        if (isCurrent) setLoadedProductId(productId);
+        if (isCurrent) setLoadedKey(currentKey);
       }
     }
     void loadDetail();
     return () => {
       isCurrent = false;
     };
-  }, [open, productId]);
+  }, [open, productId, detailRetryTick]);
 
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -252,7 +258,7 @@ function AdminProductDrawerInner({
       toast.success(res.message || "Đã lưu thông tin sản phẩm.");
       void triggerCatalogRevalidate(res.data.productId);
       hydrateFromDetail(res.data);
-      setLoadedProductId(res.data.productId);
+      setLoadedKey(`${res.data.productId}:${detailRetryTick}`);
       onSaved();
       if (!isEditing) {
         onOpenChange(false);
@@ -510,15 +516,29 @@ function AdminProductDrawerInner({
                 <p className="text-sm font-medium text-foreground">
                   {detailError}
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-4 rounded-full"
-                  onClick={() => onOpenChange(false)}
-                >
-                  Đóng bảng
-                </Button>
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="admin-product-drawer-retry"
+                    className="rounded-full"
+                    onClick={() => {
+                      setDetailError(null);
+                      setDetailRetryTick((t) => t + 1);
+                    }}
+                  >
+                    Thử lại
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    Đóng bảng
+                  </Button>
+                </div>
               </div>
             ) : (
               <Tabs
