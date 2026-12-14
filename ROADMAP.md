@@ -419,7 +419,7 @@ Kết quả rà soát 7 trụ cột sau Round 13 (`F13-1`..`F13-4`):
 
 ---
 
-## Round 15 — Quick View Scroll/Retry, PDP Mobile Tabs Wrap & Breadcrumb Canonical Alignment
+## Round 15 — Đã Hoàn Tất (`F15-1`..`F15-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 14 (`F14-1`..`F14-4`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Frontend Vitest PASS, `43` Next.js routes, `7/7` `e2e-smoke.mjs` suite PASS, Account Hub error recovery, `⌘K` search settled query & Wishlist pagination fallback hoàn chỉnh.
@@ -436,7 +436,34 @@ Kết quả rà soát 7 trụ cột sau Round 14 (`F14-1`..`F14-4`):
   - Thêm `h-auto group-data-horizontal/tabs:h-auto` cho `TabsList` ở `product-tabs.tsx`, `max-h-[90dvh] overflow-y-auto` cho `smart-size-modal.tsx`, `min-w-0` trên 2 cột grid ở `product-detail-client.tsx`, và chuẩn hóa `?categoryId=` trong `BreadcrumbList` tại `products/[id]/page.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/products/5` Desktop Light & Mobile `390×844` Dark kiểm tra `TabsList` & `SmartSizeModal` 0 overlap, 0 overflow, 0 lỗi.
 
-- [ ] **F15-3 [P1] — Round 15 Full Regression Sweep & Verification**
+- [x] **F15-3 [P1] — Round 15 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop `1440×900` Light & Mobile `390×844` Dark (`/`, `/products`, `/products/5`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
+## Round 16 — Checkout Live Voucher Sync, Global Mobile Dialog Safety & Admin Orders Resilience
+
+Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Quick View & PDP mobile tabs/modals hoàn chỉnh.
+- **Khoảng trống thực tế xử lý ở Round 16**:
+  1. **E-commerce Conversion & Resilience (`checkout-view.tsx`)**: Nếu khách đã áp mã giảm giá tại `/checkout` rồi mở Mini Cart Drawer để tăng/giảm số lượng làm thay đổi `subtotal`, mức giảm & điều kiện tối thiểu (`minOrderAmount` / `%` theo `subtotal`) chưa tự động kiểm tra lại với `/api/v1/vouchers/validate`; đồng thời nhấn `Enter` trong ô nhập mã voucher có thể vô tình submit cả form đặt hàng.
+  2. **Mobile Dialog Safety & A11y (`ui/dialog.tsx`, `ui/command.tsx`)**: `DialogContent` dùng chung cho form Địa chỉ, Tạo/Sửa Voucher, Review... chưa có `max-h-[90dvh] overflow-y-auto` mặc định khiến màn `390×844` dễ bị tràn/kẹt cuộn khi nội dung cao; nhãn `sr-only` nút đóng còn tiếng Anh (`Close`).
+  3. **Admin Operations Resilience (`admin-orders-view.tsx`)**: Drawer chi tiết đơn hàng chưa có state `activeDetail` so khớp `selectedOrderId` (dễ nháy đơn cũ khi đổi đơn nhanh) và nút khi lỗi đang đóng drawer thay vì `"Thử lại"`.
+  4. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [ ] **F16-1 [P0] — Checkout Live Voucher Re-validation & Enter-Key Submit Guard**
+  - Tự động re-validate mã voucher đang áp dụng khi `subtotal` thay đổi (qua Mini Cart hoặc cập nhật giỏ) và chặn phím `Enter` ở `checkout-voucher-input` khỏi submit nhầm form Checkout trong `checkout-view.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser E2E `/checkout` Desktop Light & Mobile `390×844` Dark thử `Enter` áp mã + đổi số lượng trong Mini Cart cập nhật lại chiết khấu & tổng tiền, 0 lỗi.
+
+- [ ] **F16-2 [P0] — Global `DialogContent` Mobile Scrollability & Localized Close A11y**
+  - Bổ sung `max-h-[90dvh] overflow-y-auto` và `sr-only` tiếng Việt (`Đóng hộp thoại`) trong `ui/dialog.tsx`, giữ `max-h-[85dvh]` trên `CommandDialog` ở `ui/command.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser Mobile `390×844` Dark & Desktop Light kiểm tra dialog tạo Voucher (`/admin/vouchers`), Thêm địa chỉ (`/account/addresses`), và `⌘K` CommandDialog cuộn mượt, 0 overflow, 0 lỗi.
+
+- [ ] **F16-3 [P1] — Admin Orders Detail Sheet Stale-Order Guard & Error Retry**
+  - Dùng `activeDetail` khớp `selectedOrderId` + `detailRetryTick` với nút `"Thử lại"` trong `admin-orders-view.tsx` để tránh nháy/in nhầm đơn cũ khi chuyển đơn.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/orders` Desktop Light & Mobile `390×844` Dark mở liên tiếp 2 đơn hàng, 0 stale flash, 0 lỗi.
+
+- [ ] **F16-4 [P1] — Round 16 Full Regression Sweep & Verification**
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
