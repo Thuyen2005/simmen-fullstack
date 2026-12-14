@@ -441,7 +441,7 @@ Kết quả rà soát 7 trụ cột sau Round 14 (`F14-1`..`F14-4`):
 
 ---
 
-## Round 16 — Checkout Live Voucher Sync, Global Mobile Dialog Safety & Admin Orders Resilience
+## Round 16 — Đã Hoàn Tất (`F16-1`..`F16-4`)
 
 Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Quick View & PDP mobile tabs/modals hoàn chỉnh.
@@ -463,7 +463,29 @@ Kết quả rà soát 7 trụ cột sau Round 15 (`F15-1`..`F15-3`):
   - Dùng `activeDetail` khớp `selectedOrderId` + `detailRetryTick` với nút `"Thử lại"` trong `admin-orders-view.tsx` để tránh nháy/in nhầm đơn cũ khi chuyển đơn.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/orders` Desktop Light & Mobile `390×844` Dark mở liên tiếp 2 đơn hàng, 0 stale flash, 0 lỗi.
 
-- [ ] **F16-4 [P1] — Round 16 Full Regression Sweep & Verification**
+- [x] **F16-4 [P1] — Round 16 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop Light & Mobile Dark (`/`, `/checkout`, `/admin/orders`, `/admin/vouchers`, `/cart`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
+  - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
+
+---
+
+## Round 17 — Admin Stock Alerts Deep-Link Fix, Product Drawer & Notification Bell Resilience
+
+Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
+- **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Checkout live voucher sync & Enter-key guard, global `DialogContent` mobile scrollability, và `AdminOrdersView` stale-order guard hoạt động ổn định.
+- **Khoảng trống thực tế xử lý ở Round 17**:
+  1. **Admin DX & Resilience (`admin-stock-alerts-panel.tsx`, `admin-products-view.tsx`, `admin-product-drawer.tsx`)**: Dòng trong bảng `AdminStockAlertsPanel` ngay dưới `/admin/products` dùng `<Link href="/admin/products?edit=id">` nên bấm vào cùng route hiện tại không tự mở `AdminProductDrawer` (vì `useState(initialEdit)` chỉ chạy lúc mount); đồng thời `AdminProductDrawer` khi lỗi fetch chi tiết chỉ hiện `"Đóng bảng"` mà chưa có nút `"Thử lại"`.
+  2. **Notification & Mobile Navigation Resilience (`notification-bell.tsx`, `navbar.tsx`)**: Chuông thông báo `NotificationBell` nuốt lỗi fetch lặng lẽ trong `catch {}` khiến người dùng không biết lỗi mạng/rate-limit và không có nút `"Thử lại"`; drawer menu di động (`SheetContent side="left"`) chưa có `overflow-y-auto` khi chiều cao màn hình hẹp.
+  3. **Regression Sweep**: Kiểm tra hồi quy đầy đủ Backend, Frontend, `npm run test:e2e`, Browser Desktop Light & Mobile Dark và reset DB sạch.
+
+- [ ] **F17-1 [P0] — Admin Stock Alerts In-Page Edit Wiring & Product Drawer Error Retry**
+  - Nối callback `onEditProduct` từ `AdminProductsView` xuống `AdminStockAlertsPanel` để mở `AdminProductDrawer` tại chỗ và bổ sung `detailRetryTick` + nút `"Thử lại"` trong `AdminProductDrawer`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser `/admin/products` Desktop Light & Mobile `390×844` Dark bấm sửa sản phẩm / Stock Alerts mở `AdminProductDrawer` mượt, 0 lỗi.
+
+- [ ] **F17-2 [P0] — Notification Bell Error Recovery & Mobile Nav Drawer Scrollability**
+  - Bổ sung `loadError` + nút `"Thử lại"` cho `NotificationBell` (không vi phạm `set-state-in-effect`) và thêm `overflow-y-auto` vào `SheetContent side="left"` trong `navbar.tsx`.
+  - *Nghiệm thu*: Frontend Gate PASS; Browser Desktop Light & Mobile `390×844` Dark kiểm tra `NotificationBell` và Mobile Nav Drawer, 0 overflow, 0 lỗi.
+
+- [ ] **F17-3 [P1] — Round 17 Full Regression Sweep & Verification**
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
