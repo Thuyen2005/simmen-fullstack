@@ -20,6 +20,8 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
     @EntityGraph(attributePaths = { "order", "order.user" })
     Optional<PaymentTransaction> findByTxnRef(String txnRef);
 
+    boolean existsByGatewayTransNoAndOrder_OrderIdNot(String gatewayTransNo, Integer orderId);
+
     List<PaymentTransaction> findByStatusAndExpiresAtBefore(String status, LocalDateTime cutoff);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)

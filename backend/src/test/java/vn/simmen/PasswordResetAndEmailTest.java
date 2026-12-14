@@ -227,6 +227,27 @@ class PasswordResetAndEmailTest {
         String resetHtml = emailService.renderPasswordResetHtml(user, "http://localhost:8081/reset-password?token=abc");
         assertTrue(resetHtml.contains("http://localhost:8081/reset-password?token=abc"));
         assertTrue(resetHtml.contains("15 phút"));
+
+        String paymentHtml = emailService.renderPaymentReceivedHtml(sample, "SEPAY-FT2634800099");
+        assertTrue(paymentHtml.contains("#999"));
+        assertTrue(paymentHtml.contains("SEPAY-FT2634800099"));
+        assertTrue(paymentHtml.contains("798.000đ"));
+        assertTrue(paymentHtml.contains("VIETQR"));
+        assertTrue(paymentHtml.contains("/account/orders/999"));
+
+        String escapedPaymentHtml = emailService.renderPaymentReceivedHtml(sample, "<script>alert(1)</script>");
+        assertFalse(escapedPaymentHtml.contains("<script>"));
+        assertTrue(escapedPaymentHtml.contains("&lt;script&gt;"));
+
+        // Safe no-op guards when order, user, or email is missing
+        emailService.sendPaymentReceived(null, "REF");
+        Order noUserOrder = new Order();
+        noUserOrder.setOrderId(1000);
+        emailService.sendPaymentReceived(noUserOrder, "REF");
+        User blankEmailUser = new User();
+        blankEmailUser.setEmail("   ");
+        noUserOrder.setUser(blankEmailUser);
+        emailService.sendPaymentReceived(noUserOrder, "REF");
     }
 
     @Test

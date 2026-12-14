@@ -22,6 +22,7 @@ import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,7 @@ public class PaymentGatewayService {
     private final InventoryService inventoryService;
     private final NotificationService notificationService;
     private final TransactionTemplate requiresNewTxTemplate;
+    private final EmailService emailService;
 
     @Value("${simmen.payment.vietqr.bank-id:MB}")
     private String vietqrBankId = "MB";
@@ -91,12 +93,23 @@ public class PaymentGatewayService {
                                  InventoryService inventoryService,
                                  NotificationService notificationService,
                                  PlatformTransactionManager transactionManager) {
+        this(paymentTxRepository, orderRepository, inventoryService, notificationService, transactionManager, null);
+    }
+
+    @Autowired
+    public PaymentGatewayService(PaymentTransactionRepository paymentTxRepository,
+                                 OrderRepository orderRepository,
+                                 InventoryService inventoryService,
+                                 NotificationService notificationService,
+                                 PlatformTransactionManager transactionManager,
+                                 EmailService emailService) {
         this.paymentTxRepository = paymentTxRepository;
         this.orderRepository = orderRepository;
         this.inventoryService = inventoryService;
         this.notificationService = notificationService;
         this.requiresNewTxTemplate = new TransactionTemplate(transactionManager);
         this.requiresNewTxTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.emailService = emailService;
     }
 
     @PostConstruct
@@ -291,6 +304,9 @@ public class PaymentGatewayService {
                         Notification.TYPE_ORDER,
                         "/orders/" + orderId);
             }
+            if (emailService != null) {
+                emailService.sendPaymentReceived(tx.getOrder(), gatewayNo);
+            }
             log.info("Confirmed payment via IPN txnRef={} orderId={} gwNo={}", txnRef, orderId, gatewayNo);
             return new IpnResult("00", "Confirm Success", orderId, true);
         }
@@ -403,6 +419,14 @@ public class PaymentGatewayService {
         }
 
         String gatewayNo = buildSePayGatewayNo(payload);
+        if (payload.referenceCode() != null && !payload.referenceCode().isBlank()
+                && orderId != null
+                && paymentTxRepository.existsByGatewayTransNoAndOrder_OrderIdNot(gatewayNo, orderId)) {
+            log.warn("VietQR webhook duplicate gateway reference orderId={} txnRef={} gwNo={}",
+                    orderId, txnRef, gatewayNo);
+            return new WebhookResult(true, "DUPLICATE_GATEWAY_REF",
+                    "Mã tham chiếu ngân hàng đã được dùng cho đơn hàng khác.", orderId, false);
+        }
         String rawAudit = buildSePayRawPayload(payload, txnRef);
         if (!markOrderAndTransactionPaid(tx, gatewayNo, rawAudit, now)) {
             return new WebhookResult(true, "ORDER_NOT_PENDING",
@@ -416,6 +440,9 @@ public class PaymentGatewayService {
                     "Đã nhận chuyển khoản VietQR cho đơn hàng #" + orderId + ". SIMMEN sẽ sớm giao hàng cho bạn.",
                     Notification.TYPE_ORDER,
                     "/orders/" + orderId);
+        }
+        if (emailService != null) {
+            emailService.sendPaymentReceived(tx.getOrder(), gatewayNo);
         }
         log.info("Confirmed VietQR payment via webhook txnRef={} orderId={} gwNo={} amount={}",
                 txnRef, orderId, gatewayNo, transferAmount);
@@ -546,6 +573,9 @@ public class PaymentGatewayService {
                     Notification.TYPE_ORDER,
                     "/orders/" + orderId);
         }
+        if (emailService != null) {
+            emailService.sendPaymentReceived(order, gatewayNo);
+        }
         log.info("Admin {} manually confirmed payment orderId={} gwNo={}", cleanAdmin, orderId, gatewayNo);
         return true;
     }
@@ -660,6 +690,9 @@ public class PaymentGatewayService {
                     "Đơn hàng quá thời hạn thanh toán 15 phút đã được tự động hủy và hoàn lại tồn kho.",
                     Notification.TYPE_ORDER,
                     "/orders/" + orderId);
+        }
+        if (emailService != null) {
+            emailService.sendOrderStatusUpdated(order);
         }
         log.info("Auto-cancelled expired online orderId={} txnRef={}", orderId, tx.getTxnRef());
         return true;

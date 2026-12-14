@@ -33,6 +33,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -50,8 +52,10 @@ import vn.simmen.repository.PaymentTransactionRepository;
 import vn.simmen.repository.ProductRepository;
 import vn.simmen.security.RateLimitFilter;
 import vn.simmen.service.PaymentGatewayService;
+import vn.simmen.service.TransactionalMailListener.TransactionalEmailEvent;
 
 @SpringBootTest
+@RecordApplicationEvents
 class PaymentGatewayTest {
 
     @Autowired
@@ -80,6 +84,9 @@ class PaymentGatewayTest {
 
     @Autowired
     private RateLimitFilter rateLimitFilter;
+
+    @Autowired
+    private ApplicationEvents applicationEvents;
 
     private MockMvc mockMvc;
 
@@ -977,5 +984,112 @@ class PaymentGatewayTest {
         // Blank VietQR account must fail fast
         ReflectionTestUtils.setField(service, "vietqrAccountNo", "   ");
         assertThrows(IllegalStateException.class, service::validatePaymentConfiguration);
+    }
+
+    @Test
+    void sepayDuplicateGatewayRefShouldBeRejectedAndPaymentEmailsShouldBePublished() throws Exception {
+        Product p1Before = productRepository.findById(1).orElseThrow();
+        int stockBefore = p1Before.getStock();
+        Integer variantStockBefore = jdbcTemplate.queryForObject(
+                "SELECT stock FROM dbo.ProductVariants WHERE productId = 1 AND size = 'M'", Integer.class);
+        Integer orderId1 = null;
+        Integer orderId2 = null;
+        Integer orderId3 = null;
+
+        try {
+            MockHttpSession session = loginAs("thuyen", "123");
+            Integer[] createdIds = new Integer[3];
+            for (int i = 0; i < 3; i++) {
+                mockMvc.perform(post("/cart/add").session(session).with(csrf())
+                        .param("productId", "1").param("size", "M").param("quantity", "1"))
+                        .andExpect(status().is3xxRedirection());
+                mockMvc.perform(get("/checkout").session(session)).andExpect(status().isOk());
+                String token = (String) session.getAttribute(CheckoutController.CHECKOUT_TOKEN_SESSION_KEY);
+                MvcResult res = mockMvc.perform(post("/checkout").session(session).with(csrf())
+                        .param("checkoutToken", token)
+                        .param("receiverName", "SePay Email Guard " + i)
+                        .param("receiverPhone", "0901234567")
+                        .param("shippingAddress", "120 Nguyen Hue")
+                        .param("paymentMethod", "VIETQR"))
+                        .andExpect(status().is3xxRedirection())
+                        .andReturn();
+                createdIds[i] = Integer.valueOf(res.getResponse().getRedirectedUrl().substring("/payment/".length()));
+            }
+            orderId1 = createdIds[0];
+            orderId2 = createdIds[1];
+            orderId3 = createdIds[2];
+
+            PaymentTransaction tx1 = paymentTxRepository.findByOrder_OrderId(orderId1).orElseThrow();
+            PaymentTransaction tx2 = paymentTxRepository.findByOrder_OrderId(orderId2).orElseThrow();
+
+            ReflectionTestUtils.setField(paymentGatewayService, "vietqrWebhookSecret", "test_sepay_dup_secret");
+
+            // 1. Settle order 1 via SePay webhook -> PAID & publishes payment received email
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_dup_secret")
+                    .content("{\"id\":201,\"gateway\":\"MBBank\",\"accountNumber\":\"0349901691\",\"transferType\":\"in\",\"transferAmount\":"
+                            + tx1.getAmount() + ",\"referenceCode\":\"FT26348DUP01\",\"content\":\"SIMMEN " + tx1.getTxnRef() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("PAID"))
+                    .andExpect(jsonPath("$.paid").value(true));
+
+            final Integer oid1 = orderId1;
+            TransactionalEmailEvent paidEvent1 = applicationEvents.stream(TransactionalEmailEvent.class)
+                    .filter(e -> e.subject() != null && e.subject().contains("đã nhận thanh toán đơn hàng #" + oid1))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(paidEvent1, "SePay webhook PAID must publish payment-received email event");
+            String paidHtml1 = paidEvent1.resolveHtmlBody();
+            assertTrue(paidHtml1.contains("#" + oid1));
+            assertTrue(paidHtml1.contains("SEPAY-FT26348DUP01"));
+            assertTrue(paidHtml1.contains("/account/orders/" + oid1));
+
+            // 2. Reusing same referenceCode on order 2 -> DUPLICATE_GATEWAY_REF & order 2 stays PENDING
+            mockMvc.perform(post("/api/v1/payments/vietqr-webhook")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Apikey test_sepay_dup_secret")
+                    .content("{\"id\":202,\"gateway\":\"MBBank\",\"accountNumber\":\"0349901691\",\"transferType\":\"in\",\"transferAmount\":"
+                            + tx2.getAmount() + ",\"referenceCode\":\"FT26348DUP01\",\"content\":\"SIMMEN " + tx2.getTxnRef() + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.status").value("DUPLICATE_GATEWAY_REF"))
+                    .andExpect(jsonPath("$.paid").value(false))
+                    .andExpect(jsonPath("$.orderId").value(orderId2));
+
+            assertEquals(Order.PAYMENT_PENDING, orderRepository.findById(orderId2).orElseThrow().getPaymentStatus());
+            assertEquals(PaymentTransaction.STATUS_PENDING,
+                    paymentTxRepository.findByOrder_OrderId(orderId2).orElseThrow().getStatus());
+
+            // 3. Admin confirms order 2 -> PAID & publishes payment received email
+            assertTrue(paymentGatewayService.confirmPaymentByAdmin(orderId2, "admin", "FT_ADMIN_02", "Đối soát thủ công"));
+            final Integer oid2 = orderId2;
+            TransactionalEmailEvent paidEvent2 = applicationEvents.stream(TransactionalEmailEvent.class)
+                    .filter(e -> e.subject() != null && e.subject().contains("đã nhận thanh toán đơn hàng #" + oid2))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(paidEvent2, "Admin manual confirm must publish payment-received email event");
+            String paidHtml2 = paidEvent2.resolveHtmlBody();
+            assertTrue(paidHtml2.contains("#" + oid2));
+            assertTrue(paidHtml2.contains("FT_ADMIN_02"));
+            assertTrue(paidHtml2.contains("/account/orders/" + oid2));
+
+            // 4. Auto-cancel expired order 3 -> publishes order status updated email
+            jdbcTemplate.update("UPDATE dbo.PaymentTransactions SET expiresAt = ? WHERE orderId = ?",
+                    LocalDateTime.now().minusMinutes(20), orderId3);
+            assertTrue(paymentGatewayService.cancelExpiredUnpaidOrders() >= 1);
+            final Integer oid3 = orderId3;
+            TransactionalEmailEvent cancelEvent3 = applicationEvents.stream(TransactionalEmailEvent.class)
+                    .filter(e -> e.subject() != null && e.subject().contains("Cập nhật đơn hàng #" + oid3))
+                    .findFirst()
+                    .orElse(null);
+            assertNotNull(cancelEvent3, "Auto-cancel expired order must publish order-status email event");
+            assertTrue(cancelEvent3.resolveHtmlBody().contains("/account/orders/" + oid3));
+        } finally {
+            ReflectionTestUtils.setField(paymentGatewayService, "vietqrWebhookSecret", "");
+            cleanupOrder(orderId3, 1, stockBefore, variantStockBefore);
+            cleanupOrder(orderId2, 1, stockBefore, variantStockBefore);
+            cleanupOrder(orderId1, 1, stockBefore, variantStockBefore);
+        }
     }
 }

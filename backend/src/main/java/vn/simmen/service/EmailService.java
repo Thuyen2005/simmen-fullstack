@@ -119,6 +119,67 @@ public class EmailService {
         return templateEngine.process("mail/register-otp", ctx);
     }
 
+    public String renderPaymentReceivedHtml(Order order, String gatewayTransNo) {
+        if (order == null) {
+            return "";
+        }
+        String customerName = (order.getUser() != null && order.getUser().getFullName() != null
+                && !order.getUser().getFullName().isBlank())
+                ? order.getUser().getFullName()
+                : order.getReceiverName();
+        return renderPaymentReceivedHtml(
+                customerName,
+                order.getOrderId(),
+                order.getPaymentMethod(),
+                gatewayTransNo,
+                order.getTotalAmount());
+    }
+
+    private String renderPaymentReceivedHtml(String customerName,
+                                             Integer orderId,
+                                             String paymentMethod,
+                                             String gatewayTransNo,
+                                             Long totalAmount) {
+        String safeName = HtmlUtils.htmlEscape(
+                (customerName != null && !customerName.isBlank()) ? customerName.trim() : "Quý khách");
+        String safeOrderId = orderId != null ? String.valueOf(orderId) : "";
+        String safeMethod = HtmlUtils.htmlEscape(
+                (paymentMethod != null && !paymentMethod.isBlank()) ? paymentMethod.trim() : "Thanh toán trực tuyến");
+        String safeTransNo = HtmlUtils.htmlEscape(
+                (gatewayTransNo != null && !gatewayTransNo.isBlank()) ? gatewayTransNo.trim() : "Đã đối soát");
+        String safeTotal = HtmlUtils.htmlEscape(formatVnd(totalAmount));
+        String safeOrderUrl = HtmlUtils.htmlEscape(normalizeBaseUrl() + "/account/orders/" + safeOrderId);
+
+        return "<!DOCTYPE html>"
+                + "<html lang=\"vi\"><head><meta charset=\"UTF-8\"><title>Xác nhận thanh toán SIMMEN</title></head>"
+                + "<body style=\"margin:0;padding:24px;background-color:#F7F5F2;font-family:Arial,Helvetica,sans-serif;color:#111111;\">"
+                + "<div style=\"max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:12px;overflow:hidden;\">"
+                + "<div style=\"background:#010002;color:#FEFCFA;padding:24px 28px;\">"
+                + "<div style=\"font-size:22px;font-weight:700;letter-spacing:2px;\">SIM<span style=\"color:#B9975B;\">MEN</span></div>"
+                + "<div style=\"font-size:12px;color:#A1A1AA;margin-top:4px;\">THỜI TRANG NAM TỐI GIẢN &amp; LỊCH LÃM</div>"
+                + "</div>"
+                + "<div style=\"padding:28px;\">"
+                + "<h1 style=\"font-size:20px;margin:0 0 12px 0;\">Đã nhận thanh toán thành công!</h1>"
+                + "<p style=\"font-size:14px;line-height:1.6;margin:0 0 18px 0;\">"
+                + "Xin chào <strong>" + safeName + "</strong>,<br>"
+                + "SIMMEN đã xác nhận nhận đủ tiền thanh toán cho đơn hàng <strong>#" + safeOrderId + "</strong>. "
+                + "Đội ngũ của chúng tôi đang chuẩn bị đóng gói và bàn giao vận chuyển sớm nhất.</p>"
+                + "<div style=\"background:#FAF8F5;border:1px solid #EAE4DC;border-radius:8px;padding:16px;margin-bottom:20px;font-size:14px;\">"
+                + "<div><strong>Mã đơn hàng:</strong> <span>#" + safeOrderId + "</span></div>"
+                + "<div style=\"margin-top:6px;\"><strong>Phương thức thanh toán:</strong> <span>" + safeMethod + "</span></div>"
+                + "<div style=\"margin-top:6px;\"><strong>Mã giao dịch ngân hàng:</strong> <span>" + safeTransNo + "</span></div>"
+                + "<div style=\"margin-top:10px;font-size:16px;\"><strong>Số tiền đã thanh toán:</strong> "
+                + "<span style=\"color:#B9975B;font-weight:700;\">" + safeTotal + "</span></div>"
+                + "</div>"
+                + "<a href=\"" + safeOrderUrl + "\" "
+                + "style=\"display:inline-block;background:#111111;color:#FEFCFA;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700;font-size:14px;\">"
+                + "Xem chi tiết đơn hàng</a>"
+                + "</div>"
+                + "<div style=\"background:#F3EFEA;padding:16px 28px;font-size:12px;color:#6B7280;\">"
+                + "© 2026 SIMMEN Menswear · 120 Nguyễn Huệ, TP. Huế · Hotline: 0901 000 001"
+                + "</div></div></body></html>";
+    }
+
     public void sendOrderConfirmation(Order order) {
         if (order == null || order.getUser() == null || order.getUser().getEmail() == null) {
             return;
@@ -158,6 +219,27 @@ public class EmailService {
                 "SIMMEN - Cập nhật đơn hàng #" + orderId + " (" + statusLabel + ")",
                 null,
                 () -> renderOrderStatusHtml(customerName, orderId, status, statusLabel, totalAmount)));
+    }
+
+    public void sendPaymentReceived(Order order, String gatewayTransNo) {
+        if (order == null || order.getUser() == null
+                || order.getUser().getEmail() == null || order.getUser().getEmail().isBlank()) {
+            return;
+        }
+        String toEmail = order.getUser().getEmail().trim();
+        String customerName = (order.getUser().getFullName() != null && !order.getUser().getFullName().isBlank())
+                ? order.getUser().getFullName()
+                : order.getReceiverName();
+        Integer orderId = order.getOrderId();
+        String paymentMethod = order.getPaymentMethod();
+        Long totalAmount = order.getTotalAmount();
+        String cleanTransNo = gatewayTransNo != null ? gatewayTransNo.trim() : "";
+
+        eventPublisher.publishEvent(new TransactionalEmailEvent(
+                toEmail,
+                "SIMMEN - Xác nhận đã nhận thanh toán đơn hàng #" + orderId,
+                null,
+                () -> renderPaymentReceivedHtml(customerName, orderId, paymentMethod, cleanTransNo, totalAmount)));
     }
 
     public void sendPasswordReset(User user, String resetUrl) {
