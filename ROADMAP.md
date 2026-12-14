@@ -490,7 +490,7 @@ Kết quả rà soát 7 trụ cột sau Round 16 (`F16-1`..`F16-4`):
 
 ---
 
-## Round 18 — Payment Session Guard, Showrooms Skeleton Token, FAQ Filter UX & Voucher Bar Accuracy
+## Round 18 — Đã Hoàn Tất (`F18-1`..`F18-3`)
 
 Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
 - **Điểm mạnh đã đạt**: `153/153` Backend test PASS, `28/28` Vitest PASS, `43` routes sạch, `7/7` E2E smoke suite PASS, Stock Alerts mở drawer tại chỗ, NotificationBell error retry & Mobile Nav Drawer cuộn mượt.
@@ -507,7 +507,7 @@ Kết quả rà soát 7 trụ cột sau Round 17 (`F17-1`..`F17-3`):
   - Thêm `key={filtered[0].id}` cho `Accordion` trong `faq-view.tsx` để tự mở kết quả đầu tiên khi lọc, và hiển thị `"0%"` chính xác khi `remaining === 0` ở `voucher-center-view.tsx`.
   - *Nghiệm thu*: Frontend Gate PASS; Browser `/faq` & `/vouchers` Desktop Light & Mobile `390×844` Dark 0 lỗi.
 
-- [ ] **F18-3 [P1] — Round 18 Full Regression Sweep & Verification**
+- [x] **F18-3 [P1] — Round 18 Full Regression Sweep & Verification** *(Done: Backend `mvnw test` **153/153 PASS**, Frontend `Vitest 28/28 + typegen + lint + tsc + build` **0 error (43 routes)**, `npm run test:e2e` **7/7 suite PASS**, Browser spot check Desktop `1440×900` Light & Mobile `390×844` Dark (`/`, `/showrooms`, `/faq`, `/vouchers`) **0 lỗi**, đã tắt `:8081/:3001` & reset DB `SIMMEN_DB.sql` + `SimmenDbConnectionTest` **2/2 PASS**)*
   - Chạy trọn bộ Backend `mvnw test`, Frontend Gate, `npm run test:e2e`, Browser spot check, tắt sạch `:8081/:3001` và reset DB `SIMMEN_DB.sql`.
 
 ---
