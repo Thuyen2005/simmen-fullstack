@@ -102,7 +102,7 @@ switch ($Action) {
         $fOut = Join-Path $LogDir "frontend-$FrontendPort.out.log"
         $fErr = Join-Path $LogDir "frontend-$FrontendPort.err.log"
 
-        $bCmd = "Set-Location '$BackendDir'; `$env:SERVER_PORT = '$BackendPort'; .\mvnw.cmd spring-boot:run"
+        $bCmd = "Set-Location '$BackendDir'; `$env:SERVER_PORT = '$BackendPort'; `$env:MAIL_ENABLED = 'false'; .\mvnw.cmd spring-boot:run"
         $bEnc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($bCmd))
         $bProc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $bEnc) -WorkingDirectory $BackendDir -WindowStyle Hidden -RedirectStandardOutput $bOut -RedirectStandardError $bErr -PassThru
 

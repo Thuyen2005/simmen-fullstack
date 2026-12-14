@@ -24,6 +24,9 @@ public class MailDispatchTask {
     @Value("${simmen.mail.from:no-reply@simmen.vn}")
     private String fromAddress;
 
+    @Value("${simmen.mail.from-name:SIMMEN Menswear}")
+    private String fromName;
+
     public MailDispatchTask(ObjectProvider<JavaMailSender> mailSenderProvider) {
         this.mailSenderProvider = mailSenderProvider;
     }
@@ -41,7 +44,11 @@ public class MailDispatchTask {
         try {
             MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-            helper.setFrom(fromAddress);
+            if (fromName != null && !fromName.isBlank()) {
+                helper.setFrom(fromAddress.trim(), fromName.trim());
+            } else {
+                helper.setFrom(fromAddress.trim());
+            }
             helper.setTo(toEmail.trim());
             helper.setSubject(subject);
             helper.setText(htmlBody, true);

@@ -109,6 +109,20 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<MAIL_ENABLED>false</MAIL_ENABLED>
+						<simmen.mail.enabled>false</simmen.mail.enabled>
+						<MAIL_HEALTH_CHECK_ENABLED>false</MAIL_HEALTH_CHECK_ENABLED>
+						<management.health.mail.enabled>false</management.health.mail.enabled>
+						<APP_BASE_URL>http://localhost:8080</APP_BASE_URL>
+						<simmen.app.base-url>http://localhost:8080</simmen.app.base-url>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 
